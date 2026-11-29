@@ -855,8 +855,6 @@ function MarketplacePage() {
             {/* ── DİGƏR SAYTLARDAN ── həmişə saytın öz elanlarından SONRA ── */}
             {searchQuery.trim() && activeType !== "PROFESSION" && (
               <div className="mt-8 pt-6 border-t border-card-border">
-                <h2 className="text-sm font-bold mb-1">🌐 Digər saytlardan</h2>
-                {webScope && <p className="text-[11px] text-muted mb-1">{WEB_SCOPES.find((s) => s.id === webScope)?.sites}</p>}
                 {!webAsk ? (
                   <>
                     <p className="text-xs text-muted mb-3">«{searchQuery}» başqa saytlarda da axtarılsın?</p>
