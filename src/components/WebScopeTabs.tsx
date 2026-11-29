@@ -10,12 +10,12 @@ export type WebScope = "electronics" | "car" | "realestate" | "services" | "agro
 
 export const WEB_SCOPES: { id: WebScope; icon: string; label: string; sites: string }[] = [
   { id: "electronics", icon: "📱", label: "Elektronika", sites: "kontakt · irshad · bakuelectronics · soliton · smartelectronics · mgstore · texnohome · bytelecom · birmarket · tap.az · lalafo.az" },
-  { id: "car", icon: "🚗", label: "Maşın", sites: "turbo.az · tap.az" },
+  { id: "car", icon: "🚗", label: "Maşın", sites: "turbo.az · tap.az · autonet.az" },
   { id: "realestate", icon: "🏠", label: "Daşınmaz əmlak", sites: "bina.az · tap.az" },
   { id: "services", icon: "🛠️", label: "Xidmətlər", sites: "ustalar.az · tap.az · lalafo.az" },
   { id: "agro", icon: "🌾", label: "Kənd təsərrüfatı", sites: "taya.az · tap.az · lalafo.az" },
   { id: "home", icon: "🛋️", label: "Ev və mebel", sites: "embawood · birmarket · tap.az · lalafo.az" },
-  { id: "other", icon: "📦", label: "Digər", sites: "birmarket · tap.az · lalafo.az" },
+  { id: "other", icon: "📦", label: "Digər", sites: "birmarket · bazarstore · alinino · kitabevim · bakubookcenter · tap.az · lalafo.az" },
 ];
 
 export default function WebScopeTabs({ value, onChange, className = "" }: { value: WebScope | null; onChange: (s: WebScope) => void; className?: string }) {

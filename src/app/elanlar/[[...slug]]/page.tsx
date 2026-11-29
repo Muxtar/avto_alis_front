@@ -907,14 +907,15 @@ function MarketplacePage() {
                               <span className="min-w-0 flex-1">
                                 <span className="block text-sm font-semibold truncate">{w.title || w.url}</span>
                                 <span className="flex items-center gap-1.5 mt-0.5 text-[11px] text-muted">
-                                  <span className="font-semibold text-foreground/80">{w.site}</span>
                                   <span className={`px-1.5 py-0.5 rounded ${w.sourceType === "store" ? "bg-emerald-500/10 text-emerald-600" : "bg-input-bg"}`}>{w.sourceType === "store" ? "mağaza · yeni" : "elan"}</span>
                                   {i === 0 && w.price != null && <span className="font-bold text-orange-500 uppercase">Ən ucuz</span>}
+                                  {w.priceFromIndex && <span>qiymət dəyişə bilər</span>}
                                 </span>
                               </span>
+                              {/* Qiymətin qarşısında — hansı saytdan götürülüb */}
                               <span className="shrink-0 text-right">
                                 <span className="block text-sm font-bold text-orange-500 tabular-nums">{w.price != null ? `${w.price} ${w.currency && w.currency !== "AZN" ? w.currency : "₼"}` : "—"}</span>
-                                {w.priceFromIndex && <span className="block text-[10px] text-muted">dəyişə bilər</span>}
+                                <span className="block text-xs font-semibold text-foreground/80">{w.site}</span>
                               </span>
                             </a>
                             {/* Kənar elana qiymət təklifi (yalnız dəstəklənən elan saytları) */}
