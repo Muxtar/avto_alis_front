@@ -89,10 +89,13 @@ function MarketplacePage() {
   const [searchQuery, setSearchQuery] = useState("");
   const [activeType, setActiveType] = useState<TypeFilter>("PRODUCT");
   /* İstifadəçi növ düyməsinə (Məhsullar / Xidmətlər) ÖZÜ basıbmı.
-     Axtarışda basmayıbsa həm məhsul, həm xidmət göstərilir: ana ekrandakı
-     axtarış «məhsul və xidmət» axtarışıdır, açılışda isə növ PRODUCT olduğu
-     üçün xidmət elanları nəticələrdən kənarda qalırdı. */
+     Axtarışda məhsul və xidmət AYRI göstərilir (qarışıq siyahı yoxdur). Server
+     hər növün sayını qaytarır (`typeCounts`) — tab-larda göstərilir; istifadəçi
+     növü özü seçməyibsə və seçili növdə nəticə yoxdursa, nəticəsi olan növə keçilir
+     («santexnik» → Xidmətlər). */
   const [typeTouched, setTypeTouched] = useState(false);
+  const lastSearch = useRef("");
+  const [typeCounts, setTypeCounts] = useState<{ PRODUCT: number; SERVICE: number } | null>(null);
   // Kateqoriya gridini yığcam göstər (çox olduqda "Daha çox" ilə aç).
   const [showAllCats, setShowAllCats] = useState(false);
   const COLLAPSED_CATS = 11;
@@ -145,7 +148,10 @@ function MarketplacePage() {
 
   // Header axtarışı (?search=) reaktiv sinxronlaşır — istifadəçi /elanlar-da olsa belə yenilənir.
   useEffect(() => {
-    setSearchQuery(searchParams.get("search") || "");
+    const next = searchParams.get("search") || "";
+    setSearchQuery(next);
+    // YENİ axtarış sözü — növ yenə nəticəyə görə seçilsin (tab klikində URL dəyişir, söz yox).
+    if (lastSearch.current !== next) { lastSearch.current = next; setTypeTouched(false); }
   }, [searchParams]);
 
   // Digər URL paramlarını mount-da oxu (GlobalSearchBar yönləndirmələri üçün).
@@ -217,9 +223,9 @@ function MarketplacePage() {
     const params = new URLSearchParams();
     if (searchQuery) params.set("search", searchQuery);
     if (selectedCategory) params.set("category", selectedCategory);
-    // Axtarış var və növ əl ilə seçilməyibsə — məhsul + xidmət birlikdə.
+    // Axtarışda da növ həmişə göndərilir — məhsul və xidmət ayrı siyahılardır.
     if (activeType === "GROUP_BUY") { params.set("type", "PRODUCT"); params.set("groupBuy", "1"); }
-    else if (activeType !== "all" && !(searchQuery.trim() && !typeTouched)) params.set("type", activeType);
+    else if (activeType !== "all") params.set("type", activeType);
     // Vəziyyət (yeni/işlənmiş) yalnız məhsula aiddir — xidmətdə göndərilmir.
     if (conditionFilter && activeType !== "SERVICE") params.set("condition", conditionFilter);
     if (brandFilter) params.set("brand", brandFilter);
@@ -268,6 +274,13 @@ function MarketplacePage() {
         .then((data) => {
           setListings(data.listings || []);
           setTotalPages(data.totalPages || 0);
+          const tc = searchQuery.trim() && data.typeCounts ? data.typeCounts : null;
+          setTypeCounts(tc);
+          // Növ əl ilə seçilməyib və burada nəticə yoxdur, o biri növdə var → ora keç.
+          if (tc && !typeTouched && (activeType === "PRODUCT" || activeType === "SERVICE") && tc[activeType] === 0) {
+            const other = activeType === "PRODUCT" ? "SERVICE" : "PRODUCT";
+            if (tc[other] > 0) setActiveType(other);
+          }
         })
         .catch(() => { toast(t('error'), 'error'); })
         .finally(() => setLoading(false));
@@ -419,6 +432,9 @@ function MarketplacePage() {
                   className={`seg-tab px-1.5 sm:px-3.5 ${activeType === btn.id ? "is-active" : ""}`}
                 >
                   {btn.icon}{btn.label}
+                  {typeCounts && searchQuery.trim() && (btn.id === "PRODUCT" || btn.id === "SERVICE") && (
+                    <span className="ml-1 text-[11px] opacity-70 tabular-nums">({typeCounts[btn.id]})</span>
+                  )}
                 </button>
               ))}
             </div>
@@ -875,58 +891,41 @@ function MarketplacePage() {
                         Qiymətlər və elanların aktivliyi yoxlanılır…
                       </p>
                     )}
-                    {/* ── QİYMƏT MÜQAYİSƏSİ ── hər mağazadan ən ucuz uyğun təklif, ucuzdan bahaya ── */}
-                    {webResults.some((w) => w.sourceType === "store") && (
-                      <div className="surface p-0 mb-5 overflow-hidden">
-                        <p className="px-4 py-2.5 text-xs font-bold border-b border-card-border">🏬 Mağazalarda qiymət — ucuzdan bahaya</p>
-                        <ol>
-                          {webResults.filter((w) => w.sourceType === "store").map((w, i) => (
-                            <li key={w.url} className="border-b border-card-border last:border-b-0">
-                              <a href={w.url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-3 px-4 py-2.5 hover:bg-input-bg transition-colors">
-                                <span className={`w-6 h-6 shrink-0 rounded-full text-[11px] font-bold flex items-center justify-center ${i === 0 ? "bg-orange-500 text-white" : "bg-input-bg text-muted"}`}>{i + 1}</span>
-                                <span className="min-w-0 flex-1">
-                                  <span className="block text-sm font-semibold">{w.site}{i === 0 && <span className="ml-2 text-[10px] font-bold text-orange-500 uppercase">Ən ucuz</span>}</span>
-                                  <span className="block text-xs text-muted truncate">{w.title}</span>
+                    {/* ── TƏK SİYAHI ── mağazalar və elan saytları birlikdə, alt-alta, ucuzdan bahaya ── */}
+                    <div className="surface p-0 overflow-hidden">
+                      <p className="px-4 py-2.5 text-xs font-bold border-b border-card-border">Ucuzdan bahaya — {webResults.length} nəticə</p>
+                      <ol>
+                        {webResults.slice(0, 40).map((w, i) => (
+                          <li key={`${w.url}-${i}`} className="flex items-center gap-2 border-b border-card-border last:border-b-0 hover:bg-input-bg transition-colors">
+                            <a href={w.url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-3 px-3 sm:px-4 py-2.5 min-w-0 flex-1">
+                              <span className={`w-6 h-6 shrink-0 rounded-full text-[11px] font-bold flex items-center justify-center ${i === 0 ? "bg-orange-500 text-white" : "bg-input-bg text-muted"}`}>{i + 1}</span>
+                              <span className="w-12 h-12 shrink-0 rounded-lg overflow-hidden bg-input-bg flex items-center justify-center text-lg text-muted">
+                                {w.image ? (
+                                  // eslint-disable-next-line @next/next/no-img-element
+                                  <img src={`${API}/avatar-proxy?url=${encodeURIComponent(w.image)}`} alt="" loading="lazy" className="w-full h-full object-cover"
+                                    onError={(e) => { (e.currentTarget as HTMLImageElement).style.display = "none"; }} />
+                                ) : "📦"}
+                              </span>
+                              <span className="min-w-0 flex-1">
+                                <span className="block text-sm font-semibold truncate">{w.title || w.url}</span>
+                                <span className="flex items-center gap-1.5 mt-0.5 text-[11px] text-muted">
+                                  <span className="font-semibold text-foreground/80">{w.site}</span>
+                                  <span className={`px-1.5 py-0.5 rounded ${w.sourceType === "store" ? "bg-emerald-500/10 text-emerald-600" : "bg-input-bg"}`}>{w.sourceType === "store" ? "mağaza · yeni" : "elan"}</span>
+                                  {i === 0 && w.price != null && <span className="font-bold text-orange-500 uppercase">Ən ucuz</span>}
                                 </span>
-                                <span className="shrink-0 text-right">
-                                  <span className="block text-sm font-bold text-orange-500 tabular-nums">{w.price} {w.currency && w.currency !== "AZN" ? w.currency : "₼"}</span>
-                                  {w.priceFromIndex && <span className="block text-[10px] text-muted">saytda dəyişə bilər</span>}
-                                </span>
-                              </a>
-                            </li>
-                          ))}
-                        </ol>
-                      </div>
-                    )}
-                    {webResults.some((w) => w.sourceType === "store") && webResults.some((w) => w.sourceType !== "store") && (
-                      <p className="text-xs font-bold mb-2">📋 Elan saytlarında (yeni və işlənmiş) — ucuzdan bahaya</p>
-                    )}
-                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-                      {webResults.filter((w) => w.sourceType !== "store").slice(0, 12).map((w: any, i: number) => (
-                        <div key={`${w.url}-${i}`} className="surface p-3 hover:border-orange-500/50 transition-colors flex flex-col gap-2">
-                        <a href={w.url} target="_blank" rel="noopener noreferrer" className="flex gap-3 flex-1">
-                          {/* Məhsulun şəkli (elan səhifəsinin og:image-i, proxy ilə) */}
-                          <span className="w-20 h-20 shrink-0 rounded-lg overflow-hidden bg-input-bg flex items-center justify-center">
-                            {(w.image || w.avatarUrl) ? (
-                              // eslint-disable-next-line @next/next/no-img-element
-                              <img src={`${API}/avatar-proxy?url=${encodeURIComponent(w.image || w.avatarUrl)}`} alt="" loading="lazy" className="w-full h-full object-cover"
-                                onError={(e) => { (e.currentTarget as HTMLImageElement).style.display = "none"; const sib = e.currentTarget.nextElementSibling as HTMLElement | null; if (sib) sib.style.display = "flex"; }} />
-                            ) : null}
-                            <span style={{ display: (w.image || w.avatarUrl) ? "none" : "flex" }} className="w-full h-full items-center justify-center text-2xl text-muted">📦</span>
-                          </span>
-                          <span className="min-w-0 flex-1">
-                            <p className="text-sm font-semibold line-clamp-2">{w.title || w.url}</p>
-                            <div className="flex items-center gap-2 mt-1.5 flex-wrap">
-                              {w.price != null && <span className="text-sm font-bold text-orange-500">{typeof w.price === "number" ? `${w.price} AZN` : w.price}</span>}
-                              {w.site && <span className="text-[11px] text-muted">{w.site}</span>}
-                            </div>
-                            {(w.description || w.snippet) && <p className="text-xs text-muted line-clamp-2 mt-1">{w.description || w.snippet}</p>}
-                          </span>
-                        </a>
-                        {/* Kənar elana qiymət təklifi (yalnız dəstəklənən elan saytları) */}
-                        <ExternalOfferButton className="self-end" listing={{ url: w.url, title: w.title || w.url, site: w.site, price: typeof w.price === "number" ? w.price : null, currency: w.currency, image: w.image }} />
-                        </div>
-                      ))}
+                              </span>
+                              <span className="shrink-0 text-right">
+                                <span className="block text-sm font-bold text-orange-500 tabular-nums">{w.price != null ? `${w.price} ${w.currency && w.currency !== "AZN" ? w.currency : "₼"}` : "—"}</span>
+                                {w.priceFromIndex && <span className="block text-[10px] text-muted">dəyişə bilər</span>}
+                              </span>
+                            </a>
+                            {/* Kənar elana qiymət təklifi (yalnız dəstəklənən elan saytları) */}
+                            {w.sourceType !== "store" && (
+                              <ExternalOfferButton className="shrink-0 mr-2 hidden sm:inline-flex" listing={{ url: w.url, title: w.title || w.url, site: w.site, price: typeof w.price === "number" ? w.price : null, currency: w.currency, image: w.image }} />
+                            )}
+                          </li>
+                        ))}
+                      </ol>
                     </div>
                   </>
                 )}
