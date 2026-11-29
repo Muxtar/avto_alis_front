@@ -172,8 +172,9 @@ function MarketplacePage() {
   useEffect(() => { setShowAllCats(false); }, [slugKey, activeType]);
 
   // Saytdakı nəticələr göstərildikdən sonra internetdən də axtar.
-  const runWebSearch = async (q: string, scope: WebScope) => {
-    const runKey = `${scope}|${q}`;
+  // `scope` null → sahəni server sorğudan təyin edir və cavabda qaytarır.
+  const runWebSearch = async (q: string, scope: WebScope | null) => {
+    let runKey = `${scope || "auto"}|${q}`;
     if (!q || webForQuery.current === runKey) return;
     webForQuery.current = runKey;
     setWebResults([]); setWebSummary(""); setWebNeedLogin(false); setWebRefining(false);
@@ -188,11 +189,13 @@ function MarketplacePage() {
         const r = await fetch(`${API}/search/web`, {
           method: "POST",
           headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
-          body: JSON.stringify({ query: q, mode: "product", scope }),
+          body: JSON.stringify({ query: q, mode: "product", scope: scope || undefined }),
         }).then((x) => x.json());
         if (stale()) return;
         if (!r?.success) { if (attempt === 0) setWebSummary(r?.message || "İnternetdə nəticə tapılmadı."); break; }
         setWebResults(r.results || []); setWebSummary(r.summary || "");
+        // Server təyin etdiyi sahəni seçili göstər (həmin tab-a basanda yenidən axtarmasın).
+        if (!scope && r.scope) { runKey = `${r.scope}|${q}`; webForQuery.current = runKey; setWebScope(r.scope); }
         setWebLoading(false);
         setWebRefining(!!r.refining);
         if (!r.refining) break;
@@ -836,27 +839,25 @@ function MarketplacePage() {
             {/* ── DİGƏR SAYTLARDAN ── həmişə saytın öz elanlarından SONRA ── */}
             {searchQuery.trim() && activeType !== "PROFESSION" && (
               <div className="mt-8 pt-6 border-t border-card-border">
-                <div className="flex items-center gap-2 mb-1">
-                  <h2 className="text-sm font-bold">🌐 Digər saytlardan</h2>
-                  {webScope && <span className="text-[11px] text-muted">{WEB_SCOPES.find((s) => s.id === webScope)?.sites}</span>}
-                </div>
+                <h2 className="text-sm font-bold mb-1">🌐 Digər saytlardan</h2>
+                {webScope && <p className="text-[11px] text-muted mb-1">{WEB_SCOPES.find((s) => s.id === webScope)?.sites}</p>}
                 {!webAsk ? (
                   <>
                     <p className="text-xs text-muted mb-3">«{searchQuery}» başqa saytlarda da axtarılsın?</p>
-                    <button type="button" onClick={() => setWebAsk(true)}
+                    <button type="button" onClick={() => { setWebAsk(true); runWebSearch(searchQuery.trim(), null); }}
                       className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-input-bg border border-input-border text-sm font-semibold hover:border-orange-500 transition-colors">
                       🌐 İnternetdə axtar
                     </button>
                   </>
                 ) : (
                   <>
-                    <p className="text-xs text-muted mb-3">{webScope ? `«${searchQuery}» üçün internet nəticələri` : "Nə axtarırsınız? Seçin — axtarış ondan sonra başlayacaq."}</p>
+                    <p className="text-xs text-muted mb-3">«{searchQuery}» üçün internet nəticələri — ucuzdan bahaya. Sahə düz deyilsə dəyişin:</p>
                     <WebScopeTabs value={webScope} className="mb-4"
                       onChange={(s) => { setWebScope(s); runWebSearch(searchQuery.trim(), s); }} />
                   </>
                 )}
 
-                {!webScope ? null : webLoading ? (
+                {!webAsk ? null : webLoading ? (
                   <div className="flex items-center gap-3 py-6 text-sm text-muted">
                     <span className="w-5 h-5 border-2 border-orange-500 border-t-transparent rounded-full animate-spin" />
                     İnternetdə axtarılır...
@@ -874,8 +875,34 @@ function MarketplacePage() {
                         Qiymətlər və elanların aktivliyi yoxlanılır…
                       </p>
                     )}
+                    {/* ── QİYMƏT MÜQAYİSƏSİ ── hər mağazadan ən ucuz uyğun təklif, ucuzdan bahaya ── */}
+                    {webResults.some((w) => w.sourceType === "store") && (
+                      <div className="surface p-0 mb-5 overflow-hidden">
+                        <p className="px-4 py-2.5 text-xs font-bold border-b border-card-border">🏬 Mağazalarda qiymət — ucuzdan bahaya</p>
+                        <ol>
+                          {webResults.filter((w) => w.sourceType === "store").map((w, i) => (
+                            <li key={w.url} className="border-b border-card-border last:border-b-0">
+                              <a href={w.url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-3 px-4 py-2.5 hover:bg-input-bg transition-colors">
+                                <span className={`w-6 h-6 shrink-0 rounded-full text-[11px] font-bold flex items-center justify-center ${i === 0 ? "bg-orange-500 text-white" : "bg-input-bg text-muted"}`}>{i + 1}</span>
+                                <span className="min-w-0 flex-1">
+                                  <span className="block text-sm font-semibold">{w.site}{i === 0 && <span className="ml-2 text-[10px] font-bold text-orange-500 uppercase">Ən ucuz</span>}</span>
+                                  <span className="block text-xs text-muted truncate">{w.title}</span>
+                                </span>
+                                <span className="shrink-0 text-right">
+                                  <span className="block text-sm font-bold text-orange-500 tabular-nums">{w.price} {w.currency && w.currency !== "AZN" ? w.currency : "₼"}</span>
+                                  {w.priceFromIndex && <span className="block text-[10px] text-muted">saytda dəyişə bilər</span>}
+                                </span>
+                              </a>
+                            </li>
+                          ))}
+                        </ol>
+                      </div>
+                    )}
+                    {webResults.some((w) => w.sourceType === "store") && webResults.some((w) => w.sourceType !== "store") && (
+                      <p className="text-xs font-bold mb-2">📋 Elan saytlarında (yeni və işlənmiş) — ucuzdan bahaya</p>
+                    )}
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-                      {webResults.slice(0, 12).map((w: any, i: number) => (
+                      {webResults.filter((w) => w.sourceType !== "store").slice(0, 12).map((w: any, i: number) => (
                         <div key={`${w.url}-${i}`} className="surface p-3 hover:border-orange-500/50 transition-colors flex flex-col gap-2">
                         <a href={w.url} target="_blank" rel="noopener noreferrer" className="flex gap-3 flex-1">
                           {/* Məhsulun şəkli (elan səhifəsinin og:image-i, proxy ilə) */}

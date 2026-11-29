@@ -1,18 +1,21 @@
 "use client";
-// İnternet axtarışının SAHƏSİ — istifadəçi üç seçimdən birini edir və axtarış
-// yalnız həmin sahənin saytlarında aparılır (backend: POST /search/web `scope`).
-// İnternet axtarışı ÖZÜ BAŞLAMIR: istifadəçi əvvəl «İnternetdə axtar» düyməsini
-// basır, sonra sahəni seçir — yalnız bundan sonra sorğu gedir (value=null → seçilməyib).
-//   Maşın            → turbo.az + tap.az (avtomobillər)
-//   Daşınmaz əmlak   → bina.az + tap.az (daşınmaz əmlak)
-//   Digər            → tap.az + lalafo.az
+// İnternet axtarışının SAHƏSİ — axtarış yalnız həmin sahənin saytlarında aparılır
+// (backend: POST /search/web `scope`). İnternet axtarışı ÖZÜ BAŞLAMIR: istifadəçi
+// «İnternetdə axtar» düyməsini basır (value=null → sahə hələ təyin olunmayıb).
+// Sahələr və saytları backend reyestri ilə eynidir: backend/src/services/webSources.ts.
+// İstifadəçi seçməsə sahə sorğudan TƏYİN OLUNUR ("iphone 17" → Elektronika) və seçili
+// göstərilir; istəsə başqasına keçir.
 
-export type WebScope = "car" | "realestate" | "other";
+export type WebScope = "electronics" | "car" | "realestate" | "services" | "agro" | "home" | "other";
 
 export const WEB_SCOPES: { id: WebScope; icon: string; label: string; sites: string }[] = [
+  { id: "electronics", icon: "📱", label: "Elektronika", sites: "kontakt · irshad · bakuelectronics · soliton · smartelectronics · mgstore · texnohome · bytelecom · birmarket · tap.az · lalafo.az" },
   { id: "car", icon: "🚗", label: "Maşın", sites: "turbo.az · tap.az" },
   { id: "realestate", icon: "🏠", label: "Daşınmaz əmlak", sites: "bina.az · tap.az" },
-  { id: "other", icon: "📦", label: "Digər", sites: "tap.az · lalafo.az" },
+  { id: "services", icon: "🛠️", label: "Xidmətlər", sites: "ustalar.az · tap.az · lalafo.az" },
+  { id: "agro", icon: "🌾", label: "Kənd təsərrüfatı", sites: "taya.az · tap.az · lalafo.az" },
+  { id: "home", icon: "🛋️", label: "Ev və mebel", sites: "embawood · birmarket · tap.az · lalafo.az" },
+  { id: "other", icon: "📦", label: "Digər", sites: "birmarket · tap.az · lalafo.az" },
 ];
 
 export default function WebScopeTabs({ value, onChange, className = "" }: { value: WebScope | null; onChange: (s: WebScope) => void; className?: string }) {
