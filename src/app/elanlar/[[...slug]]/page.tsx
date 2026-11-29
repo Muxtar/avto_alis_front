@@ -11,7 +11,7 @@ import SideBanners from "@/components/SideBanners";
 import TrustBar from "@/components/TrustBar";
 import RecentlyViewed from "@/components/RecentlyViewed";
 import AddListingMenu from "@/components/AddListingMenu";
-import WebScopeTabs, { WEB_SCOPES, type WebScope } from "@/components/WebScopeTabs";
+import WebScopeTabs, { type WebScope } from "@/components/WebScopeTabs";
 import ExternalOfferButton from "@/components/ExternalOfferButton";
 import ShareButton from "@/components/ShareButton";
 import CategoryIcon, { SubCategoryIcon } from "@/components/CategoryIcon";
