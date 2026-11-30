@@ -17,7 +17,8 @@ import { CATEGORIES, slugify } from "@/lib/categories";
 import CategoryMegaMenu from "@/components/CategoryMegaMenu";
 import ReceiptScanner from "@/components/ReceiptScanner";
 import WebcamCapture from "@/components/WebcamCapture";
-import WebScopeTabs, { WEB_SCOPES, type WebScope } from "@/components/WebScopeTabs";
+import WebScopeTabs, { type WebScope } from "@/components/WebScopeTabs";
+import WebResultRow from "@/components/WebResultRow";
 import ExternalOfferButton from "@/components/ExternalOfferButton";
 
 const languages: { code: Locale; label: string; flag: string }[] = [
@@ -283,7 +284,8 @@ export default function Navbar() {
   };
 
   // İnternet axtarışını işə salır (avtomatik və ya "İnternetdə axtar" düyməsindən).
-  const runWebSearch = async (q: string, person: boolean, scope: WebScope) => {
+  // `scope` null → sahəni server sorğudan təyin edir və cavabda qaytarır.
+  const runWebSearch = async (q: string, person: boolean, scope: WebScope | null) => {
     setWebOpen(true);
     if (!isLoggedIn || !token) {
       setWebLoading(false);
@@ -300,7 +302,7 @@ export default function Navbar() {
           method: "POST",
           headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
           // Rejimi backend-ə ÖTÜRÜRÜK — orada da təxmin edilmir, seçim tətbiq olunur.
-          body: JSON.stringify({ query: q, mode: "product", scope }),
+          body: JSON.stringify({ query: q, mode: "product", scope: scope || undefined }),
         });
         const data = await res.json();
         if (stale()) return;
@@ -309,6 +311,7 @@ export default function Navbar() {
           break;
         }
         setWebData({ mode: data.mode || (person ? "person" : "product"), summary: data.summary || "", results: data.results || [], refining: !!data.refining });
+        if (!scope && data.scope) setWebScope(data.scope);   // serverin təyin etdiyi sahə seçili görünsün
         setWebLoading(false);
         if (!data.refining) break;
         await new Promise((r) => setTimeout(r, 1500));
@@ -609,7 +612,7 @@ export default function Navbar() {
                         📦 Məhsul axtarışı
                       </p>
                       <p className="text-xs text-muted mt-0.5 truncate">
-                        «{webQuery}» — tradixai elanları{webScope ? `, sonra ${WEB_SCOPES.find((s) => s.id === webScope)?.sites}` : ""}
+                        «{webQuery}» — əvvəl tradixai elanları, sonra internet
                       </p>
                     </div>
                     <button onClick={() => setWebOpen(false)} aria-label="Bağla" className="shrink-0 p-1 text-muted hover:text-foreground transition-colors">
@@ -658,7 +661,8 @@ export default function Navbar() {
                   )}
 
                   {/* ── İNTERNETDƏN ── */}
-                  <p className="px-4 pt-3 pb-1 text-[11px] font-bold uppercase tracking-wide text-muted">{person ? "sosial media (Instagram · Facebook · X · LinkedIn)" : `digər saytlardan${webScope ? ` (${WEB_SCOPES.find((x) => x.id === webScope)?.sites})` : ""}`}</p>
+                  {/* Məhsul rejimində başlıq və sayt siyahısı YAZILMIR (istifadəçi tələbi) — sayt hər sətrin solundadır. */}
+                  {person && <p className="px-4 pt-3 pb-1 text-[11px] font-bold uppercase tracking-wide text-muted">sosial media (Instagram · Facebook · X · LinkedIn)</p>}
                   {webLoading ? (
                     <div className="flex items-center gap-3 px-4 py-6 text-sm text-muted">
                       <svg className="w-5 h-5 animate-spin shrink-0" fill="none" viewBox="0 0 24 24"><circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="3" /><path className="opacity-90" fill="currentColor" d="M4 12a8 8 0 018-8v3a5 5 0 00-5 5H4z" /></svg>
@@ -674,7 +678,7 @@ export default function Navbar() {
                     </div>
                   ) : webData?.notRun && !webAsk ? (
                     <div className="px-4 py-4">
-                      <button onClick={() => setWebAsk(true)}
+                      <button onClick={() => { setWebAsk(true); runWebSearch(webQuery, false, null); }}
                         className="w-full px-4 py-2.5 rounded-lg bg-input-bg border border-input-border text-sm font-semibold hover:border-orange-500 transition-colors">
                         🌐 İnternetdə axtar
                       </button>
@@ -778,53 +782,15 @@ export default function Navbar() {
                           })}
                         </div>
                       ) : (
-                        /* ── MƏHSUL KARTLARI ── şəkil + ad + qiymət + satıcı + sayt */
-                        <div className="grid sm:grid-cols-2 gap-2 px-3 pb-3">
-                          {webData!.results.map((r) => {
-                            let host = r.site || r.url;
-                            try { if (!r.site) host = new URL(r.url).hostname.replace(/^www\./, ""); } catch { /* keç */ }
-                            // Şəkil birbaşa brauzerdən yüklənir (elan saytlarının CDN-i serverimizi
-                            // bloklaya bilər, istifadəçinin öz bağlantısını isə yox). Alınmasa — proksi.
-                            const thumb = r.image || null;
-                            return (
-                              <div key={r.url} className="flex flex-col gap-2 border border-card-border rounded-xl p-2.5 hover:border-[var(--brand-to)]/50 hover:bg-input-bg/40 transition-colors">
-                              <a href={r.url} target="_blank" rel="noopener noreferrer" className="flex gap-3 flex-1">
-                                <span className="w-20 h-20 shrink-0 rounded-lg overflow-hidden bg-input-bg flex items-center justify-center">
-                                  {thumb ? (
-                                    // eslint-disable-next-line @next/next/no-img-element
-                                    <img src={thumb} alt="" loading="lazy" referrerPolicy="no-referrer" className="w-full h-full object-cover"
-                                      onError={(e) => {
-                                        const img = e.currentTarget as HTMLImageElement;
-                                        if (!img.dataset.proxied && r.image) { img.dataset.proxied = "1"; img.src = proxyImg(r.image); return; }
-                                        img.style.display = "none"; const sib = img.nextElementSibling as HTMLElement | null; if (sib) sib.style.display = "flex";
-                                      }} />
-                                  ) : null}
-                                  <span style={{ display: thumb ? "none" : "flex" }} className="w-full h-full items-center justify-center text-2xl text-muted">📦</span>
-                                </span>
-                                <div className="min-w-0 flex-1 flex flex-col">
-                                  <p className="text-[13px] font-semibold line-clamp-2 leading-snug">{r.title}</p>
-                                  {typeof r.price === "number" ? (
-                                    <p className="mt-1 text-base font-extrabold text-[var(--brand-to)] leading-none">
-                                      {formatPriceShort(r.price)} <span className="text-[10px] text-muted font-bold">{r.currency || "AZN"}</span>
-                                    </p>
-                                  ) : null}
-                                  {typeof r.price === "number" && r.priceFromIndex ? (
-                                    <p className="text-[10px] text-muted mt-0.5">Qiymət saytda dəyişə bilər</p>
-                                  ) : typeof r.price === "number" ? null : (
-                                    <p className="mt-1 text-[11px] text-muted">Qiyməti saytda baxın</p>
-                                  )}
-                                  {r.seller && <p className="text-[11px] text-muted truncate mt-0.5">Satıcı: <span className="font-semibold text-foreground">{r.seller}</span></p>}
-                                  <div className="mt-auto pt-1.5 flex items-center justify-between gap-2">
-                                    <span className="px-1.5 py-0.5 bg-input-bg border border-input-border rounded text-[10px] font-semibold text-muted truncate">{host}</span>
-                                    <span className="text-[11px] font-bold text-[var(--brand-to)] shrink-0">Bax →</span>
-                                  </div>
-                                </div>
-                              </a>
-                              <ExternalOfferButton className="self-end" listing={{ url: r.url, title: r.title, site: r.site, price: typeof r.price === "number" ? r.price : null, currency: r.currency, image: r.image }} />
-                              </div>
-                            );
-                          })}
-                        </div>
+                        /* ── MƏHSUL SİYAHISI ── alt-alta, ucuzdan bahaya; solda sayt, sağda qiymət */
+                        <ol className="border-t border-card-border">
+                          {webData!.results.map((r, i) => (
+                            <WebResultRow key={`${r.url}-${i}`} r={r} rank={i}
+                              action={(r as { sourceType?: string }).sourceType !== "store" ? (
+                                <ExternalOfferButton className="shrink-0 mr-2 hidden sm:inline-flex" listing={{ url: r.url, title: r.title, site: r.site, price: typeof r.price === "number" ? r.price : null, currency: r.currency, image: r.image }} />
+                              ) : null} />
+                          ))}
+                        </ol>
                       )}
                     </>
                   )}
