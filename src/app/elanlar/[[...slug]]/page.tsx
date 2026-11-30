@@ -859,20 +859,20 @@ function MarketplacePage() {
                 {!webAsk ? (
                   <>
                     <p className="text-xs text-muted mb-3">«{searchQuery}» başqa saytlarda da axtarılsın?</p>
-                    <button type="button" onClick={() => { setWebAsk(true); runWebSearch(searchQuery.trim(), null); }}
+                    <button type="button" onClick={() => setWebAsk(true)}
                       className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-input-bg border border-input-border text-sm font-semibold hover:border-orange-500 transition-colors">
                       🌐 İnternetdə axtar
                     </button>
                   </>
                 ) : (
                   <>
-                    <p className="text-xs text-muted mb-3">«{searchQuery}» üçün internet nəticələri — ucuzdan bahaya. Sahə düz deyilsə dəyişin:</p>
+                    <p className="text-xs text-muted mb-3">{webScope ? `«${searchQuery}» üçün internet nəticələri — ucuzdan bahaya` : "Kateqoriyanı seçin — axtarış ondan sonra başlayacaq."}</p>
                     <WebScopeTabs value={webScope} className="mb-4"
                       onChange={(s) => { setWebScope(s); runWebSearch(searchQuery.trim(), s); }} />
                   </>
                 )}
 
-                {!webAsk ? null : webLoading ? (
+                {!webScope ? null : webLoading ? (
                   <div className="flex items-center gap-3 py-6 text-sm text-muted">
                     <span className="w-5 h-5 border-2 border-orange-500 border-t-transparent rounded-full animate-spin" />
                     İnternetdə axtarılır...

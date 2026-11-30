@@ -3,8 +3,8 @@
 // (backend: POST /search/web `scope`). İnternet axtarışı ÖZÜ BAŞLAMIR: istifadəçi
 // «İnternetdə axtar» düyməsini basır (value=null → sahə hələ təyin olunmayıb).
 // Sahələr və saytları backend reyestri ilə eynidir: backend/src/services/webSources.ts.
-// İstifadəçi seçməsə sahə sorğudan TƏYİN OLUNUR ("iphone 17" → Elektronika) və seçili
-// göstərilir; istəsə başqasına keçir.
+// Kateqoriyanı HƏMİŞƏ istifadəçi özü seçir (istifadəçi tələbi, 2026-11-30) — sistem
+// sorğudan təxmin etmir; axtarış yalnız seçimdən sonra başlayır.
 
 export type WebScope = "electronics" | "car" | "realestate" | "services" | "agro" | "home" | "other";
 
@@ -20,15 +20,18 @@ export const WEB_SCOPES: { id: WebScope; icon: string; label: string; sites: str
 
 export default function WebScopeTabs({ value, onChange, className = "" }: { value: WebScope | null; onChange: (s: WebScope) => void; className?: string }) {
   return (
-    <div role="radiogroup" aria-label="Axtarış sahəsi" className={`flex flex-wrap gap-2 ${className}`}>
+    <div role="radiogroup" aria-label="Axtarış kateqoriyası" className={`flex flex-wrap gap-2 ${className}`}>
       {WEB_SCOPES.map((s) => {
         const on = value === s.id;
         return (
-          <button key={s.id} type="button" role="radio" aria-checked={on} onClick={() => onChange(s.id)} title={s.sites}
-            className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border text-sm font-semibold transition-colors ${
-              on ? "bg-orange-500 border-orange-500 text-white" : "bg-input-bg border-input-border text-foreground hover:border-orange-500/60"
+          <button key={s.id} type="button" role="radio" aria-checked={on} onClick={() => onChange(s.id)}
+            className={`group inline-flex items-center gap-2 pl-1.5 pr-4 py-1.5 rounded-full border text-[13px] font-semibold transition-all duration-150 active:scale-[0.97] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-to)]/40 ${
+              on
+                ? "border-transparent text-white shadow-md bg-gradient-to-r from-[var(--brand-from)] to-[var(--brand-to)]"
+                : "bg-card border-card-border text-foreground hover:border-[var(--brand-to)]/60 hover:shadow-sm hover:-translate-y-px"
             }`}>
-            <span aria-hidden>{s.icon}</span>{s.label}
+            <span aria-hidden className={`w-7 h-7 rounded-full flex items-center justify-center text-sm transition-colors ${on ? "bg-white/20" : "bg-input-bg group-hover:bg-[var(--brand-soft)]"}`}>{s.icon}</span>
+            {s.label}
           </button>
         );
       })}

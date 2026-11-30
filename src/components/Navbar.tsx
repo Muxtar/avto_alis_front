@@ -678,14 +678,14 @@ export default function Navbar() {
                     </div>
                   ) : webData?.notRun && !webAsk ? (
                     <div className="px-4 py-4">
-                      <button onClick={() => { setWebAsk(true); runWebSearch(webQuery, false, null); }}
+                      <button onClick={() => setWebAsk(true)}
                         className="w-full px-4 py-2.5 rounded-lg bg-input-bg border border-input-border text-sm font-semibold hover:border-orange-500 transition-colors">
                         🌐 İnternetdə axtar
                       </button>
                     </div>
                   ) : webData?.notRun ? (
                     <div className="px-4 py-4">
-                      <p className="text-xs text-muted mb-2">Nə axtarırsınız? Seçin — axtarış ondan sonra başlayacaq.</p>
+                      <p className="text-xs text-muted mb-2.5">Kateqoriyanı seçin — axtarış ondan sonra başlayacaq.</p>
                       <WebScopeTabs value={webScope} onChange={(s) => { setWebScope(s); runWebSearch(webQuery, false, s); }} />
                     </div>
                   ) : (
