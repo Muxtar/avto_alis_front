@@ -29,9 +29,21 @@ export default function Home() {
     );
   }
 
+  // Sahədə yalnız +994-dən SONRAKI 9 rəqəm saxlanılır. Brauzerin təklif etdiyi və ya
+  // yapışdırılan nömrə başqa formada gələ bilər — hamısı eyni şəklə salınır:
+  //   0506480030 → 506480030 · +994506480030 / 00994506480030 / 994506480030 → 506480030
+  // (Azərbaycanda heç bir nömrə +994-dən sonra 0 ilə başlamır, ona görə baş 0 həmişə silinir.)
+  const normalizePhone = (raw: string) => {
+    const intl = /^\s*(\+|00)/.test(raw);
+    let d = raw.replace(/\D/g, "").replace(/^0+/, "");
+    // "994" yalnız ölkə kodu olduğu aydın olanda silinir: 99 4xx xx xx özü də etibarlı yerli nömrədir.
+    if (d.startsWith("994") && (intl || d.length >= 12)) d = d.slice(3).replace(/^0+/, "");
+    return d.slice(0, 9);
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    const local = phone.replace(/\D/g, "");
+    const local = normalizePhone(phone);
     if (local.length !== 9) {
       toast("Nömrə +994-dən sonra dəqiq 9 rəqəm olmalıdır (məs. 50 123 45 67)", "error");
       return;
@@ -136,7 +148,8 @@ export default function Home() {
                     type="tel"
                     inputMode="numeric"
                     value={phone}
-                    onChange={(e) => setPhone(e.target.value.replace(/\D/g, "").slice(0, 9))}
+                    onChange={(e) => setPhone(normalizePhone(e.target.value))}
+                    autoComplete="tel-national"
                     placeholder="50 123 45 67"
                     className="flex-1 min-w-0 px-4 py-3 bg-transparent outline-none placeholder-muted-foreground tracking-wide"
                     autoFocus
