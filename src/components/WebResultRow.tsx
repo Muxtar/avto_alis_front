@@ -29,32 +29,37 @@ export default function WebResultRow({ r, rank, onNavigate, action }: { r: WebRo
   let site = r.site || "";
   if (!site) { try { site = new URL(r.url).hostname.replace(/^www\./, ""); } catch { /* keç */ } }
   const cur = r.currency && r.currency !== "AZN" ? r.currency : "₼";
+  const store = r.sourceType === "store";
   return (
-    <li className="flex items-center gap-2 border-b border-card-border last:border-b-0 hover:bg-input-bg transition-colors">
-      <a href={r.url} target="_blank" rel="noopener noreferrer" onClick={onNavigate} className="flex items-center gap-3 px-3 sm:px-4 py-2.5 min-w-0 flex-1">
-        {/* SOL: sayt nişanı + adı */}
-        <span className="w-24 sm:w-36 shrink-0 flex items-center gap-2">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={`https://${site}/favicon.ico`} alt="" width={20} height={20} loading="lazy" referrerPolicy="no-referrer"
-            className="w-5 h-5 shrink-0 rounded-sm object-contain"
-            onError={(e) => { (e.currentTarget as HTMLImageElement).style.visibility = "hidden"; }} />
-          <span className="min-w-0">
-            <span className="block text-[13px] font-bold leading-tight truncate">{siteName(site)}</span>
-            <span className="block text-[10px] text-muted leading-tight">{r.sourceType === "store" ? "mağaza · yeni" : "elan"}</span>
+    // Hər nəticə ÖZ KARTIdır (öz çərçivəsi, aralarında boşluq); ən ucuz olan vurğulanır.
+    <li className={`group flex items-stretch gap-2 rounded-2xl border bg-card transition-all duration-150 hover:shadow-md hover:-translate-y-px ${
+      rank === 0 && r.price != null ? "border-orange-500/60 ring-1 ring-orange-500/20" : "border-card-border hover:border-[var(--brand-to)]/50"
+    }`}>
+      <a href={r.url} target="_blank" rel="noopener noreferrer" onClick={onNavigate} className="flex items-stretch gap-3 p-2 min-w-0 flex-1">
+        {/* SOL: platforma — öz çərçivəsi olan ayrıca blok */}
+        <span className="w-[92px] sm:w-32 shrink-0 flex flex-col items-center justify-center gap-1 rounded-xl border border-card-border bg-input-bg px-2 py-2 text-center">
+          <span className="w-7 h-7 rounded-lg bg-card border border-card-border flex items-center justify-center overflow-hidden">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={`https://${site}/favicon.ico`} alt="" width={18} height={18} loading="lazy" referrerPolicy="no-referrer"
+              className="w-[18px] h-[18px] object-contain"
+              onError={(e) => { const el = e.currentTarget as HTMLImageElement; el.style.display = "none"; if (el.parentElement) el.parentElement.textContent = siteName(site).slice(0, 1).toUpperCase(); }} />
           </span>
+          <span className="block w-full text-[12px] font-bold leading-tight truncate">{siteName(site)}</span>
+          <span className={`px-1.5 py-px rounded-full text-[9px] font-semibold leading-tight ${store ? "bg-emerald-500/10 text-emerald-600" : "bg-card border border-card-border text-muted"}`}>{store ? "mağaza · yeni" : "elan"}</span>
         </span>
         {/* ORTA: məhsul */}
-        <span className="min-w-0 flex-1">
-          <span className="block text-sm line-clamp-2 sm:line-clamp-1">{r.title || r.url}</span>
-          {rank === 0 && r.price != null && <span className="text-[10px] font-bold text-orange-500 uppercase">Ən ucuz</span>}
+        <span className="min-w-0 flex-1 flex flex-col justify-center">
+          <span className="block text-sm font-semibold leading-snug line-clamp-2">{r.title || r.url}</span>
+          {rank === 0 && r.price != null && <span className="mt-1 self-start px-1.5 py-px rounded-full bg-orange-500 text-white text-[9px] font-bold uppercase tracking-wide">Ən ucuz</span>}
         </span>
         {/* SAĞ: qiymət */}
-        <span className="shrink-0 text-right">
-          <span className="block text-sm font-bold text-orange-500 tabular-nums whitespace-nowrap">{r.price != null ? `${r.price} ${cur}` : "saytda baxın"}</span>
+        <span className="shrink-0 flex flex-col items-end justify-center pr-1">
+          <span className="block text-base font-extrabold text-orange-500 tabular-nums whitespace-nowrap">{r.price != null ? `${r.price} ${cur}` : "saytda baxın"}</span>
           {r.priceFromIndex && r.price != null && <span className="block text-[10px] text-muted">dəyişə bilər</span>}
+          <span className="mt-0.5 text-[11px] font-semibold text-[var(--brand-to)] opacity-0 group-hover:opacity-100 transition-opacity">Sayta keç →</span>
         </span>
       </a>
-      {action}
+      {action && <span className="flex items-center">{action}</span>}
     </li>
   );
 }

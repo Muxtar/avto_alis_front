@@ -783,7 +783,7 @@ export default function Navbar() {
                         </div>
                       ) : (
                         /* ── MƏHSUL SİYAHISI ── alt-alta, ucuzdan bahaya; solda sayt, sağda qiymət */
-                        <ol className="border-t border-card-border">
+                        <ol className="flex flex-col gap-2 px-3 pb-3">
                           {webData!.results.map((r, i) => (
                             <WebResultRow key={`${r.url}-${i}`} r={r} rank={i}
                               action={(r as { sourceType?: string }).sourceType !== "store" ? (

@@ -891,9 +891,9 @@ function MarketplacePage() {
                       </p>
                     )}
                     {/* ── TƏK SİYAHI ── mağazalar və elan saytları birlikdə, alt-alta, ucuzdan bahaya ── */}
-                    <div className="surface p-0 overflow-hidden">
-                      <p className="px-4 py-2.5 text-xs font-bold border-b border-card-border">Ucuzdan bahaya — {webResults.length} nəticə</p>
-                      <ol>
+                    <div>
+                      <p className="text-xs font-bold mb-2">Ucuzdan bahaya — {webResults.length} nəticə</p>
+                      <ol className="flex flex-col gap-2">
                         {webResults.slice(0, 40).map((w, i) => (
                           <WebResultRow key={`${w.url}-${i}`} r={w} rank={i}
                             action={w.sourceType !== "store" ? (
