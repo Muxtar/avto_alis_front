@@ -402,7 +402,9 @@ export default function Navbar() {
   const pickSuggestion = (s: Suggest) => {
     setSearchFocused(false);
     setSuggestIdx(-1);
-    if (s.kind === "cat" && s.href) { setSearch(""); router.push(s.href); return; }
+    // BÜTÜN təkliflər eyni işləyir (son axtarış / kateqoriya / söz / elan başlığı):
+    // seçilən ad axtarış sahəsinə yazılır və adi axtarış gedir. Əvvəl kateqoriya təklifi
+    // sahəni SİLİB kateqoriya səhifəsinə aparırdı — sahə boş, nəticə isə dolu qalırdı.
     setSearch(s.label);
     runSearch(s.label);
   };
@@ -499,10 +501,12 @@ export default function Navbar() {
                 masaüstündə flex-1 ilə BÖYÜYÜB boş yeri tutur (əvvəl sabit max-w
                 ilə ortada kiçik qalıb ikonlardan uzaq idi). İncə kənar + bulanıq fon. */}
             <div ref={searchBoxRef} className="order-last basis-full w-full sm:order-none sm:basis-auto sm:flex-1 sm:w-auto relative min-w-0 sm:min-w-[160px]">
-            <form onSubmit={submitSearch} className="nav-search w-full flex items-stretch h-11 sm:h-12 overflow-hidden rounded-2xl bg-white p-1 gap-1">
+            <form onSubmit={submitSearch} className="nav-search relative z-50 w-full flex items-stretch h-11 sm:h-12 overflow-hidden rounded-2xl bg-white p-1 gap-1">
               <input
                 value={search}
-                onChange={(e) => { setSearch(e.target.value); setSearchFocused(true); }}
+                // Yeni söz yazılan kimi əvvəlki nəticə paneli özü bağlanır və təkliflər açılır —
+                // «x» ilə bağlamağa ehtiyac yoxdur.
+                onChange={(e) => { setSearch(e.target.value); setSearchFocused(true); setWebOpen(false); }}
                 onFocus={() => setSearchFocused(true)}
                 onKeyDown={onSearchKeyDown}
                 autoComplete="off"
