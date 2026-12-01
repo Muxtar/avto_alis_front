@@ -97,6 +97,9 @@ function MarketplacePage() {
   const [typeTouched, setTypeTouched] = useState(false);
   const lastSearch = useRef("");
   const [typeCounts, setTypeCounts] = useState<{ PRODUCT: number; SERVICE: number } | null>(null);
+  // Yazı səhvi düzəldilibsə (samsunq → samsung) server düzəldilmiş sorğunu qaytarır.
+  const [corrected, setCorrected] = useState<string | null>(null);
+  const [webCorrected, setWebCorrected] = useState<string | null>(null);
   // Kateqoriya gridini yığcam göstər (çox olduqda "Daha çox" ilə aç).
   const [showAllCats, setShowAllCats] = useState(false);
   const COLLAPSED_CATS = 11;
@@ -200,7 +203,7 @@ function MarketplacePage() {
         }).then((x) => x.json());
         if (stale()) return;
         if (!r?.success) { if (attempt === 0) setWebSummary(r?.message || "İnternetdə nəticə tapılmadı."); break; }
-        setWebResults(r.results || []); setWebSummary(r.summary || "");
+        setWebResults(r.results || []); setWebSummary(r.summary || ""); setWebCorrected(r.correctedQuery || null);
         // Server təyin etdiyi sahəni seçili göstər (həmin tab-a basanda yenidən axtarmasın).
         if (!scope && r.scope) { runKey = `${r.scope}|${q}`; webForQuery.current = runKey; setWebScope(r.scope); }
         setWebLoading(false);
@@ -275,6 +278,7 @@ function MarketplacePage() {
         .then((data) => {
           setListings(data.listings || []);
           setTotalPages(data.totalPages || 0);
+          setCorrected(searchQuery.trim() && data.correctedQuery ? data.correctedQuery : null);
           const tc = searchQuery.trim() && data.typeCounts ? data.typeCounts : null;
           setTypeCounts(tc);
           // Növ əl ilə seçilməyib və burada nəticə yoxdur, o biri növdə var → ora keç.
@@ -833,6 +837,11 @@ function MarketplacePage() {
             ) : (
               <>
                 {/* Solda filtr paneli olanda (birgə alış, kateqoriya, axtarış) kartlar ensiz qalmasın: 3 sütun, ≥1400px-də 4. */}
+                {corrected && (
+                  <p className="text-sm text-muted mb-3">
+                    🔎 «{searchQuery.trim()}» tapılmadı — «<b className="text-foreground">{corrected}</b>» üçün nəticələr göstərilir.
+                  </p>
+                )}
                 <div className={`product-grid ${isHome ? "" : "with-aside"} grid grid-cols-2 sm:grid-cols-3 ${isHome ? "lg:grid-cols-4" : ""} gap-3 sm:gap-4 animate-fade-in`}>
                   {listings.map((listing) => (
                     <ListingCard key={listing.id} listing={listing} />
@@ -892,6 +901,7 @@ function MarketplacePage() {
                     )}
                     {/* ── TƏK SİYAHI ── mağazalar və elan saytları birlikdə, alt-alta, ucuzdan bahaya ── */}
                     <div>
+                      {webCorrected && <p className="text-xs text-muted mb-2">🔎 «<b className="text-foreground">{webCorrected}</b>» üçün axtarıldı</p>}
                       <p className="text-xs font-bold mb-2">Ucuzdan bahaya — {webResults.length} nəticə</p>
                       <ol className="flex flex-col gap-2">
                         {webResults.slice(0, 40).map((w, i) => (

@@ -116,7 +116,7 @@ export default function Navbar() {
   // null → seçilməyib. İnternet axtarışı özü başlamır: «İnternetdə axtar» → sahə seçimi → axtarış.
   const [webScope, setWebScope] = useState<WebScope | null>(null);
   const [webAsk, setWebAsk] = useState(false);
-  const [webData, setWebData] = useState<{ mode?: "product" | "person"; summary: string; results: { title: string; url: string; snippet: string; price?: number | null; currency?: string; priceFromIndex?: boolean; site?: string; kind?: "product" | "social"; platform?: string; handle?: string; seller?: string | null; siteUser?: { id: number; name: string; avatar: string | null } | null; displayName?: string | null; avatarUrl?: string | null; followers?: number | null; verifiedBadge?: boolean; image?: string | null; description?: string | null }[]; needLogin?: boolean; notRun?: boolean; refining?: boolean } | null>(null);
+  const [webData, setWebData] = useState<{ mode?: "product" | "person"; summary: string; results: { title: string; url: string; snippet: string; price?: number | null; currency?: string; priceFromIndex?: boolean; site?: string; kind?: "product" | "social"; platform?: string; handle?: string; seller?: string | null; siteUser?: { id: number; name: string; avatar: string | null } | null; displayName?: string | null; avatarUrl?: string | null; followers?: number | null; verifiedBadge?: boolean; image?: string | null; description?: string | null }[]; needLogin?: boolean; notRun?: boolean; refining?: boolean; corrected?: string | null } | null>(null);
   // Sosial profilə mesaj göndərmə (admin əl ilə çatdırır).
   const [msgTarget, setMsgTarget] = useState<any>(null);
   const [msgText, setMsgText] = useState("");
@@ -310,7 +310,7 @@ export default function Navbar() {
           if (attempt === 0) setWebData({ mode: data.mode || (person ? "person" : "product"), summary: data.message || "Uyğun nəticə tapılmadı.", results: [] });
           break;
         }
-        setWebData({ mode: data.mode || (person ? "person" : "product"), summary: data.summary || "", results: data.results || [], refining: !!data.refining });
+        setWebData({ mode: data.mode || (person ? "person" : "product"), summary: data.summary || "", results: data.results || [], refining: !!data.refining, corrected: data.correctedQuery || null });
         if (!scope && data.scope) setWebScope(data.scope);   // serverin təyin etdiyi sahə seçili görünsün
         setWebLoading(false);
         if (!data.refining) break;
@@ -377,9 +377,15 @@ export default function Navbar() {
     if (suggestTimer.current) clearTimeout(suggestTimer.current);
     suggestTimer.current = setTimeout(async () => {
       try {
-        const r = await fetch(`${API}/listings?search=${encodeURIComponent(q)}&limit=6`);
-        const d = await r.json();
-        const titles = Array.from(new Set((d?.listings || []).map((l: any) => l.title).filter(Boolean))).slice(0, 5);
+        // Söz təklifləri (yazı səhvinə dözümlü: «samsunq» → «samsung») + elan başlıqları.
+        const [sg, d] = await Promise.all([
+          fetch(`${API}/search/suggest?q=${encodeURIComponent(q)}`).then((x) => x.json()).catch(() => null),
+          fetch(`${API}/listings?search=${encodeURIComponent(q)}&limit=6`).then((x) => x.json()).catch(() => null),
+        ]);
+        const titles = [
+          ...((sg?.terms || []) as string[]).slice(0, 5),
+          ...Array.from(new Set((d?.listings || []).map((l: any) => l.title).filter(Boolean))).slice(0, 5),
+        ];
         setSuggestions((prev) => {
           const base = prev.filter((p) => p.kind !== "text");
           const seen = new Set(base.map((b) => normQ(b.label)));
@@ -694,6 +700,9 @@ export default function Navbar() {
                       <div className="px-4 pt-1 pb-2">
                         <WebScopeTabs value={webScope} onChange={(s) => { setWebScope(s); runWebSearch(webQuery, false, s); }} />
                       </div>
+                      {webData?.corrected && (
+                        <p className="px-4 pt-1 text-xs text-muted">🔎 «<b className="text-foreground">{webData.corrected}</b>» üçün axtarıldı</p>
+                      )}
                       {webData?.summary && (
                         <p className="px-4 py-2 text-sm text-foreground/90">{webData.summary}</p>
                       )}
