@@ -14,11 +14,11 @@ import PageHero, { heroBtn, heroBtnPrimary } from "@/components/PageHero";
 import ProfessionPicker from "@/components/ProfessionPicker";
 import CameraCapture from "@/components/CameraCapture";
 
-// Obyektin fəaliyyət sahələri — 16 əsas kateqoriya.
+// Obyektin fəaliyyət sahələri — əsas kateqoriyalar.
 const ACTIVITY_AREAS = [
   "Nəqliyyat", "Avtomobil ehtiyat hissələri", "Daşınmaz əmlak", "Elektronika",
   "Məişət texnikası", "Ev və bağ", "Tikinti və təmir", "Geyim və aksesuar",
-  "Gözəllik və sağlamlıq", "Uşaq aləmi", "Hobbi və idman", "Heyvanlar",
+  "Gözəllik və sağlamlıq", "Uşaq aləmi", "Hobbi və idman", "Dəftərxana və ofis ləvazimatı", "Heyvanlar",
   "İş elanları", "Xidmətlər", "Kənd təsərrüfatı", "Digər",
 ];
 

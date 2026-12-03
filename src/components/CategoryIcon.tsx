@@ -13,6 +13,7 @@ const PATHS: Record<string, React.ReactNode> = {
   "Geyim və aksesuar": (<><path d="M9 4l3 2 3-2 5 3.5-2.2 3L15 9v11H9V9l-2.8 1.5L4 7.5z" /></>),
   "Gözəllik və sağlamlıq": (<><path d="M12 3l1.9 4.4L18.5 9l-4.6 1.6L12 15l-1.9-4.4L5.5 9l4.6-1.6z" /><path d="M18 14.5l.8 1.7 1.7.8-1.7.8-.8 1.7-.8-1.7-1.7-.8 1.7-.8z" /></>),
   "Uşaq aləmi": (<><circle cx="7.5" cy="6" r="2" /><circle cx="16.5" cy="6" r="2" /><circle cx="12" cy="13.5" r="6" /><path d="M10 12.5h.01M14 12.5h.01" /><path d="M10.3 16a2.5 2.5 0 0 0 3.4 0" /></>),
+  "Dəftərxana və ofis ləvazimatı": (<><path d="M14.5 3.5l6 6L9 21H3v-6z" /><path d="M12 6l6 6" /><path d="M14 21h7" /></>),
   "Hobbi və idman": (<><path d="M6.5 6.5l11 11" /><path d="M4.5 8.5L3 10a1.5 1.5 0 0 0 0 2.1l.9.9M19.5 15.5L21 14a1.5 1.5 0 0 0 0-2.1l-.9-.9" /><path d="M6 6L4.5 4.5M19.5 19.5L18 18" /></>),
   "Heyvanlar": (<><circle cx="8" cy="8.5" r="1.6" /><circle cx="16" cy="8.5" r="1.6" /><circle cx="5" cy="13" r="1.4" /><circle cx="19" cy="13" r="1.4" /><path d="M12 13c-2.4 0-4 1.7-4 3.4 0 1.5 1.6 2.6 4 2.6s4-1.1 4-2.6c0-1.7-1.6-3.4-4-3.4z" /></>),
   "Kənd təsərrüfatı": (<><path d="M12 21v-9" /><path d="M12 12c0-3.3 2.2-5.5 6.5-5.5C18.5 9.8 16.3 12 12 12z" /><path d="M12 14.5c0-3.3-2.2-5.5-6.5-5.5C5.5 12.3 7.7 14.5 12 14.5z" /></>),

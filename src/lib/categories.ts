@@ -189,6 +189,19 @@ export const CATEGORIES: MainCategory[] = [
     ],
   },
   {
+    // Dəftərxana ayrıca əsas kateqoriyadır: əvvəl dəftər/qələm yalnız «Uşaq aləmi › Məktəbli
+    // ləvazimatı» altında idi, ofis ləvazimatı (kağız, qovluq, stepler, kartric) üçün yer yox idi.
+    name: "Dəftərxana və ofis ləvazimatı", icon: "📎", subs: [
+      s("Dəftər və bloknotlar", "📓", ["Dəftərlər", "Bloknot və gündəliklər", "Rəsm albomları", "Yapışqan qeyd kağızları"]),
+      s("Yazı ləvazimatı", "🖊️", ["Diyircəkli və gel qələmlər", "Karandaşlar", "Marker və flomasterlər", "Hədiyyəlik qələmlər", "Pozan və yonanlar"]),
+      s("Kağız və qovluqlar", "📄", ["A4 və ofis kağızı", "Qovluq və fayllar", "Zərf və blanklar", "Rəngli kağız və karton"]),
+      s("Ofis ləvazimatı", "🗂️", ["Stepler və dəlikaçanlar", "Yapışqan və skoç", "Qayçı və kəsicilər", "Kalkulyatorlar", "Möhür və ştamp ləvazimatı", "Stolüstü dəstlər"]),
+      s("Lövhə və təqdimat", "🪧", ["Yazı lövhələri", "Mantar və maqnit lövhələr", "Flipçartlar"]),
+      s("Cızma və rəsmxət", "📐", ["Xətkeş və pərgarlar", "Rəsmxət dəstləri", "Rəsmxət kağızı"]),
+      s("Kartric və toner", "🖨️", ["Kartriclər", "Tonerlər", "Mürəkkəb və doldurma dəstləri"]),
+    ],
+  },
+  {
     name: "Heyvanlar", icon: "🐾", subs: [
       s("İtlər", "🐕", ["Kiçik cinslər", "Böyük cinslər", "Küçüklər", "Nəsilli (sənədli) itlər"]),
       s("Pişiklər", "🐈", ["Nəsilli pişiklər", "Pişik balaları", "Ev pişikləri"]),
