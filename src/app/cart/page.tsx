@@ -22,6 +22,17 @@ function fmtUntil(d: string | Date): string {
   return x.toLocaleString("az-AZ", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
 }
 
+// Yango çatdırılma növləri. Backend (/yango/quote) çəkiyə uyğun olanları qiyməti ilə qaytarır.
+// «Kuryer» sinfində piyada / velosiped / moto arasında seçimi Yango özü edir — API-də ayrıca parametr yoxdur.
+type YangoOption = { key: "courier" | "express" | "cargo"; fee: number; eta?: number | null; cargoType?: string };
+const YANGO_MAX_KG = 1400;
+const YANGO_KIND: Record<YangoOption["key"], { icon: string; label: string; hint: string }> = {
+  courier: { icon: "🛵", label: "Kuryer", hint: "piyada / velosiped / moto · kiçik əşya, 10 kq-a qədər" },
+  express: { icon: "🚗", label: "Maşın", hint: "baqaja sığan yük, 20 kq-a qədər" },
+  cargo: { icon: "🚚", label: "Yük maşını", hint: "iri və ağır yük" },
+};
+const CARGO_SIZE: Record<string, string> = { van: "S · 300 kq-a qədər", lcv_m: "M · 700 kq-a qədər", lcv_l: "L · 1400 kq-a qədər" };
+
 export default function CartPage() {
   const { t, locale } = useLanguage();
   const { toast } = useToast();
@@ -48,7 +59,9 @@ export default function CartPage() {
   const [lat, setLat] = useState<number | null>(null);
   const [lng, setLng] = useState<number | null>(null);
   const [city, setCity] = useState("");
-  const [yangoFee, setYangoFee] = useState<number | null>(null);
+  // Yango növləri (kuryer / maşın / yük maşını) — qiymətləri ilə; alıcı özü seçir.
+  const [yangoOptions, setYangoOptions] = useState<YangoOption[]>([]);
+  const [yangoClass, setYangoClass] = useState<YangoOption["key"] | null>(null);
   const [yangoMsg, setYangoMsg] = useState<string | null>(null); // çatdıra bilməyəndə səbəb (koordinat yox / coverage)
   const [quoting, setQuoting] = useState(false);
   const [acceptedTerms, setAcceptedTerms] = useState(false); // ödəniş şərtlərini qəbul (bank tələbi)
@@ -424,9 +437,12 @@ export default function CartPage() {
   };
 
   const pointsDiscount = usePoints * 0.01;
-  // Sifariş çəkisi (kq) — yalnız SEÇİLMİŞ məhsullar üzrə (Yango 50 kq limiti üçün).
+  // Sifariş çəkisi (kq) — yalnız SEÇİLMİŞ məhsullar üzrə (Yango növ limitləri üçün).
   const cartWeight = selItems.reduce((s, i) => s + i.quantity * (i.listing?.weightKg || 0), 0);
-  const yangoBlocked = cartWeight > 50; // 50 kq-dan ağır — kuryer mümkün deyil
+  const yangoBlocked = cartWeight > YANGO_MAX_KG; // ən böyük yük maşınından da ağır — Yango mümkün deyil
+  // Seçilmiş növ (siyahıda yoxdursa — ən ucuzu; siyahı ucuzdan bahaya gəlir).
+  const yangoPick = yangoOptions.find((o) => o.key === yangoClass) || yangoOptions[0] || null;
+  const yangoFee = yangoPick ? yangoPick.fee : null;
   const allSelfAllowed = selItems.length > 0 && selItems.every((i) => i.listing?.allowSelfDelivery);
   // Seçilmişlərdən biri "yalnız götürmə" isə çatdırılma mümkün deyil — alıcı özü götürməlidir.
   const anyPickupOnly = selItems.some((i) => (i.listing as any)?.pickupOnly);
@@ -449,20 +465,28 @@ export default function CartPage() {
 
   // Yango qiymət təxmini — konum/metod dəyişəndə yenilənir (limit daxilində).
   useEffect(() => {
-    if (deliveryType !== "DELIVERY" || deliveryMethod !== "COURIER" || yangoBlocked || lat == null || lng == null) { setYangoFee(null); return; }
+    if (deliveryType !== "DELIVERY" || deliveryMethod !== "COURIER" || yangoBlocked || lat == null || lng == null) { setYangoOptions([]); return; }
     const base = selItems.length ? selItems : inStockItems;
     const objId = base.find((i) => i.listing?.businessObjectId)?.listing?.businessObjectId;
     // Obyekt yoxdursa (fərdi satıcı) — götürmə yeri kimi satıcının konumu istifadə olunur.
     const sellerId = base[0]?.listing?.user?.id;
-    if (!objId && !sellerId) { setYangoFee(null); return; }
+    if (!objId && !sellerId) { setYangoOptions([]); return; }
     let cancelled = false;
     setQuoting(true);
-    fetch(`${API}/yango/quote`, { method: "POST", headers, body: JSON.stringify({ businessObjectId: objId || undefined, sellerId: objId ? undefined : sellerId, latitude: lat, longitude: lng, weight: cartWeight || 1 }) })
-      .then((r) => r.json()).then((d) => { if (!cancelled) { setYangoFee(d?.available ? d.fee : null); setYangoMsg(d?.available ? null : (d?.message || null)); } })
-      .catch(() => { if (!cancelled) { setYangoFee(null); setYangoMsg("Yango xidmətinə qoşulmaq alınmadı"); } }).finally(() => { if (!cancelled) setQuoting(false); });
+    fetch(`${API}/yango/quote`, { method: "POST", headers, body: JSON.stringify({ businessObjectId: objId || undefined, sellerId: objId ? undefined : sellerId, latitude: lat, longitude: lng, weight: cartWeight }) })
+      .then((r) => r.json()).then((d) => {
+        if (cancelled) return;
+        // Köhnə backend yalnız `fee` qaytarır — onda tək "kuryer" seçimi kimi göstərilir.
+        const opts: YangoOption[] = !d?.available ? [] : Array.isArray(d.options) && d.options.length ? d.options : [{ key: "courier", fee: d.fee, eta: d.eta ?? null }];
+        setYangoOptions(opts);
+        // Seçim hələ də mümkündürsə saxlanılır, yoxsa ən ucuz uyğun növə keçir.
+        setYangoClass((cur) => (cur && opts.some((o) => o.key === cur) ? cur : opts[0]?.key ?? null));
+        setYangoMsg(d?.available ? null : (d?.message || null));
+      })
+      .catch(() => { if (!cancelled) { setYangoOptions([]); setYangoMsg("Yango xidmətinə qoşulmaq alınmadı"); } }).finally(() => { if (!cancelled) setQuoting(false); });
     return () => { cancelled = true; };
     // eslint-disable-next-line
-  }, [deliveryType, deliveryMethod, lat, lng, items.length, yangoBlocked]);
+  }, [deliveryType, deliveryMethod, lat, lng, items.length, yangoBlocked, cartWeight]);
 
   // canBuy səlahiyyətli işçiliklərdən "biznes adına alış" seçimlərini qur.
   useEffect(() => {
@@ -496,7 +520,7 @@ export default function CartPage() {
       toast(t('deliveryAddress'), 'error'); return;
     }
     if (deliveryType === "DELIVERY" && deliveryMethod === "COURIER" && yangoBlocked) {
-      toast("Sifariş 50 kq-dan ağırdır — Yango mümkün deyil. Götürmə və ya satıcı çatdırması seçin.", 'error'); return;
+      toast(`Sifariş ${YANGO_MAX_KG} kq-dan ağırdır — Yango mümkün deyil. Götürmə və ya satıcı çatdırması seçin.`, 'error'); return;
     }
     if (deliveryType === "DELIVERY" && deliveryMethod === "COURIER" && (lat == null || lng == null)) {
       toast("Yango çatdırılması üçün xəritədən konum seçin", 'error'); return;
@@ -511,6 +535,7 @@ export default function CartPage() {
           phone, note,
           deliveryType,
           deliveryMethod: deliveryType === "DELIVERY" ? deliveryMethod : null,
+          yangoClass: deliveryType === "DELIVERY" && deliveryMethod === "COURIER" ? (yangoPick?.key ?? null) : null,
           buyerObjectId: buyerObjectId || null,
           latitude: lat, longitude: lng,
           scheduledAt: scheduledAt || null,
@@ -1027,7 +1052,7 @@ export default function CartPage() {
                 </div>
               ) : deliveryFee > 0 ? (
                 <div className="flex justify-between text-sm text-muted">
-                  <span>🛵 Yango çatdırılma</span>
+                  <span>{yangoPick ? YANGO_KIND[yangoPick.key].icon : "🛵"} Yango · {yangoPick ? YANGO_KIND[yangoPick.key].label.toLowerCase() : "çatdırılma"}</span>
                   <span className="font-medium text-foreground">+{deliveryFee.toFixed(2)} AZN</span>
                 </div>
               ) : (lat == null || lng == null) ? (
@@ -1111,14 +1136,14 @@ export default function CartPage() {
                           <button type="button" disabled={yangoBlocked} onClick={() => !yangoBlocked && setDeliveryMethod("COURIER")}
                             className={`py-2 px-2 rounded-lg text-xs font-medium border ${yangoBlocked ? "opacity-40 cursor-not-allowed border-input-border bg-input-bg" : deliveryMethod === "COURIER" ? "border-orange-500 bg-orange-500/10 text-orange-500" : "border-input-border bg-input-bg"}`}>
                             🛵 Yango kuryer{yangoBlocked ? (
-                              <span className="block text-[10px] text-red-500">50 kq-dan ağır</span>
+                              <span className="block text-[10px] text-red-500">{YANGO_MAX_KG} kq-dan ağır</span>
                             ) : deliveryMethod === "COURIER" && (
                               /* Etiket ƏSL vəziyyəti göstərməlidir. Əvvəl qiymət
                                  alınmayan HƏR halda "konum seçin" yazırdı — konum
                                  onsuz da seçilmiş olsa belə. İstifadəçi nə etməli
                                  olduğunu anlamırdı. İndi hər hal ayrıdır. */
                               quoting ? <span className="block text-[10px] text-muted">hesablanır…</span>
-                              : yangoFee != null ? <span className="block text-[10px] text-muted">{yangoFee.toFixed(2)} AZN</span>
+                              : yangoFee != null ? <span className="block text-[10px] text-muted">{yangoOptions.length > 1 ? `${yangoOptions[0].fee.toFixed(2)} AZN-dən` : `${yangoFee.toFixed(2)} AZN`}</span>
                               : (lat == null || lng == null) ? <span className="block text-[10px] text-muted">əvvəlcə konumu seçin</span>
                               : <span className="block text-[10px] text-red-500">bu ünvana çatdıra bilmir</span>
                             )}
@@ -1132,8 +1157,35 @@ export default function CartPage() {
                         </div>
                         {yangoBlocked && (
                           <p className="text-[11px] text-red-500 mt-1.5">
-                            ⚖️ Sifariş 50 kq-dan ağırdır — Yango kuryer mümkün deyil. {allSelfAllowed ? "Satıcı çatdırması seçildi." : "Yuxarıdan “🏪 Götürmə”ni seçin (satıcı bu məhsulda özü çatdırma təklif etmir)."}
+                            ⚖️ Sifariş {YANGO_MAX_KG} kq-dan ağırdır — Yango mümkün deyil. {allSelfAllowed ? "Satıcı çatdırması seçildi." : "Yuxarıdan “🏪 Götürmə”ni seçin (satıcı bu məhsulda özü çatdırma təklif etmir)."}
                           </p>
+                        )}
+                        {/* Yango NÖVÜ — alıcı özü seçir. Yalnız bu çəkiyə uyğun və Yango-nun
+                            qiymət verdiyi növlər gəlir (ucuzdan bahaya); defolt — ən ucuzu. */}
+                        {!yangoBlocked && deliveryMethod === "COURIER" && !quoting && yangoOptions.length > 0 && (
+                          <div className="mt-2" role="radiogroup" aria-label="Yango çatdırılma növü">
+                            <label className="block text-xs text-muted mb-1">Yango çatdırılma növü</label>
+                            <div className="space-y-1.5">
+                              {yangoOptions.map((o, idx) => {
+                                const k = YANGO_KIND[o.key];
+                                const on = yangoPick?.key === o.key;
+                                return (
+                                  <button key={o.key} type="button" role="radio" aria-checked={on} onClick={() => setYangoClass(o.key)}
+                                    className={`w-full flex items-center gap-2 py-2 px-2.5 rounded-lg text-left border ${on ? "border-orange-500 bg-orange-500/10" : "border-input-border bg-input-bg"}`}>
+                                    <span className="text-base leading-none shrink-0">{k.icon}</span>
+                                    <span className="flex-1 min-w-0">
+                                      <span className={`block text-xs font-medium ${on ? "text-orange-500" : ""}`}>
+                                        {k.label}{o.key === "cargo" && o.cargoType ? ` (${CARGO_SIZE[o.cargoType] || o.cargoType})` : ""}
+                                        {idx === 0 && yangoOptions.length > 1 && <span className="ml-1.5 text-[10px] font-normal text-green-600">ən ucuz</span>}
+                                      </span>
+                                      <span className="block text-[10px] text-muted">{k.hint}{o.eta != null ? ` · yol ~${o.eta} dəq` : ""}</span>
+                                    </span>
+                                    <span className="text-xs font-semibold shrink-0">{o.fee.toFixed(2)} AZN</span>
+                                  </button>
+                                );
+                              })}
+                            </div>
+                          </div>
                         )}
                         {/* Yango qiymət verə bilmirsə SƏBƏBİ elə burada — istifadəçinin
                             baxdığı yerdə — yazılır. Səbəb aşağıdakı yekun bölməsində də
