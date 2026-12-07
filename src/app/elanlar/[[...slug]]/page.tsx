@@ -11,9 +11,6 @@ import SideBanners from "@/components/SideBanners";
 import TrustBar from "@/components/TrustBar";
 import RecentlyViewed from "@/components/RecentlyViewed";
 import AddListingMenu from "@/components/AddListingMenu";
-import WebScopeTabs, { type WebScope } from "@/components/WebScopeTabs";
-import WebResultRow from "@/components/WebResultRow";
-import ExternalOfferButton from "@/components/ExternalOfferButton";
 import ShareButton from "@/components/ShareButton";
 import CategoryIcon, { SubCategoryIcon } from "@/components/CategoryIcon";
 import CategoryFilterPanel from "@/components/CategoryFilterPanel";
@@ -67,20 +64,6 @@ function MarketplacePage() {
   const [professionals, setProfessionals] = useState<any[]>([]);
   // Üst axtarışdan ixtisas/ad üzrə tapılan mütəxəssislər (məhsul/xidmət rejimində də göstərilir)
   const [matchedPros, setMatchedPros] = useState<any[]>([]);
-  /* İNTERNET NƏTİCƏLƏRİ — saytdakı elanlardan SONRA, ayrıca bölmədə.
-     Sayt nəticələri həmişə yuxarıda qalır; internet nəticələri onları
-     əvəz etmir, aşağıda əlavə olunur. Sorğu 12 saat serverdə keşlənir. */
-  const [webResults, setWebResults] = useState<any[]>([]);
-  const [webSummary, setWebSummary] = useState("");
-  const [webLoading, setWebLoading] = useState(false);
-  const [webRefining, setWebRefining] = useState(false); // ilkin nəticə göstərilir, canlı yoxlama gedir
-  const [webNeedLogin, setWebNeedLogin] = useState(false);
-  const webForQuery = useRef("");
-  // İnternet axtarışının sahəsi: Maşın / Daşınmaz əmlak / Digər (istifadəçi seçir).
-  // null → hələ seçilməyib. İnternet axtarışı yalnız istifadəçi «İnternetdə axtar»
-  // basıb sahəni seçəndən sonra başlayır (əvvəl hər axtarışda özü işə düşürdü).
-  const [webScope, setWebScope] = useState<WebScope | null>(null);
-  const [webAsk, setWebAsk] = useState(false); // «İnternetdə axtar» basılıb, sahə seçimi göstərilir
   const [selectedSector, setSelectedSector] = useState<string | null>(null);
   const [page, setPage] = useState(1);
   const [totalPages, setTotalPages] = useState(0);
@@ -99,7 +82,6 @@ function MarketplacePage() {
   const [typeCounts, setTypeCounts] = useState<{ PRODUCT: number; SERVICE: number } | null>(null);
   // Yazı səhvi düzəldilibsə (samsunq → samsung) server düzəldilmiş sorğunu qaytarır.
   const [corrected, setCorrected] = useState<string | null>(null);
-  const [webCorrected, setWebCorrected] = useState<string | null>(null);
   // Kateqoriya gridini yığcam göstər (çox olduqda "Daha çox" ilə aç).
   const [showAllCats, setShowAllCats] = useState(false);
   const COLLAPSED_CATS = 11;
@@ -180,48 +162,6 @@ function MarketplacePage() {
 
   // Grid konteksti dəyişəndə (kateqoriya/tip) yenidən yığcam göstər.
   useEffect(() => { setShowAllCats(false); }, [slugKey, activeType]);
-
-  // Saytdakı nəticələr göstərildikdən sonra internetdən də axtar.
-  // `scope` null → sahəni server sorğudan təyin edir və cavabda qaytarır.
-  const runWebSearch = async (q: string, scope: WebScope | null) => {
-    let runKey = `${scope || "auto"}|${q}`;
-    if (!q || webForQuery.current === runKey) return;
-    webForQuery.current = runKey;
-    setWebResults([]); setWebSummary(""); setWebNeedLogin(false); setWebRefining(false);
-    if (!token) { setWebNeedLogin(true); return; }
-    setWebLoading(true);
-    const stale = () => webForQuery.current !== runKey; // bu arada sahə/sorğu dəyişib
-    try {
-      // İKİ MƏRHƏLƏ: server əvvəl ilkin nəticəni (indeksdən) dərhal qaytarır
-      // (`refining: true`), canlı yoxlama arxada gedir. Eyni sorğunu təkrar
-      // göndəririk — server yekun hazır olanda onu verir (7 san-yə qədər gözlədir).
-      for (let attempt = 0; attempt < 6; attempt++) {
-        const r = await fetch(`${API}/search/web`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
-          body: JSON.stringify({ query: q, mode: "product", scope: scope || undefined }),
-        }).then((x) => x.json());
-        if (stale()) return;
-        if (!r?.success) { if (attempt === 0) setWebSummary(r?.message || "İnternetdə nəticə tapılmadı."); break; }
-        setWebResults(r.results || []); setWebSummary(r.summary || ""); setWebCorrected(r.correctedQuery || null);
-        // Server təyin etdiyi sahəni seçili göstər (həmin tab-a basanda yenidən axtarmasın).
-        if (!scope && r.scope) { runKey = `${r.scope}|${q}`; webForQuery.current = runKey; setWebScope(r.scope); }
-        setWebLoading(false);
-        setWebRefining(!!r.refining);
-        if (!r.refining) break;
-        await new Promise((res) => setTimeout(res, 1500));
-        if (stale()) return;
-      }
-    } catch { if (!stale()) setWebSummary("İnternet axtarışı alınmadı."); }
-    finally { if (!stale()) { setWebLoading(false); setWebRefining(false); } }
-  };
-  // Axtarış dəyişəndə internet bölməsi SIFIRLANIR — yenidən yalnız istifadəçi
-  // «İnternetdə axtar» basıb sahə seçəndə axtarılır (özü başlamır).
-  useEffect(() => {
-    webForQuery.current = "";
-    setWebResults([]); setWebSummary(""); setWebNeedLogin(false); setWebLoading(false); setWebRefining(false);
-    setWebScope(null); setWebAsk(false);
-  }, [searchQuery, activeType]);
 
   const buildParams = (pageNum: number) => {
     const params = new URLSearchParams();
@@ -860,62 +800,6 @@ function MarketplacePage() {
                   <p className="text-center text-muted text-xs py-8">— {t("noMoreListings")} —</p>
                 )}
               </>
-            )}
-
-            {/* ── DİGƏR SAYTLARDAN ── həmişə saytın öz elanlarından SONRA ── */}
-            {searchQuery.trim() && activeType !== "PROFESSION" && (
-              <div className="mt-8 pt-6 border-t border-card-border">
-                {!webAsk ? (
-                  <>
-                    <p className="text-xs text-muted mb-3">«{searchQuery}» başqa saytlarda da axtarılsın?</p>
-                    <button type="button" onClick={() => setWebAsk(true)}
-                      className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-input-bg border border-input-border text-sm font-semibold hover:border-orange-500 transition-colors">
-                      🌐 İnternetdə axtar
-                    </button>
-                  </>
-                ) : (
-                  <>
-                    <p className="text-xs text-muted mb-3">{webScope ? `«${searchQuery}» üçün internet nəticələri — ucuzdan bahaya` : "Kateqoriyanı seçin — axtarış ondan sonra başlayacaq."}</p>
-                    <WebScopeTabs value={webScope} className="mb-4"
-                      onChange={(s) => { setWebScope(s); runWebSearch(searchQuery.trim(), s); }} />
-                  </>
-                )}
-
-                {!webScope ? null : webLoading ? (
-                  <div className="flex items-center gap-3 py-6 text-sm text-muted">
-                    <span className="w-5 h-5 border-2 border-orange-500 border-t-transparent rounded-full animate-spin" />
-                    İnternetdə axtarılır...
-                  </div>
-                ) : webNeedLogin ? (
-                  <p className="text-sm text-muted py-3">İnternet nəticələri üçün hesabınıza daxil olun.</p>
-                ) : webResults.length === 0 ? (
-                  <p className="text-sm text-muted py-3">{webSummary || "İnternetdə uyğun nəticə tapılmadı."}</p>
-                ) : (
-                  <>
-                    {webSummary && <p className="text-sm text-foreground/90 mb-3">{webSummary}</p>}
-                    {webRefining && (
-                      <p className="flex items-center gap-2 text-xs text-muted mb-3" role="status">
-                        <span className="w-3.5 h-3.5 border-2 border-orange-500 border-t-transparent rounded-full animate-spin" />
-                        Qiymətlər və elanların aktivliyi yoxlanılır…
-                      </p>
-                    )}
-                    {/* ── TƏK SİYAHI ── mağazalar və elan saytları birlikdə, alt-alta, ucuzdan bahaya ── */}
-                    <div>
-                      {webCorrected && <p className="text-xs text-muted mb-2">🔎 «<b className="text-foreground">{webCorrected}</b>» üçün axtarıldı</p>}
-                      <p className="text-xs font-bold mb-2">Ucuzdan bahaya — {webResults.length} nəticə</p>
-                      <ol className="flex flex-col gap-2">
-                        {webResults.slice(0, 40).map((w, i) => (
-                          <WebResultRow key={`${w.url}-${i}`} r={w} rank={i}
-                            action={w.sourceType !== "store" ? (
-                              /* Kənar elana qiymət təklifi (yalnız dəstəklənən elan saytları) */
-                              <ExternalOfferButton className="shrink-0 mr-2 hidden sm:inline-flex" listing={{ url: w.url, title: w.title || w.url, site: w.site, price: typeof w.price === "number" ? w.price : null, currency: w.currency, image: w.image }} />
-                            ) : null} />
-                        ))}
-                      </ol>
-                    </div>
-                  </>
-                )}
-              </div>
             )}
           </div>
 

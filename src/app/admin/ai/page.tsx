@@ -14,9 +14,7 @@ interface AiFlag {
 
 // Hər flag hansı env açarından asılıdır — açar yoxdursa flag aktiv olsa belə işləməz.
 const NEEDS_ENV: Record<string, "anthropic" | "tavily"> = {
-  ai_websearch_tavily: "tavily",
   ai_person_search: "tavily",
-  ai_websearch_claude: "anthropic",
   ai_assistant: "anthropic",
   ai_assistant_opus: "anthropic",
   ai_vision_search: "anthropic",
@@ -26,7 +24,7 @@ const NEEDS_ENV: Record<string, "anthropic" | "tavily"> = {
 
 // Vizual qruplaşdırma — hansı AI hansı bölmədə işləyir.
 const GROUPS: { title: string; hint: string; keys: string[] }[] = [
-  { title: "İnternet axtarışı", hint: "Başlıqdakı axtarış çubuğu — məhsul və şəxs axtarışı", keys: ["internet_search", "ai_websearch_tavily", "ai_websearch_claude", "ai_person_search"] },
+  { title: "Şəxs axtarışı", hint: "Çatda ad-soyadla sosial media profillərinin axtarışı", keys: ["ai_person_search"] },
   { title: "AI köməkçi", hint: "Saytdakı süni intellekt söhbət botu", keys: ["ai_assistant", "ai_assistant_opus"] },
   { title: "Şəkillə axtarış", hint: "Axtarış çubuğundakı kamera düyməsi", keys: ["ai_vision_search"] },
   { title: "Doğrulama / KYC", hint: "Profil və biznes təsdiqi zamanı avtomatik sənəd yoxlaması", keys: ["ai_identity", "ai_business_docs", "ai_vehicle_passport"] },

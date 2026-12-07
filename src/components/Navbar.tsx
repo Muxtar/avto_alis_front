@@ -17,9 +17,6 @@ import { CATEGORIES, slugify } from "@/lib/categories";
 import CategoryMegaMenu from "@/components/CategoryMegaMenu";
 import ReceiptScanner from "@/components/ReceiptScanner";
 import WebcamCapture from "@/components/WebcamCapture";
-import WebScopeTabs, { type WebScope } from "@/components/WebScopeTabs";
-import WebResultRow from "@/components/WebResultRow";
-import ExternalOfferButton from "@/components/ExternalOfferButton";
 
 const languages: { code: Locale; label: string; flag: string }[] = [
   { code: "az", label: "AZ", flag: "🇦🇿" },
@@ -107,21 +104,10 @@ export default function Navbar() {
   const [suggestIdx, setSuggestIdx] = useState(-1);
   const searchBoxRef = useRef<HTMLDivElement>(null);
   const suggestTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  // İnternet (Claude web search) nəticələri — axtarış sahəsinin altındakı pencere
+  // Axtarış nəticələri paneli (yalnız saytın öz nəticələri) — axtarış sahəsinin altında açılır.
   const [webOpen, setWebOpen] = useState(false);
-  const [webLoading, setWebLoading] = useState(false);
   const [webQuery, setWebQuery] = useState("");
-  const webReqRef = useRef(0); // son internet axtarışının nömrəsi (köhnə cavabları atmaq üçün)
-  // İnternet axtarışının sahəsi: Maşın / Daşınmaz əmlak / Digər.
-  // null → seçilməyib. İnternet axtarışı özü başlamır: «İnternetdə axtar» → sahə seçimi → axtarış.
-  const [webScope, setWebScope] = useState<WebScope | null>(null);
-  const [webAsk, setWebAsk] = useState(false);
-  const [webData, setWebData] = useState<{ mode?: "product" | "person"; summary: string; results: { title: string; url: string; snippet: string; price?: number | null; currency?: string; priceFromIndex?: boolean; site?: string; kind?: "product" | "social"; platform?: string; handle?: string; seller?: string | null; siteUser?: { id: number; name: string; avatar: string | null } | null; displayName?: string | null; avatarUrl?: string | null; followers?: number | null; verifiedBadge?: boolean; image?: string | null; description?: string | null }[]; needLogin?: boolean; notRun?: boolean; refining?: boolean; corrected?: string | null } | null>(null);
-  // Sosial profilə mesaj göndərmə (admin əl ilə çatdırır).
-  const [msgTarget, setMsgTarget] = useState<any>(null);
-  const [msgText, setMsgText] = useState("");
-  const [msgBusy, setMsgBusy] = useState(false);
-  // Sayt daxili (tradixai) nəticələr — internetdən ƏVVƏL göstərilir.
+  // Sayt daxili (tradixai) nəticələr.
   // Məhsul: elanlar; şəxs: peşəkar profillər (ada görə).
   const [siteListings, setSiteListings] = useState<{ id: number; title: string; price: number; images?: string[]; user?: { name?: string } }[]>([]);
   // Axtarış rejimi — istifadəçi axtarış sahəsindəki seçicidən özü seçir:
@@ -210,35 +196,12 @@ export default function Navbar() {
   // axtarışı işə düşür və nəticələr axtarış sahəsinin altında açılır.
   const submitSearch = (e?: React.FormEvent) => { e?.preventDefault(); runSearch(search); };
 
-  // Sosial profilə mesaj göndər — admin panelə düşür, admin əl ilə çatdırır.
-  const sendOutreach = async () => {
-    if (!msgTarget || msgText.trim().length < 5) { toast("Mesaj ən azı 5 simvol olmalıdır", "error"); return; }
-    setMsgBusy(true);
-    try {
-      const r = await fetch(`${API}/social-outreach`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
-        body: JSON.stringify({
-          targetUrl: msgTarget.url,
-          targetPlatform: msgTarget.platform,
-          targetHandle: msgTarget.handle,
-          targetName: msgTarget.siteUser?.name || msgTarget.displayName || msgTarget.handle,
-          targetAvatar: msgTarget.siteUser?.avatar || msgTarget.avatarUrl || null,
-          matchedUserId: msgTarget.siteUser?.id || null,
-          message: msgText.trim(),
-        }),
-      }).then((x) => x.json());
-      if (r.success) { toast("Mesaj göndərildi — admin çatdıracaq ✓", "success"); setMsgTarget(null); setMsgText(""); }
-      else toast(r.message || "Xəta", "error");
-    } catch { toast("Xəta", "error"); } finally { setMsgBusy(false); }
-  };
 
 
   const runSearch = async (raw: string) => {
     const q = raw.trim();
     setSearchFocused(false);
     setWebOpen(false);
-    setWebData(null);
     setSiteListings([]);
     setSitePeople([]);
     if (q) addRecentSearch(q);
@@ -267,63 +230,13 @@ export default function Navbar() {
       if (lr) { const ld = await lr.json(); setSiteListings(Array.isArray(ld?.listings) ? ld.listings : []); }
       if (pr) { const pd = await pr.json().catch(() => null); setSitePeople(Array.isArray(pd?.professionals) ? pd.professionals.slice(0, 6) : []); }
     } catch {
-      // Sayt axtarışı alınmadısa da internetə keçirik — istifadəçi nəticəsiz qalmasın.
+      // Sayt axtarışı alınmadı — panel boş nəticə ilə açılır.
     }
 
-    // ── 2) SONRA İNTERNETDƏN ──
-    // Şəxs axtarışında HƏMİŞƏ (sosial hesablar üçün); məhsulda saytda heç nəticə
-    // olmadıqda avtomatik. Panel hər halda açılır ki, istifadəçi görsün.
     setWebQuery(q);
     setWebOpen(true);
-    // İnternet axtarışı ÖZÜ BAŞLAMIR (istifadəçi tələbi): əvvəl yalnız saytın öz
-    // nəticələri göstərilir. İstifadəçi «İnternetdə axtar» basıb sahəni
-    // (Maşın / Daşınmaz əmlak / Digər) seçəndən sonra sorğu gedir.
-    webReqRef.current++;               // əvvəlki axtarışın gecikmiş cavabı bu paneli doldurmasın
-    setWebScope(null); setWebAsk(false); setWebLoading(false);
-    setWebData({ mode: "product", summary: "", results: [], notRun: true });
   };
 
-  // İnternet axtarışını işə salır (avtomatik və ya "İnternetdə axtar" düyməsindən).
-  // `scope` null → sahəni server sorğudan təyin edir və cavabda qaytarır.
-  const runWebSearch = async (q: string, person: boolean, scope: WebScope | null) => {
-    setWebOpen(true);
-    if (!isLoggedIn || !token) {
-      setWebLoading(false);
-      setWebData({ mode: person ? "person" : "product", summary: "", results: [], needLogin: true });
-      return;
-    }
-    setWebLoading(true);
-    const reqId = ++webReqRef.current;
-    const stale = () => webReqRef.current !== reqId;   // bu arada yeni axtarış başlayıb
-    try {
-      // İki mərhələ: ilkin nəticə dərhal (`refining`), sonra canlı yoxlanmış yekun.
-      for (let attempt = 0; attempt < 6; attempt++) {
-        const res = await fetch(`${API}/search/web`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
-          // Rejimi backend-ə ÖTÜRÜRÜK — orada da təxmin edilmir, seçim tətbiq olunur.
-          body: JSON.stringify({ query: q, mode: "product", scope: scope || undefined }),
-        });
-        const data = await res.json();
-        if (stale()) return;
-        if (!res.ok || !data.success) {
-          if (attempt === 0) setWebData({ mode: data.mode || (person ? "person" : "product"), summary: data.message || "Uyğun nəticə tapılmadı.", results: [] });
-          break;
-        }
-        setWebData({ mode: data.mode || (person ? "person" : "product"), summary: data.summary || "", results: data.results || [], refining: !!data.refining, corrected: data.correctedQuery || null });
-        if (!scope && data.scope) setWebScope(data.scope);   // serverin təyin etdiyi sahə seçili görünsün
-        setWebLoading(false);
-        if (!data.refining) break;
-        await new Promise((r) => setTimeout(r, 1500));
-        if (stale()) return;
-      }
-      setWebData((d: any) => (d ? { ...d, refining: false } : d));
-    } catch {
-      if (!stale()) setWebData({ mode: person ? "person" : "product", summary: "İnternet axtarışı alınmadı.", results: [] });
-    } finally {
-      if (!stale()) setWebLoading(false);
-    }
-  };
 
 
   // Şəkillə axtarış — şəkil serverə göndərilir, AI məhsulu tanıyır və
@@ -599,19 +512,8 @@ export default function Navbar() {
               </div>
             )}
 
-            {/* Axtarış nəticələri: ƏVVƏLCƏ saytdan (tradixai), SONRA internetdən */}
+            {/* Axtarış nəticələri — yalnız saytdan (tradixai). İnternet axtarışı ləğv olunub. */}
             {webOpen && (() => {
-              const person = webData?.mode === "person";
-              const platMeta: Record<string, { icon: string; label: string; cls?: string }> = {
-                instagram: { icon: "📷", label: "Instagram", cls: "bg-gradient-to-br from-fuchsia-500 to-orange-400 text-white" },
-                facebook: { icon: "📘", label: "Facebook", cls: "bg-blue-600 text-white" },
-                linkedin: { icon: "💼", label: "LinkedIn", cls: "bg-sky-700 text-white" },
-                x: { icon: "𝕏", label: "X (Twitter)", cls: "bg-neutral-900 text-white" },
-              };
-              // unavatar.io platforma adları (profil şəkli üçün).
-              const avatarPlatform: Record<string, string> = {
-                instagram: "instagram", x: "twitter",
-              };
               return (
               <>
                 <div className="fixed inset-0 z-40" onClick={() => setWebOpen(false)} />
@@ -622,7 +524,7 @@ export default function Navbar() {
                         📦 Məhsul axtarışı
                       </p>
                       <p className="text-xs text-muted mt-0.5 truncate">
-                        «{webQuery}» — əvvəl tradixai elanları, sonra internet
+                        «{webQuery}» — tradixai nəticələri
                       </p>
                     </div>
                     <button onClick={() => setWebOpen(false)} aria-label="Bağla" className="shrink-0 p-1 text-muted hover:text-foreground transition-colors">
@@ -670,142 +572,8 @@ export default function Navbar() {
                     </div>
                   )}
 
-                  {/* ── İNTERNETDƏN ── */}
-                  {/* Məhsul rejimində başlıq və sayt siyahısı YAZILMIR (istifadəçi tələbi) — sayt hər sətrin solundadır. */}
-                  {person && <p className="px-4 pt-3 pb-1 text-[11px] font-bold uppercase tracking-wide text-muted">sosial media (Instagram · Facebook · X · LinkedIn)</p>}
-                  {webLoading ? (
-                    <div className="flex items-center gap-3 px-4 py-6 text-sm text-muted">
-                      <svg className="w-5 h-5 animate-spin shrink-0" fill="none" viewBox="0 0 24 24"><circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="3" /><path className="opacity-90" fill="currentColor" d="M4 12a8 8 0 018-8v3a5 5 0 00-5 5H4z" /></svg>
-                      {person ? "Sosial media hesabları axtarılır..." : "İnternetdə axtarılır..."}
-                    </div>
-                  ) : webData?.needLogin ? (
-                    <div className="px-4 py-5">
-                      <p className="text-sm text-foreground/90">İnternetdən axtarış üçün hesabınıza daxil olun.</p>
-                      <Link href="/" onClick={() => setWebOpen(false)}
-                        className="inline-block mt-3 px-4 py-2 text-white text-sm font-semibold" style={{ background: PINK }}>
-                        Daxil ol
-                      </Link>
-                    </div>
-                  ) : webData?.notRun && !webAsk ? (
-                    <div className="px-4 py-4">
-                      <button onClick={() => setWebAsk(true)}
-                        className="w-full px-4 py-2.5 rounded-lg bg-input-bg border border-input-border text-sm font-semibold hover:border-orange-500 transition-colors">
-                        🌐 İnternetdə axtar
-                      </button>
-                    </div>
-                  ) : webData?.notRun ? (
-                    <div className="px-4 py-4">
-                      <p className="text-xs text-muted mb-2.5">Kateqoriyanı seçin — axtarış ondan sonra başlayacaq.</p>
-                      <WebScopeTabs value={webScope} onChange={(s) => { setWebScope(s); runWebSearch(webQuery, false, s); }} />
-                    </div>
-                  ) : (
-                    <>
-                      {/* Sahəni dəyişmək — seçən kimi həmin sahədə yenidən axtarılır. */}
-                      <div className="px-4 pt-1 pb-2">
-                        <WebScopeTabs value={webScope} onChange={(s) => { setWebScope(s); runWebSearch(webQuery, false, s); }} />
-                      </div>
-                      {webData?.corrected && (
-                        <p className="px-4 pt-1 text-xs text-muted">🔎 «<b className="text-foreground">{webData.corrected}</b>» üçün axtarıldı</p>
-                      )}
-                      {webData?.summary && (
-                        <p className="px-4 py-2 text-sm text-foreground/90">{webData.summary}</p>
-                      )}
-                      {webData?.refining && (
-                        <p className="flex items-center gap-2 px-4 py-2 text-xs text-muted" role="status">
-                          <span className="w-3.5 h-3.5 border-2 border-orange-500 border-t-transparent rounded-full animate-spin" />
-                          Qiymətlər və elanların aktivliyi yoxlanılır…
-                        </p>
-                      )}
-                      {(webData?.results?.length ?? 0) === 0 ? (
-                        <p className="px-4 py-5 text-sm text-muted">{person ? "Açıq sosial media hesabı tapılmadı." : "İnternetdə uyğun nəticə tapılmadı."}</p>
-                      ) : person ? (
-                        /* ── ŞƏXS KARTLARI ── profil şəkli + ad + platforma + əməliyyat */
-                        <div className="grid sm:grid-cols-2 gap-2 px-3 pb-3">
-                          {webData!.results.map((r) => {
-                            const m = platMeta[r.platform || ""] || { icon: "🔗", label: r.site || "Profil", cls: "bg-input-bg text-muted" };
-                            // Prioritet: saytdakı avatar → og:image/Apify şəkli → açıq avatar xidməti.
-                            // Xarici şəkillər proxy-dən keçir (CDN-lər birbaşa hotlink-i bloklayır).
-                            const avatarSrc = r.siteUser?.avatar
-                              ? imgUrl(r.siteUser.avatar)
-                              : (r.avatarUrl
-                                  ? proxyImg(r.avatarUrl)
-                                  : (r.handle && avatarPlatform[r.platform || ""]
-                                      ? proxyImg(`https://unavatar.io/${avatarPlatform[r.platform || ""]}/${encodeURIComponent(r.handle)}?fallback=false`)
-                                      : null));
-                            const shownName = r.siteUser?.name || r.displayName || r.handle || r.title;
-                            return (
-                              <div key={r.url}
-                                className={`relative border rounded-xl p-3 transition-colors ${r.siteUser ? "border-[var(--brand-to)] bg-[var(--brand-soft)]" : "border-card-border hover:border-[var(--brand-to)]/50"}`}>
-                                <a href={r.url} target="_blank" rel="noopener noreferrer" className="flex gap-3 min-w-0">
-                                  <span className="relative shrink-0">
-                                    {avatarSrc ? (
-                                      // eslint-disable-next-line @next/next/no-img-element
-                                      <img src={avatarSrc} alt="" loading="lazy"
-                                        className="w-14 h-14 rounded-full object-cover bg-input-bg"
-                                        onError={(e) => { (e.currentTarget as HTMLImageElement).style.display = "none"; const sib = e.currentTarget.nextElementSibling as HTMLElement | null; if (sib) sib.style.display = "flex"; }} />
-                                    ) : null}
-                                    <span style={{ display: avatarSrc ? "none" : "flex" }}
-                                      className="w-14 h-14 rounded-full items-center justify-center text-lg font-bold bg-input-bg text-muted">
-                                      {(shownName || "?").slice(0, 1).toUpperCase()}
-                                    </span>
-                                    {/* Platforma nişanı — avatarın küncündə */}
-                                    <span className={`absolute -bottom-0.5 -right-0.5 w-6 h-6 rounded-full border-2 border-card flex items-center justify-center text-[11px] ${m.cls || "bg-input-bg"}`}>{m.icon}</span>
-                                  </span>
-                                  <div className="min-w-0 flex-1">
-                                    <p className="text-sm font-bold truncate flex items-center gap-1">
-                                      {shownName}
-                                      {r.verifiedBadge && <span title="Təsdiqlənmiş hesab" className="text-[var(--brand-to)] text-xs shrink-0">✔︎</span>}
-                                    </p>
-                                    <p className="text-[11px] text-muted truncate">
-                                      {r.handle ? `@${r.handle}` : m.label}
-                                      {typeof r.followers === "number" ? ` · ${r.followers.toLocaleString("az-AZ")} izləyici` : ""}
-                                    </p>
-                                    {r.description && <p className="text-[11px] text-muted line-clamp-2 mt-0.5">{r.description}</p>}
-                                    {r.siteUser && (
-                                      <span className="inline-flex items-center gap-1 mt-1 px-1.5 py-0.5 rounded text-[10px] font-bold bg-[var(--brand-to)] text-white">
-                                        ✓ tradixai istifadəçisi
-                                      </span>
-                                    )}
-                                  </div>
-                                </a>
-                                <div className="flex items-center gap-2 mt-2.5 pt-2.5 border-t border-card-border/60">
-                                  {/* Mesaj — admin panelə düşür, admin əl ilə çatdırır */}
-                                  <button type="button"
-                                    onClick={() => {
-                                      if (!isLoggedIn) { toast("Mesaj göndərmək üçün daxil olun", "error"); return; }
-                                      setMsgTarget(r); setMsgText("");
-                                    }}
-                                    className="flex-1 px-2.5 py-1.5 rounded-lg text-[11px] font-bold text-white cta-gradient">
-                                    ✉️ Mesaj
-                                  </button>
-                                  {r.siteUser ? (
-                                    <button type="button" onClick={() => { setWebOpen(false); router.push(`/seller/${r.siteUser!.id}`); }}
-                                      className="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold border border-card-border hover:bg-input-bg transition-colors">
-                                      Profil →
-                                    </button>
-                                  ) : (
-                                    <a href={r.url} target="_blank" rel="noopener noreferrer"
-                                      className="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold border border-card-border hover:bg-input-bg transition-colors">
-                                      {m.label} →
-                                    </a>
-                                  )}
-                                </div>
-                              </div>
-                            );
-                          })}
-                        </div>
-                      ) : (
-                        /* ── MƏHSUL SİYAHISI ── alt-alta, ucuzdan bahaya; solda sayt, sağda qiymət */
-                        <ol className="flex flex-col gap-2 px-3 pb-3">
-                          {webData!.results.map((r, i) => (
-                            <WebResultRow key={`${r.url}-${i}`} r={r} rank={i}
-                              action={(r as { sourceType?: string }).sourceType !== "store" ? (
-                                <ExternalOfferButton className="shrink-0 mr-2 hidden sm:inline-flex" listing={{ url: r.url, title: r.title, site: r.site, price: typeof r.price === "number" ? r.price : null, currency: r.currency, image: r.image }} />
-                              ) : null} />
-                          ))}
-                        </ol>
-                      )}
-                    </>
+                  {sitePeople.length === 0 && siteListings.length === 0 && (
+                    <p className="px-4 py-5 text-sm text-muted">Saytda uyğun nəticə tapılmadı.</p>
                   )}
                 </div>
               </>
@@ -1136,39 +904,6 @@ export default function Navbar() {
 
       {receiptOpen && <ReceiptScanner onClose={() => setReceiptOpen(false)} />}
       {/* Sosial profilə mesaj — admin panelə düşür, admin əl ilə çatdırır */}
-      {msgTarget && (
-        <div className="fixed inset-0 z-[2000] flex items-center justify-center bg-black/50 p-4" onClick={() => setMsgTarget(null)}>
-          <div className="bg-card text-foreground border border-card-border rounded-2xl p-5 w-full max-w-md" onClick={(e) => e.stopPropagation()}>
-            <div className="flex items-center gap-3 mb-3">
-              {(msgTarget.siteUser?.avatar || msgTarget.avatarUrl) ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src={msgTarget.siteUser?.avatar ? imgUrl(msgTarget.siteUser.avatar) : proxyImg(msgTarget.avatarUrl)} alt="" className="w-12 h-12 rounded-full object-cover" />
-              ) : (
-                <span className="w-12 h-12 rounded-full bg-input-bg flex items-center justify-center text-xl">👤</span>
-              )}
-              <div className="min-w-0">
-                <p className="font-semibold truncate">{msgTarget.siteUser?.name || msgTarget.displayName || msgTarget.handle}</p>
-                <p className="text-[11px] text-muted truncate">@{msgTarget.handle} · {msgTarget.platform}</p>
-              </div>
-            </div>
-            <p className="text-xs text-muted mb-3">
-              Mesajınız <b>tradixai komandasına</b> göndərilir — biz onu həmin sosial media hesabına
-              sizin adınızla çatdıracağıq. Nəticə barədə bildiriş alacaqsınız.
-            </p>
-            <textarea value={msgText} onChange={(e) => setMsgText(e.target.value)} rows={5} maxLength={1000}
-              placeholder="Mesajınızı yazın — nə üçün əlaqə saxlayırsınız?"
-              className="w-full px-3.5 py-2.5 bg-input-bg border border-input-border rounded-xl text-sm resize-none mb-1" />
-            <p className="text-[11px] text-muted mb-3 text-right">{msgText.length}/1000</p>
-            <div className="flex gap-2 justify-end">
-              <button onClick={() => setMsgTarget(null)} className="px-4 py-2 bg-input-bg border border-input-border rounded-xl text-sm">Ləğv</button>
-              <button onClick={sendOutreach} disabled={msgBusy || msgText.trim().length < 5}
-                className="px-4 py-2 rounded-xl text-sm font-semibold cta-gradient disabled:opacity-50">
-                {msgBusy ? "Göndərilir..." : "Göndər"}
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
     </header>
   );
 }
