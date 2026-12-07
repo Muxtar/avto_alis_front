@@ -18,7 +18,17 @@ export interface TenderBidView {
   bidder: { id: number; name: string; avgRating: number | null; ratingCount: number } | null;
 }
 
-export const DURATIONS = [1, 4, 24];
+// Müddəti istifadəçi özü təyin edir: rəqəm + vahid. Server dəqiqə qəbul edir (10 dəq – 7 gün).
+export type DurationUnit = "min" | "hour" | "day";
+export const DURATION_UNITS: { id: DurationUnit; label: string; minutes: number }[] = [
+  { id: "min", label: "dəqiqə", minutes: 1 },
+  { id: "hour", label: "saat", minutes: 60 },
+  { id: "day", label: "gün", minutes: 1440 },
+];
+export const DURATION_MIN = 10;
+export const DURATION_MAX = 7 * 1440;
+export const toMinutes = (value: string, unit: DurationUnit) =>
+  Math.round((Number(value) || 0) * (DURATION_UNITS.find((u) => u.id === unit)?.minutes || 60));
 
 export const CONDITION_AZ: Record<string, string> = { NEW: "Yeni", USED: "İşlənmiş", ANY: "Fərq etmir" };
 
