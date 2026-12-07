@@ -1482,3 +1482,14 @@ header .nav-lang { width: 2.75rem; padding: 0; }
 @media (prefers-reduced-motion: reduce) {
   .hero-float, .hero-scan, .hero-dash, .hero-kb { animation: none !important; }
 }
+
+/* ── SORĞU / TƏKLİF ekranları (.tx) ────────────────────────────────────────
+   Saytın ümumi qaydası sahələri və düymələri DÜZ künclü edir. Sorğu ekranları
+   yumru kartlardan qurulub — içindəki sahə və düymələr düz qalanda görünüş
+   pozulurdu (yumru kartın içində kvadrat sahə). Burada vahid yumru künc. */
+.tx input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]),
+.tx select,
+.tx textarea { border-radius: 12px; }
+.tx button:not([class*="rounded-full"]) { border-radius: 12px; }
+.tx .tx-seg { border-radius: 14px; }
+.tx .tx-seg > button { border-radius: 11px; }

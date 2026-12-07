@@ -101,10 +101,10 @@ export default function TenderPage() {
   const hint = best && !best.mine ? (buy ? best.price - rules.minStep : best.price + rules.minStep) : null;
 
   return (
-    <div className="max-w-5xl mx-auto px-3 sm:px-6 py-5 sm:py-8">
+    <div className="tx w-full px-3 sm:px-5 lg:px-8 py-4 sm:py-6">
       <Link href="/sorgu" className="inline-flex items-center gap-1 text-sm text-muted hover:text-foreground">← Sorğular</Link>
 
-      <div className="mt-3 grid lg:grid-cols-[1.25fr_.75fr] gap-4 items-start">
+      <div className="mt-3 grid lg:grid-cols-[1fr_380px] gap-4 items-start">
         {/* ── SOL: sorğu + təkliflər ── */}
         <div className="space-y-4 min-w-0">
           <div className="rounded-3xl border border-card-border bg-card p-4 sm:p-6">
