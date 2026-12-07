@@ -13,6 +13,7 @@ import { useLive } from "@/lib/live";
 import { API } from "@/lib/api";
 import { CATEGORIES } from "@/lib/categories";
 import TenderComposer from "@/components/tender/TenderComposer";
+import CategoryIcon from "@/components/CategoryIcon";
 import TenderCard from "@/components/tender/TenderCard";
 import RepliesPanel from "@/components/tender/RepliesPanel";
 import type { TenderCardData } from "@/lib/tender";
@@ -22,6 +23,14 @@ const BUY_CATS = CATEGORIES.map((c) => c.name).filter((n) => !["Daşınmaz əmla
 
 const Seg = ({ on, onClick, children }: { on: boolean; onClick: () => void; children: React.ReactNode }) => (
   <button onClick={onClick} aria-pressed={on} className={`h-9 px-3.5 text-xs sm:text-sm font-bold whitespace-nowrap transition ${on ? "bg-card text-foreground shadow-sm" : "text-muted hover:text-foreground"}`}>{children}</button>
+);
+
+const CatChip = ({ on, onClick, count, children }: { on: boolean; onClick: () => void; count: number; children: React.ReactNode }) => (
+  <button onClick={onClick} aria-pressed={on}
+    className={`shrink-0 rounded-full h-9 pl-3.5 pr-2 inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold border whitespace-nowrap transition ${on ? "bg-foreground text-background border-transparent" : "border-card-border bg-card text-foreground/80 hover:border-[var(--brand-from)]"}`}>
+    {children}
+    <span className={`rounded-full h-5 min-w-5 px-1.5 inline-flex items-center justify-center text-[10px] tabular-nums ${on ? "bg-background/20" : "bg-input-bg text-muted"}`}>{count}</span>
+  </button>
 );
 
 function Hub() {
@@ -38,6 +47,7 @@ function Hub() {
   const [loading, setLoading] = useState(true);
   const [scope, setScope] = useState<"mine" | "all">("all");        // gələn: mənə göndərilən / hamısı
   const [kind, setKind] = useState<"" | "BUY" | "SELL">("");
+  const [cat, setCat] = useState("");                               // gələn: kateqoriya ("" = hamısı)
   const [picked, setPicked] = useState<number | null | undefined>(undefined);   // undefined = hələ seçilməyib
   const [buyOpen, setBuyOpen] = useState(false);
   const [buyCats, setBuyCats] = useState<string[]>([]);
@@ -73,7 +83,13 @@ function Hub() {
   };
 
   // Gələn: «mənə göndərilən» siyahısı və ya bütün açıq sorğular (öz sorğularım çıxılır).
-  const inRows = (scope === "mine" ? incoming : feed.filter((t) => !t.isOwner)).filter((t) => !kind || t.kind === kind);
+  const baseRows = (scope === "mine" ? incoming : feed.filter((t) => !t.isOwner)).filter((t) => !kind || t.kind === kind);
+  // Kateqoriya bölmələri — yalnız siyahıda sorğusu olan kateqoriyalar, sayı ilə (çoxdan aza).
+  const catCounts = new Map<string, number>();
+  for (const t of baseRows) catCounts.set(t.category, (catCounts.get(t.category) || 0) + 1);
+  const cats = [...catCounts.entries()].sort((a, b) => b[1] - a[1]);
+  const activeCat = catCounts.has(cat) ? cat : "";
+  const inRows = activeCat ? baseRows.filter((t) => t.category === activeCat) : baseRows;
   const newCount = incoming.filter((t) => t.isNew && t.status === "OPEN").length;
   // Gedən: açıq sorğular yuxarıda. Heç nə seçilməyibsə, ilk açıq sorğunun cavabları açıq olur.
   const outRows = [...outgoing].sort((a, b) => Number(b.status === "OPEN") - Number(a.status === "OPEN"));
@@ -138,6 +154,16 @@ function Hub() {
               <Seg on={kind === "SELL"} onClick={() => setKind("SELL")}>Satılanlar</Seg>
             </div>
           </div>
+
+          {/* Kateqoriyalar */}
+          {cats.length > 0 && (
+            <div className="flex items-center gap-2 px-4 sm:px-6 py-3 border-b border-card-border overflow-x-auto [scrollbar-width:none]">
+              <CatChip on={!activeCat} onClick={() => setCat("")} count={baseRows.length}>Bütün kateqoriyalar</CatChip>
+              {cats.map(([c, n]) => (
+                <CatChip key={c} on={activeCat === c} onClick={() => setCat(c)} count={n}><CategoryIcon name={c} className="w-4 h-4" />{c}</CatChip>
+              ))}
+            </div>
+          )}
 
           {buyOpen && isLoggedIn && (
             <div className="px-4 sm:px-6 py-4 border-b border-card-border bg-[var(--brand-soft)]/40">
