@@ -84,11 +84,20 @@ export default function RepliesPanel({ tenders, selected, onSelect, onChanged }:
 }) {
   const replies = tenders.reduce((n, t) => n + (t.status === "OPEN" ? t.bidCount : 0), 0);
   return (
-    <aside className="rounded-3xl border border-card-border bg-card overflow-hidden">
+    <aside className="rounded-3xl border border-card-border bg-card overflow-hidden lg:sticky lg:top-24">
       <div className="flex items-center justify-between px-4 py-3.5 border-b border-card-border">
         <h2 className="font-extrabold tracking-tight">Cavablar</h2>
         <span className="rounded-full h-6 px-2.5 flex items-center text-xs font-bold bg-[var(--brand-soft)] text-[var(--brand-to)]">{replies} təklif</span>
       </div>
+      {tenders.length === 0 && (
+        <div className="px-6 py-14 text-center">
+          <div className="mx-auto w-12 h-12 rounded-2xl bg-[var(--brand-soft)] text-[var(--brand-to)] flex items-center justify-center">
+            <svg className="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12Z" /></svg>
+          </div>
+          <p className="mt-3 text-sm font-bold">Hələ cavab yoxdur</p>
+          <p className="mt-1 text-xs text-muted">Sorğunu göndərin — satıcıların qiymət təklifləri burada görünəcək.</p>
+        </div>
+      )}
       <ul className="max-h-[70vh] overflow-y-auto divide-y divide-card-border">
         {tenders.map((t) => {
           const on = selected === t.id;
@@ -98,6 +107,7 @@ export default function RepliesPanel({ tenders, selected, onSelect, onChanged }:
               <button onClick={() => onSelect(on ? null : t.id)} aria-expanded={on} className="w-full text-left px-4 py-3 flex items-center gap-3 hover:bg-input-bg/50 transition">
                 <div className="min-w-0 flex-1">
                   <p className="text-sm font-bold truncate">{t.title}</p>
+                  {t.specs && Object.keys(t.specs).length > 0 && <p className="text-[11px] text-muted truncate">{Object.values(t.specs).join(" · ")}</p>}
                   <p className="mt-0.5 flex items-center gap-1.5 text-xs text-muted">
                     <span>{t.kind === "BUY" ? "Alış" : "Satış"}</span><span>·</span>
                     {open ? <Countdown endsAt={t.endsAt} onDone={onChanged} className="text-xs" /> : <span>{STATUS_AZ[t.status].label}</span>}

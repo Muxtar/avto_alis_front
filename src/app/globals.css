@@ -1493,3 +1493,5 @@ header .nav-lang { width: 2.75rem; padding: 0; }
 .tx button:not([class*="rounded-full"]) { border-radius: 12px; }
 .tx .tx-seg { border-radius: 14px; }
 .tx .tx-seg > button { border-radius: 11px; }
+/* Çərçivəsi valideyn xanada olan sahələr — öz fokus halqası təkrarlanmasın. */
+.tx .tx-bare:focus-visible { outline: none; }

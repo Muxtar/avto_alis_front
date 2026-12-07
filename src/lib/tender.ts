@@ -4,6 +4,7 @@ export type TenderStatus = "OPEN" | "AWARDED" | "COMPLETED" | "EXPIRED" | "CANCE
 
 export interface TenderCardData {
   id: number; kind: TenderKind; title: string; category: string; condition: "NEW" | "USED" | "ANY";
+  subCategory?: string | null; specs?: Record<string, string> | null;
   details: string | null; quantity: number; city: string; askPrice: number | null; images: string[];
   durationHours: number; endsAt: string; status: TenderStatus; createdAt: string; payDeadline: string | null;
   bidCount: number; bestPrice: number | null; isOwner: boolean;

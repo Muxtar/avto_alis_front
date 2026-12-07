@@ -78,7 +78,6 @@ function Hub() {
   // Gedən: açıq sorğular yuxarıda. Heç nə seçilməyibsə, ilk açıq sorğunun cavabları açıq olur.
   const outRows = [...outgoing].sort((a, b) => Number(b.status === "OPEN") - Number(a.status === "OPEN"));
   const selected = picked === undefined ? outRows.find((t) => t.status === "OPEN")?.id ?? null : picked;
-  const hasPanel = isLoggedIn && outRows.length > 0;
 
   const head = (id: Tab, label: string, badge?: number) => (
     <button onClick={() => setTab(id)} role="tab" aria-selected={tab === id}
@@ -97,13 +96,15 @@ function Hub() {
       </div>
 
       {tab === "outgoing" ? (
-        <div className={`mt-8 mx-auto ${hasPanel ? "max-w-6xl grid lg:grid-cols-[minmax(0,1fr)_400px] gap-6 items-start" : "max-w-2xl sm:mt-[10vh]"}`}>
-          <div className={hasPanel ? "lg:pt-6" : ""}>
-            <h1 className="text-center text-2xl sm:text-3xl font-extrabold tracking-tight">Sorğunuzu yazın</h1>
-            <p className="mt-1.5 mb-6 text-center text-sm text-muted">Satıcılar qiymət verir, cavablar {hasPanel ? "«Cavablar» panelində" : "burada"} görünür.</p>
+        <div className="mt-6 mx-auto max-w-7xl grid lg:grid-cols-[minmax(0,1fr)_420px] gap-6 items-start">
+          {/* SOL: sorğu pəncərəsi */}
+          <div className="rounded-3xl border border-card-border bg-card/60 p-4 sm:p-6">
+            <h1 className="text-xl sm:text-2xl font-extrabold tracking-tight">Sorğunuzu yazın</h1>
+            <p className="mt-1 mb-5 text-sm text-muted">Nə istədiyinizi dəqiq göstərin — satıcılar qiymət verir, cavablar «Cavablar» panelində görünür.</p>
             <TenderComposer onCreated={(id) => { setPicked(id); load(); }} />
           </div>
-          {hasPanel && <RepliesPanel tenders={outRows} selected={selected} onSelect={setPicked} onChanged={load} />}
+          {/* SAĞ: gələn cavablar */}
+          <RepliesPanel tenders={isLoggedIn ? outRows : []} selected={selected} onSelect={setPicked} onChanged={load} />
         </div>
       ) : (
         <section className="mt-6">

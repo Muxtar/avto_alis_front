@@ -31,6 +31,9 @@ export default function TenderCard({ t, onDone }: { t: TenderCardData; onDone?: 
             {t.isOwner && <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-input-bg text-muted">Mənim</span>}
           </div>
           <p className="mt-1 font-semibold leading-snug line-clamp-2 group-hover:text-[var(--brand-to)] transition-colors">{t.title}</p>
+          {t.specs && Object.keys(t.specs).length > 0 && (
+            <p className="mt-0.5 text-xs font-medium text-foreground/80 line-clamp-2">{Object.values(t.specs).join(" · ")}</p>
+          )}
           <p className="mt-0.5 text-xs text-muted truncate">
             📍 {t.city} · {CONDITION_AZ[t.condition]}{t.quantity > 1 ? ` · ${t.quantity} ədəd` : ""}
           </p>

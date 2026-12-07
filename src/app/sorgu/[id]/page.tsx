@@ -115,11 +115,21 @@ export default function TenderPage() {
             </div>
             <h1 className="mt-3 text-xl sm:text-2xl font-extrabold tracking-tight leading-snug">{t.title}</h1>
             <div className="mt-2 flex flex-wrap gap-1.5 text-xs">
-              {[`📍 ${t.city}`, t.category, CONDITION_AZ[t.condition], `${t.quantity} ədəd`].map((x) => (
+              {[`📍 ${t.city}`, [t.category, t.subCategory].filter(Boolean).join(" › "), CONDITION_AZ[t.condition], `${t.quantity} ədəd`].map((x) => (
                 <span key={x} className="px-2.5 py-1 rounded-lg bg-input-bg border border-card-border font-medium">{x}</span>
               ))}
               {t.askPrice != null && <span className="px-2.5 py-1 rounded-lg bg-input-bg border border-card-border font-medium">{buy ? "Büdcə" : "Başlanğıc"}: <b>{money(t.askPrice)}</b></span>}
             </div>
+            {t.specs && Object.keys(t.specs).length > 0 && (
+              <dl className="mt-4 grid grid-cols-2 sm:grid-cols-3 gap-2">
+                {Object.entries(t.specs).map(([k, v]) => (
+                  <div key={k} className="rounded-xl border border-card-border bg-input-bg/50 px-3 py-2">
+                    <dt className="text-[10px] font-semibold uppercase tracking-wide text-muted">{k}</dt>
+                    <dd className="text-sm font-bold truncate">{v}</dd>
+                  </div>
+                ))}
+              </dl>
+            )}
             {t.details && <p className="mt-3 text-sm text-foreground/85 whitespace-pre-line leading-relaxed">{t.details}</p>}
             {t.images?.length > 0 && (
               <div className="mt-3 flex gap-2 overflow-x-auto">
