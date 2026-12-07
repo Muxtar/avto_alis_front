@@ -20,8 +20,8 @@ import type { TenderCardData } from "@/lib/tender";
 type Tab = "outgoing" | "incoming";
 const BUY_CATS = CATEGORIES.map((c) => c.name).filter((n) => !["Daşınmaz əmlak", "İş elanları", "Xidmətlər", "Turizm, istirahət və məkan", "Digər"].includes(n));
 
-const Chip = ({ on, onClick, children }: { on: boolean; onClick: () => void; children: React.ReactNode }) => (
-  <button onClick={onClick} className={`rounded-full px-3.5 h-8 text-xs font-bold border transition ${on ? "bg-foreground text-background border-transparent" : "border-card-border bg-card text-foreground/75 hover:border-[var(--brand-from)]"}`}>{children}</button>
+const Seg = ({ on, onClick, children }: { on: boolean; onClick: () => void; children: React.ReactNode }) => (
+  <button onClick={onClick} aria-pressed={on} className={`h-9 px-3.5 text-xs sm:text-sm font-bold whitespace-nowrap transition ${on ? "bg-card text-foreground shadow-sm" : "text-muted hover:text-foreground"}`}>{children}</button>
 );
 
 function Hub() {
@@ -107,23 +107,40 @@ function Hub() {
           <RepliesPanel tenders={isLoggedIn ? outRows : []} selected={selected} onSelect={setPicked} onChanged={load} />
         </div>
       ) : (
-        <section className="mt-6">
-          <div className="flex flex-wrap items-center gap-2 mb-4">
-            <Chip on={scope === "all"} onClick={() => setScope("all")}>Bütün açıq sorğular</Chip>
-            <Chip on={scope === "mine"} onClick={() => setScope("mine")}>Mənə göndərilən{newCount ? ` · ${newCount}` : ""}</Chip>
-            <span className="w-px h-5 bg-card-border mx-1" />
-            <Chip on={kind === ""} onClick={() => setKind("")}>Hamısı</Chip>
-            <Chip on={kind === "BUY"} onClick={() => setKind("BUY")}>Alış sorğuları</Chip>
-            <Chip on={kind === "SELL"} onClick={() => setKind("SELL")}>Satılanlar</Chip>
+        <section className="mt-6 mx-auto max-w-7xl rounded-3xl border border-card-border bg-card/60 shadow-sm overflow-hidden">
+          {/* Panel başlığı */}
+          <header className="flex flex-wrap items-center gap-x-4 gap-y-3 px-4 sm:px-6 pt-4 sm:pt-6">
+            <div className="min-w-0 flex-1">
+              <h1 className="flex items-center gap-2 text-xl sm:text-2xl font-extrabold tracking-tight">
+                Gələn sorğular
+                {!loading && <span className="rounded-full h-6 min-w-6 px-2 inline-flex items-center justify-center text-xs font-bold bg-[var(--brand-soft)] text-[var(--brand-to)] tabular-nums">{inRows.length}</span>}
+              </h1>
+              <p className="mt-1 text-sm text-muted">Sorğunu açın və qiymətinizi yazın — ən yaxşı təklif qazanır.</p>
+            </div>
             {isLoggedIn && (
-              <button onClick={() => setBuyOpen((v) => !v)} className={`sm:ml-auto h-8 px-3.5 text-xs font-bold border transition ${buyOpen || buyCats.length ? "border-[var(--brand-from)] text-[var(--brand-to)] bg-[var(--brand-soft)]" : "border-card-border bg-card hover:border-[var(--brand-from)]"}`}>
-                Alış pəncərəsi{buyCats.length ? ` · ${buyCats.length} aktiv` : " · deaktiv"}
+              <button onClick={() => setBuyOpen((v) => !v)} aria-expanded={buyOpen}
+                className={`h-10 px-4 inline-flex items-center gap-2 text-sm font-bold border transition ${buyOpen || buyCats.length ? "border-[var(--brand-from)] text-[var(--brand-to)] bg-[var(--brand-soft)]" : "border-card-border bg-card hover:border-[var(--brand-from)]"}`}>
+                <span className={`w-2 h-2 rounded-full ${buyCats.length ? "bg-emerald-500" : "bg-muted/50"}`} />
+                Alış pəncərəsi{buyCats.length ? ` · ${buyCats.length} aktiv` : ""}
               </button>
             )}
+          </header>
+
+          {/* Süzgəclər */}
+          <div className="flex flex-wrap items-center gap-2 px-4 sm:px-6 py-4 border-b border-card-border">
+            <div className="tx-seg inline-grid grid-cols-2 gap-1 p-1 bg-input-bg border border-card-border max-sm:w-full">
+              <Seg on={scope === "all"} onClick={() => setScope("all")}>Bütün açıq</Seg>
+              <Seg on={scope === "mine"} onClick={() => setScope("mine")}>Mənə göndərilən{newCount ? ` · ${newCount}` : ""}</Seg>
+            </div>
+            <div className="tx-seg inline-grid grid-cols-3 gap-1 p-1 bg-input-bg border border-card-border max-sm:w-full">
+              <Seg on={kind === ""} onClick={() => setKind("")}>Hamısı</Seg>
+              <Seg on={kind === "BUY"} onClick={() => setKind("BUY")}>Alış</Seg>
+              <Seg on={kind === "SELL"} onClick={() => setKind("SELL")}>Satılanlar</Seg>
+            </div>
           </div>
 
           {buyOpen && isLoggedIn && (
-            <div className="mb-4 rounded-2xl border border-card-border bg-card p-4">
+            <div className="px-4 sm:px-6 py-4 border-b border-card-border bg-[var(--brand-soft)]/40">
               <p className="text-sm font-bold">Alış pəncərəsi — müştərilərdən mal alıram</p>
               <p className="text-xs text-muted mt-0.5">Seçdiyiniz kateqoriyalarda kimsə malını satışa çıxaranda sizə bildiriş gəlir.</p>
               <div className="mt-3 flex flex-wrap gap-2">
@@ -135,25 +152,28 @@ function Hub() {
             </div>
           )}
 
-          {!isLoggedIn && !authLoading && scope === "mine" ? (
-            <div className="py-16 text-center">
-              <p className="font-semibold">Bu bölmə üçün hesabınıza daxil olun</p>
-              <Link href="/" className="inline-block mt-3 px-5 py-2.5 rounded-xl text-white text-sm font-bold bg-gradient-to-r from-[var(--brand-from)] to-[var(--brand-to)]">Daxil ol</Link>
-            </div>
-          ) : loading ? (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 gap-3">
-              {Array.from({ length: 8 }).map((_, i) => <div key={i} className="h-44 rounded-2xl bg-input-bg/60 animate-pulse" />)}
-            </div>
-          ) : inRows.length === 0 ? (
-            <div className="py-16 text-center">
-              <p className="font-semibold">{scope === "mine" ? "Sizə göndərilən sorğu yoxdur" : "Hazırda açıq sorğu yoxdur"}</p>
-              <p className="text-sm text-muted mt-1">{scope === "mine" ? "Şəhərinizdə fəaliyyət sahənizə uyğun sorğu açılanda burada görünəcək." : "Yeni sorğular burada canlı görünəcək."}</p>
-            </div>
-          ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 gap-3">
-              {inRows.map((t) => <TenderCard key={t.id} t={t} onDone={load} />)}
-            </div>
-          )}
+          {/* Sorğular */}
+          <div className="p-4 sm:p-6">
+            {!isLoggedIn && !authLoading && scope === "mine" ? (
+              <div className="py-14 text-center">
+                <p className="font-semibold">Bu bölmə üçün hesabınıza daxil olun</p>
+                <Link href="/" className="inline-block mt-3 px-5 py-2.5 rounded-xl text-white text-sm font-bold bg-gradient-to-r from-[var(--brand-from)] to-[var(--brand-to)]">Daxil ol</Link>
+              </div>
+            ) : loading ? (
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                {Array.from({ length: 6 }).map((_, i) => <div key={i} className="h-44 rounded-2xl bg-input-bg/60 animate-pulse" />)}
+              </div>
+            ) : inRows.length === 0 ? (
+              <div className="py-14 text-center rounded-2xl border border-dashed border-card-border">
+                <p className="font-semibold">{scope === "mine" ? "Sizə göndərilən sorğu yoxdur" : "Hazırda açıq sorğu yoxdur"}</p>
+                <p className="text-sm text-muted mt-1">{scope === "mine" ? "Şəhərinizdə fəaliyyət sahənizə uyğun sorğu açılanda burada görünəcək." : "Yeni sorğular burada canlı görünəcək."}</p>
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                {inRows.map((t) => <TenderCard key={t.id} t={t} onDone={load} />)}
+              </div>
+            )}
+          </div>
         </section>
       )}
     </div>
