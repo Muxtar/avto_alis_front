@@ -120,7 +120,7 @@ export default function TenderComposer({ onCreated }: { onCreated?: (id: number)
         </label>
         <label className={CELL}><span className={CAP}>Vəziyyət</span>
           <select value={condition} onChange={(e) => setCondition(e.target.value)} className={CTRL}>
-            {buy && <option value="ANY">Fərq etmir</option>}
+            {buy && <option value="ANY">Hamısı</option>}
             <option value="NEW">Yeni</option>
             <option value="USED">İşlənmiş</option>
           </select>

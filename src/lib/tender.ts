@@ -31,7 +31,7 @@ export const DURATION_MAX = 7 * 1440;
 export const toMinutes = (value: string, unit: DurationUnit) =>
   Math.round((Number(value) || 0) * (DURATION_UNITS.find((u) => u.id === unit)?.minutes || 60));
 
-export const CONDITION_AZ: Record<string, string> = { NEW: "Yeni", USED: "İşlənmiş", ANY: "Fərq etmir" };
+export const CONDITION_AZ: Record<string, string> = { NEW: "Yeni", USED: "İşlənmiş", ANY: "Hamısı" };
 
 export const STATUS_AZ: Record<TenderStatus, { label: string; cls: string }> = {
   OPEN: { label: "Təkliflər qəbul olunur", cls: "bg-emerald-500/12 text-emerald-600" },
