@@ -11,7 +11,8 @@ import { useAuth } from "@/lib/AuthContext";
 import { useToast } from "@/components/Toast";
 import { useLive } from "@/lib/live";
 import { API } from "@/lib/api";
-import { CATEGORIES } from "@/lib/categories";
+import { REQUEST_STORE_CATEGORIES as BUY_CATS, STORE_CATEGORIES } from "@/lib/storeCategories";
+import { AZ_CITIES } from "@/lib/cities";
 import TenderComposer from "@/components/tender/TenderComposer";
 import CategoryIcon from "@/components/CategoryIcon";
 import TenderCard from "@/components/tender/TenderCard";
@@ -19,7 +20,11 @@ import RepliesPanel from "@/components/tender/RepliesPanel";
 import type { TenderCardData } from "@/lib/tender";
 
 type Tab = "outgoing" | "incoming";
-const BUY_CATS = CATEGORIES.map((c) => c.name).filter((n) => !["Daşınmaz əmlak", "İş elanları", "Xidmətlər", "Turizm, istirahət və məkan", "Digər"].includes(n));
+
+// VÖEN-siz şəxsi obyekt (əksərən ev ünvanı) — bu kateqoriyalarda alış sorğuları sahibinə göndərilir.
+interface PersonalObject { id: number; name: string; address: string; city: string; activityAreas: string[]; isActive: boolean }
+const EMPTY_OBJ = { name: "", city: "Bakı", address: "", activityAreas: [] as string[] };
+const FIELD = "h-10 w-full rounded-xl border border-card-border bg-card px-3 text-sm outline-none focus:border-[var(--brand-from)]";
 
 const Seg = ({ on, onClick, children }: { on: boolean; onClick: () => void; children: React.ReactNode }) => (
   <button onClick={onClick} aria-pressed={on} className={`h-9 px-3.5 text-xs sm:text-sm font-bold whitespace-nowrap transition ${on ? "bg-card text-foreground shadow-sm" : "text-muted hover:text-foreground"}`}>{children}</button>
@@ -51,6 +56,10 @@ function Hub() {
   const [picked, setPicked] = useState<number | null | undefined>(undefined);   // undefined = hələ seçilməyib
   const [buyOpen, setBuyOpen] = useState(false);
   const [buyCats, setBuyCats] = useState<string[]>([]);
+  const [objOpen, setObjOpen] = useState(false);
+  const [objects, setObjects] = useState<PersonalObject[]>([]);
+  const [objForm, setObjForm] = useState<typeof EMPTY_OBJ & { id?: number }>(EMPTY_OBJ);
+  const [objBusy, setObjBusy] = useState(false);
 
   const load = useCallback(async () => {
     const h: HeadersInit = token ? { Authorization: `Bearer ${token}` } : {};
@@ -70,7 +79,36 @@ function Hub() {
   useEffect(() => {
     if (!token) return;
     fetch(`${API}/tenders/buy-settings`, { headers: { Authorization: `Bearer ${token}` } }).then((x) => x.json()).then((r) => setBuyCats(r.categories || [])).catch(() => {});
+    fetch(`${API}/me/personal-objects`, { headers: { Authorization: `Bearer ${token}` } }).then((x) => x.json()).then((r) => setObjects(r.objects || [])).catch(() => {});
   }, [token]);
+
+  const objReq = async (path: string, method: string, body?: unknown) => {
+    const r = await fetch(`${API}/me/personal-objects${path}`, { method, headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` }, body: body ? JSON.stringify(body) : undefined }).then((x) => x.json()).catch(() => null);
+    if (!r?.success) { toast(r?.message || "Xəta baş verdi", "error"); return null; }
+    return r;
+  };
+  const saveObj = async () => {
+    if (!token || objBusy) return;
+    if (objForm.name.trim().length < 2) { toast("Obyektin adını yazın", "error"); return; }
+    if (objForm.address.trim().length < 3) { toast("Ünvanı yazın", "error"); return; }
+    if (!objForm.activityAreas.length) { toast("Ən azı bir mağaza kateqoriyası seçin", "error"); return; }
+    setObjBusy(true);
+    const r = await objReq(objForm.id ? `/${objForm.id}` : "", objForm.id ? "PUT" : "POST", objForm);
+    setObjBusy(false);
+    if (!r) return;
+    setObjects((p) => (objForm.id ? p.map((o) => (o.id === r.object.id ? r.object : o)) : [...p, r.object]));
+    setObjForm(EMPTY_OBJ);
+    toast("Obyekt yadda saxlanıldı — bu kateqoriyalarda sorğular sizə göndəriləcək", "success");
+  };
+  const toggleObj = async (o: PersonalObject) => {
+    const r = await objReq(`/${o.id}`, "PUT", { isActive: !o.isActive });
+    if (r) setObjects((p) => p.map((x) => (x.id === o.id ? r.object : x)));
+  };
+  const removeObj = async (o: PersonalObject) => {
+    if (!window.confirm(`«${o.name}» obyekti silinsin?`)) return;
+    const r = await objReq(`/${o.id}`, "DELETE");
+    if (r) { setObjects((p) => p.filter((x) => x.id !== o.id)); if (objForm.id === o.id) setObjForm(EMPTY_OBJ); }
+  };
 
   const toggleCat = async (c: string) => {
     if (!token) return;
@@ -140,6 +178,13 @@ function Hub() {
                 Alış pəncərəsi{buyCats.length ? ` · ${buyCats.length} aktiv` : ""}
               </button>
             )}
+            {isLoggedIn && (
+              <button onClick={() => setObjOpen((v) => !v)} aria-expanded={objOpen}
+                className={`h-10 px-4 inline-flex items-center gap-2 text-sm font-bold border transition ${objOpen || objects.length ? "border-[var(--brand-from)] text-[var(--brand-to)] bg-[var(--brand-soft)]" : "border-card-border bg-card hover:border-[var(--brand-from)]"}`}>
+                <span className={`w-2 h-2 rounded-full ${objects.some((o) => o.isActive) ? "bg-emerald-500" : "bg-muted/50"}`} />
+                Obyektim{objects.length ? ` · ${objects.length}` : ""}
+              </button>
+            )}
           </header>
 
           {/* Süzgəclər */}
@@ -175,6 +220,60 @@ function Hub() {
                   return <button key={c} onClick={() => toggleCat(c)} className={`rounded-full h-8 px-3 text-xs font-bold border transition ${on ? "border-transparent text-white bg-gradient-to-r from-[var(--brand-from)] to-[var(--brand-to)]" : "border-card-border bg-card hover:border-[var(--brand-from)]"}`}>{on ? "✓ " : ""}{c}</button>;
                 })}
               </div>
+            </div>
+          )}
+
+          {objOpen && isLoggedIn && (
+            <div className="px-4 sm:px-6 py-4 border-b border-card-border bg-[var(--brand-soft)]/40">
+              <p className="text-sm font-bold">Obyektim — VÖEN-siz şəxsi obyekt</p>
+              <p className="text-xs text-muted mt-0.5">
+                Biznes hesabı olmadan öz ünvanınızı (məs. ev) obyekt kimi qeyd edin. Seçdiyiniz mağaza kateqoriyalarında şəhərinizdəki alış sorğuları sizə göndərilir və təklif verə bilərsiniz.
+                {" "}VÖEN-li mağaza üçün <Link href="/business" className="font-semibold text-[var(--brand-to)] hover:underline">biznes kabineti</Link>.
+              </p>
+              {objects.length > 0 && (
+                <ul className="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+                  {objects.map((o) => (
+                    <li key={o.id} className="rounded-2xl border border-card-border bg-card p-3">
+                      <div className="flex items-start gap-2">
+                        <div className="min-w-0 flex-1">
+                          <p className="font-bold truncate">{o.name}</p>
+                          <p className="text-xs text-muted truncate">📍 {o.city}, {o.address}</p>
+                        </div>
+                        <span className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-bold ${o.isActive ? "bg-emerald-500/15 text-emerald-600" : "bg-input-bg text-muted"}`}>{o.isActive ? "Aktiv" : "Passiv"}</span>
+                      </div>
+                      <p className="mt-2 text-xs font-medium text-foreground/80 line-clamp-2">{o.activityAreas.join(" · ")}</p>
+                      <div className="mt-2 flex gap-3 text-xs font-bold">
+                        <button onClick={() => setObjForm({ id: o.id, name: o.name, city: o.city, address: o.address, activityAreas: o.activityAreas })} className="text-[var(--brand-to)] hover:underline">Düzəlt</button>
+                        <button onClick={() => toggleObj(o)} className="text-muted hover:text-foreground">{o.isActive ? "Dayandır" : "Aktiv et"}</button>
+                        <button onClick={() => removeObj(o)} className="text-red-500 hover:underline ml-auto">Sil</button>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              )}
+              {(objForm.id || objects.length < 3) && (
+                <div className="mt-3 rounded-2xl border border-card-border bg-card/70 p-3">
+                  <p className="text-xs font-bold text-muted">{objForm.id ? "Obyekti düzəlt" : "Yeni obyekt"}</p>
+                  <div className="mt-2 grid gap-2 sm:grid-cols-3">
+                    <input value={objForm.name} onChange={(e) => setObjForm({ ...objForm, name: e.target.value })} maxLength={80} placeholder="Obyektin adı (məs. Evdən satış)" aria-label="Obyektin adı" className={FIELD} />
+                    <select value={objForm.city} onChange={(e) => setObjForm({ ...objForm, city: e.target.value })} aria-label="Şəhər" className={FIELD}>{AZ_CITIES.map((c) => <option key={c} value={c}>{c}</option>)}</select>
+                    <input value={objForm.address} onChange={(e) => setObjForm({ ...objForm, address: e.target.value })} maxLength={200} placeholder="Ünvan (küçə, bina)" aria-label="Ünvan" className={FIELD} />
+                  </div>
+                  <p className="mt-3 text-xs font-bold text-muted">Mağaza kateqoriyaları <span className="text-red-500">*</span> — ən azı biri</p>
+                  <div className="mt-2 flex flex-wrap gap-2">
+                    {STORE_CATEGORIES.map((c) => {
+                      const on = objForm.activityAreas.includes(c);
+                      return <button key={c} type="button" aria-pressed={on} onClick={() => setObjForm({ ...objForm, activityAreas: on ? objForm.activityAreas.filter((x) => x !== c) : [...objForm.activityAreas, c] })}
+                        className={`rounded-full h-8 px-3 text-xs font-bold border transition ${on ? "border-transparent text-white bg-gradient-to-r from-[var(--brand-from)] to-[var(--brand-to)]" : "border-card-border bg-card hover:border-[var(--brand-from)]"}`}>{on ? "✓ " : ""}{c}</button>;
+                    })}
+                  </div>
+                  <div className="mt-3 flex items-center gap-3">
+                    <button onClick={saveObj} disabled={objBusy} className="h-10 px-5 text-sm font-bold text-white bg-gradient-to-r from-[var(--brand-from)] to-[var(--brand-to)] hover:brightness-110 disabled:opacity-60 transition">{objBusy ? "Saxlanılır…" : objForm.id ? "Yadda saxla" : "Obyekti əlavə et"}</button>
+                    {objForm.id && <button onClick={() => setObjForm(EMPTY_OBJ)} className="text-sm text-muted hover:text-foreground">Ləğv</button>}
+                    <span className="text-xs text-muted">Ünvanınız və telefon nömrəniz başqalarına göstərilmir.</span>
+                  </div>
+                </div>
+              )}
             </div>
           )}
 

@@ -13,14 +13,10 @@ import IdCard, { IdMini } from "@/components/IdCard";
 import PageHero, { heroBtn, heroBtnPrimary } from "@/components/PageHero";
 import ProfessionPicker from "@/components/ProfessionPicker";
 import CameraCapture from "@/components/CameraCapture";
+import { STORE_CATEGORIES as ACTIVITY_AREAS } from "@/lib/storeCategories";
 
-// Obyektin fəaliyyət sahələri — əsas kateqoriyalar.
-const ACTIVITY_AREAS = [
-  "Nəqliyyat", "Avtomobil ehtiyat hissələri", "Daşınmaz əmlak", "Elektronika",
-  "Məişət texnikası", "Ev və bağ", "Tikinti və təmir", "Geyim və aksesuar",
-  "Gözəllik və sağlamlıq", "Uşaq aləmi", "Hobbi və idman", "Dəftərxana və ofis ləvazimatı", "Heyvanlar",
-  "İş elanları", "Xidmətlər", "Kənd təsərrüfatı", "Digər",
-];
+// Obyektin mağaza kateqoriyaları (ən azı biri) — sorğular bu kateqoriyalar üzrə göndərilir.
+const NEED_AREA = "Ən azı bir mağaza kateqoriyası seçin";
 
 interface Bank { id: number; iban: string; title: string | null; isActive: boolean; isPrimary: boolean }
 interface BizObject { id: number; name: string; phone: string | null; address: string; city: string | null; activityAreas: string[]; isActive: boolean; latitude: number | null; longitude: number | null; _count?: { listings: number } }
@@ -706,6 +702,7 @@ export default function BusinessPage() {
                           saveLabel="💾 Yadda saxla" onCancel={() => { setEditingObjId(null); setObjEditInput(null); }}
                           onAdd={wrap(async () => {
                             const v = objEditInput; if (!v?.name?.trim() || !v?.address?.trim()) throw new Error(t("bizObjRequired") || "Ad və ünvan");
+                            if (!v.activityAreas?.length) throw new Error(NEED_AREA);
                             const terms = termsFromForm(v.terms);
                             await jsonReq(`${API}/me/objects/${o.id}`, "PUT", v);
                             if (Array.isArray(v.terms)) await jsonReq(`${API}/me/objects/${o.id}/profession-terms`, "PUT", { terms });
@@ -822,6 +819,7 @@ export default function BusinessPage() {
                     </div>
                     <ObjectAdder bizId={b.id} input={objInput[b.id]} setInput={(v: any) => setObjInput((p) => ({ ...p, [b.id]: v }))} onAdd={wrap(async () => {
                       const v = objInput[b.id]; if (!v?.name?.trim() || !v?.address?.trim()) throw new Error(t("bizObjRequired") || "Ad və ünvan");
+                      if (!v.activityAreas?.length) throw new Error(NEED_AREA);
                       const terms = termsFromForm((v as any).terms);
                       const made = await jsonReq(`${API}/me/businesses/${b.id}/objects`, "POST", v);
                       if (terms.length && made?.object?.id) await jsonReq(`${API}/me/objects/${made.object.id}/profession-terms`, "PUT", { terms });
@@ -1255,7 +1253,7 @@ function ObjectAdder({ bizId, input, setInput, onAdd, inputCls, t, saveLabel, on
         />
       </div>
       <div>
-        <p className="text-[11px] text-muted mb-1">{t("bizActivity") || "Fəaliyyət sahələri"}</p>
+        <p className="text-[11px] text-muted mb-1">Mağaza kateqoriyaları <span className="text-red-500">*</span> — ən azı birini seçin; alış sorğuları bu kateqoriyalar üzrə sizə göndərilir</p>
         <div className="flex flex-wrap gap-1.5">
           {ACTIVITY_AREAS.map((a) => (
             <button key={a} type="button" onClick={() => toggle(a)} className={`px-2 py-1 rounded-full text-[11px] border ${v.activityAreas.includes(a) ? "bg-orange-500 border-orange-500 text-white" : "bg-input-bg border-input-border"}`}>{a}</button>
