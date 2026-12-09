@@ -19,6 +19,7 @@ export interface TenderBidView {
   condition?: "NEW" | "USED" | null; warranty?: "OFFICIAL" | "STORE" | "NONE" | null; delivery?: boolean; images?: string[];
   listing: { id: number; title: string; image: string | null; online: boolean } | null;
   bidder: { id: number; name: string; avgRating: number | null; ratingCount: number; done: number; strikes: number } | null;
+  autoMin?: number | null; autoStep?: number | null;   // avto-endirmə — yalnız öz təklifimdə gəlir
   selectable?: boolean;   // sahib bu təklifi indi qalib seçə bilər
 }
 

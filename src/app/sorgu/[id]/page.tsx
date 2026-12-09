@@ -39,6 +39,7 @@ export default function TenderPage() {
   const [cond, setCond] = useState<"" | "NEW" | "USED">("");
   const [warranty, setWarranty] = useState("NONE");
   const [delivery, setDelivery] = useState(false);
+  const [autoMin, setAutoMin] = useState("");   // avto-endirmə: bu qiymətə qədər sistem özü endirir
   const [files, setFiles] = useState<File[]>([]);
   const [listingId, setListingId] = useState<number | null>(null);
   const [myListings, setMyListings] = useState<MyListing[]>([]);
@@ -89,6 +90,7 @@ export default function TenderPage() {
       if (mine.warranty) setWarranty(mine.warranty);
       setDelivery(!!mine.delivery);
       if (mine.message) setMessage(mine.message);
+      if (mine.autoMin) setAutoMin(String(mine.autoMin));
     }, 0);
     return () => clearTimeout(id);
   }, [mine]);
@@ -114,6 +116,10 @@ export default function TenderPage() {
     fd.set("price", String(p)); fd.set("message", message);
     if (listingId) fd.set("listingId", String(listingId));
     if (buy) { fd.set("condition", c); fd.set("warranty", warranty); fd.set("delivery", delivery ? "1" : "0"); }
+    if (buy && Number(autoMin) > 0) {
+      if (Number(autoMin) > p) { toast("Minimum qiymət təklif etdiyiniz qiymətdən yuxarı ola bilməz", "error"); return; }
+      fd.set("autoMin", autoMin);
+    }
     files.slice(0, 3).forEach((f) => fd.append("images", f));
     if (await call("/bid", { method: "POST", body: fd }, mine ? "Təklif yeniləndi" : "Təklifiniz göndərildi")) { setPrice(""); setFiles([]); }
   };
@@ -374,6 +380,7 @@ export default function TenderPage() {
           {canBid && !!token && t.canOffer && (
             <form onSubmit={submitBid} className="rounded-3xl border border-card-border bg-card p-5">
               <p className="font-bold">{mine ? "Təklifinizi dəyişin" : buy ? "Qiymət və şərtlərinizi yazın" : "Alış qiyməti təklif edin"}</p>
+              {mine?.autoMin != null && <p className="mt-1.5 text-xs font-semibold text-[var(--brand-to)]">⚙ Avto-endirmə aktivdir: sistem {money(mine.autoMin)}-ə qədər özü endirir.</p>}
               {mine && (
                 <p className={`mt-1.5 text-xs font-bold px-2.5 py-1.5 rounded-lg inline-block ${mine.rank === 1 ? "bg-emerald-500/12 text-emerald-600" : "bg-amber-500/12 text-amber-600"}`}>
                   {mine.rank === 1 ? "🥇 Hazırda birincisiniz" : `Siz ${mine.rank}-ci yerdəsiniz — ${bestWord} ${money(best.price)}`}
@@ -411,6 +418,14 @@ export default function TenderPage() {
                     <input type="checkbox" checked={delivery} onChange={(e) => setDelivery(e.target.checked)} className="w-4 h-4 accent-[var(--brand-from)]" />
                     Çatdırılma var
                   </label>
+                  <div>
+                    <label htmlFor="bid-automin" className="block text-[11px] font-semibold text-muted mb-1">Avto-endirmə — minimum qiymət (istəyə görə)</label>
+                    <div className="relative">
+                      <input id="bid-automin" value={autoMin} onChange={(e) => setAutoMin(e.target.value.replace(/[^\d.]/g, ""))} inputMode="decimal" placeholder="məs. 2200" className={`pr-9 ${INPUT}`} />
+                      <span className="absolute right-3.5 top-1/2 -translate-y-1/2 text-muted font-bold">₼</span>
+                    </div>
+                    <p className="mt-1 text-[11px] text-muted">Rəqib ucuz təklif verəndə sistem qiymətinizi bu həddə qədər özü endirir — siz saytda olmasanız da. Minimumu heç kim görmür.</p>
+                  </div>
                 </div>
               )}
               {buy && myListings.length > 0 && (

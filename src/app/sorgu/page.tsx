@@ -17,6 +17,7 @@ import TenderComposer from "@/components/tender/TenderComposer";
 import CategoryIcon from "@/components/CategoryIcon";
 import TenderCard from "@/components/tender/TenderCard";
 import RepliesPanel from "@/components/tender/RepliesPanel";
+import AutoRules from "@/components/tender/AutoRules";
 import type { TenderCardData } from "@/lib/tender";
 
 type Tab = "outgoing" | "incoming";
@@ -62,6 +63,8 @@ function Hub() {
   const [cat, setCat] = useState("");                               // gələn: kateqoriya ("" = hamısı)
   const [picked, setPicked] = useState<number | null | undefined>(undefined);   // undefined = hələ seçilməyib
   const [objOpen, setObjOpen] = useState(false);
+  const [autoOpen, setAutoOpen] = useState(false);
+  const [autoCount, setAutoCount] = useState(0);
   const [objects, setObjects] = useState<PersonalObject[]>([]);
   const [objForm, setObjForm] = useState<typeof EMPTY_OBJ & { id?: number }>(EMPTY_OBJ);
   const [objBusy, setObjBusy] = useState(false);
@@ -179,6 +182,13 @@ function Hub() {
               <p className="mt-1 text-sm text-muted">Sorğunu açın və qiymətinizi yazın — ən yaxşı təklif qazanır.</p>
             </div>
             {isLoggedIn && (
+              <button onClick={() => setAutoOpen((v) => !v)} aria-expanded={autoOpen}
+                className={`h-10 px-4 inline-flex items-center gap-2 text-sm font-bold border transition ${autoOpen || autoCount ? "border-[var(--brand-from)] text-[var(--brand-to)] bg-[var(--brand-soft)]" : "border-card-border bg-card hover:border-[var(--brand-from)]"}`}>
+                <span className={`w-2 h-2 rounded-full ${autoCount ? "bg-emerald-500" : "bg-muted/50"}`} />
+                Avto-təklif{autoCount ? ` · ${autoCount}` : ""}
+              </button>
+            )}
+            {isLoggedIn && (
               <button onClick={() => setObjOpen((v) => !v)} aria-expanded={objOpen}
                 className={`h-10 px-4 inline-flex items-center gap-2 text-sm font-bold border transition ${objOpen || objects.length ? "border-[var(--brand-from)] text-[var(--brand-to)] bg-[var(--brand-soft)]" : "border-card-border bg-card hover:border-[var(--brand-from)]"}`}>
                 <span className={`w-2 h-2 rounded-full ${objects.some((o) => o.isActive && o.status === "APPROVED") ? "bg-emerald-500" : objects.length ? "bg-amber-500" : "bg-muted/50"}`} />
@@ -209,6 +219,9 @@ function Hub() {
               ))}
             </div>
           )}
+
+          {/* Həmişə yüklənir ki, düymədəki say görünsün; panel yalnız açılanda göstərilir. */}
+          {isLoggedIn && <div className={autoOpen ? "" : "hidden"}><AutoRules onCount={setAutoCount} /></div>}
 
           {objOpen && isLoggedIn && (
             <div className="px-4 sm:px-6 py-4 border-b border-card-border bg-[var(--brand-soft)]/40">
