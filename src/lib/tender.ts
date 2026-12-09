@@ -1,12 +1,12 @@
 // SORĞU / TƏKLİF (tender) — ümumi tiplər və köməkçilər. Backend: routes/tenders.ts.
 export type TenderKind = "BUY" | "SELL";
-export type TenderStatus = "OPEN" | "AWARDED" | "COMPLETED" | "EXPIRED" | "CANCELLED" | "FAILED";
+export type TenderStatus = "OPEN" | "SELECTING" | "AWARDED" | "COMPLETED" | "EXPIRED" | "CANCELLED" | "FAILED";
 
 export interface TenderCardData {
   id: number; kind: TenderKind; title: string; category: string; condition: "NEW" | "USED" | "ANY";
   subCategory?: string | null; specs?: Record<string, string> | null;
-  details: string | null; quantity: number; city: string; askPrice: number | null; images: string[];
-  durationHours: number; endsAt: string; status: TenderStatus; createdAt: string; payDeadline: string | null;
+  details: string | null; quantity: number; city: string; countrywide?: boolean; askPrice: number | null; images: string[];
+  durationHours: number; endsAt: string; selectDeadline?: string | null; status: TenderStatus; createdAt: string; payDeadline: string | null;
   bidCount: number; bestPrice: number | null; isOwner: boolean;
   myBid: { id: number; price: number; status: string; rank: number | null } | null;
   isNew?: boolean;
@@ -15,26 +15,43 @@ export interface TenderCardData {
 export interface TenderBidView {
   id: number; rank: number; price: number; status: string; mine: boolean; updatedAt: string;
   message: string | null;
+  // Təklifin şərtləri (BUY sorğusunda satıcı doldurur).
+  condition?: "NEW" | "USED" | null; warranty?: "OFFICIAL" | "STORE" | "NONE" | null; delivery?: boolean; images?: string[];
   listing: { id: number; title: string; image: string | null; online: boolean } | null;
-  bidder: { id: number; name: string; avgRating: number | null; ratingCount: number } | null;
+  bidder: { id: number; name: string; avgRating: number | null; ratingCount: number; done: number; strikes: number } | null;
+  selectable?: boolean;   // sahib bu təklifi indi qalib seçə bilər
 }
 
-// Müddəti istifadəçi özü təyin edir: rəqəm + vahid. Server dəqiqə qəbul edir (10 dəq – 7 gün).
-export type DurationUnit = "min" | "hour" | "day";
-export const DURATION_UNITS: { id: DurationUnit; label: string; minutes: number }[] = [
-  { id: "min", label: "dəqiqə", minutes: 1 },
-  { id: "hour", label: "saat", minutes: 60 },
-  { id: "day", label: "gün", minutes: 1440 },
+export interface TenderQuestionView { id: number; text: string; answer: string | null; mine: boolean; createdAt: string }
+
+export const WARRANTY_AZ: Record<string, string> = { OFFICIAL: "Rəsmi zəmanət", STORE: "Mağaza zəmanəti", NONE: "Zəmanətsiz" };
+/** Təklifin şərtləri qısa etiketlər kimi: «Yeni», «Rəsmi zəmanət», «Çatdırılma var». */
+export function bidTerms(b: Pick<TenderBidView, "condition" | "warranty" | "delivery">): string[] {
+  const out: string[] = [];
+  if (b.condition) out.push(b.condition === "NEW" ? "Yeni" : "İşlənmiş");
+  if (b.warranty) out.push(WARRANTY_AZ[b.warranty] || b.warranty);
+  if (b.condition) out.push(b.delivery ? "Çatdırılma var" : "Çatdırılma yoxdur");
+  return out;
+}
+/** Etibar: «12 sövdələşmə tamamlayıb · 1 dəfə sözünü tutmayıb». */
+export function trustText(t: { done: number; strikes: number }): string {
+  const a = t.done ? `${t.done} sövdələşmə tamamlayıb` : "hələ tamamlanmış sövdələşməsi yoxdur";
+  return t.strikes ? `${a} · ${t.strikes} dəfə sözünü tutmayıb` : a;
+}
+
+// Müddət — hazır seçimlər (dəqiqə ilə göndərilir).
+export const DURATION_PRESETS: { minutes: number; label: string }[] = [
+  { minutes: 60, label: "1 saat" },
+  { minutes: 240, label: "4 saat" },
+  { minutes: 1440, label: "1 gün" },
+  { minutes: 4320, label: "3 gün" },
 ];
-export const DURATION_MIN = 10;
-export const DURATION_MAX = 7 * 1440;
-export const toMinutes = (value: string, unit: DurationUnit) =>
-  Math.round((Number(value) || 0) * (DURATION_UNITS.find((u) => u.id === unit)?.minutes || 60));
 
 export const CONDITION_AZ: Record<string, string> = { NEW: "Yeni", USED: "İşlənmiş", ANY: "Hamısı" };
 
 export const STATUS_AZ: Record<TenderStatus, { label: string; cls: string }> = {
   OPEN: { label: "Təkliflər qəbul olunur", cls: "bg-emerald-500/12 text-emerald-600" },
+  SELECTING: { label: "Qalib seçilir", cls: "bg-amber-500/12 text-amber-600" },
   AWARDED: { label: "Qalib müəyyən olub", cls: "bg-indigo-500/12 text-indigo-600" },
   COMPLETED: { label: "Tamamlandı", cls: "bg-emerald-500/12 text-emerald-600" },
   EXPIRED: { label: "Təklif gəlmədi", cls: "bg-slate-500/12 text-slate-500" },

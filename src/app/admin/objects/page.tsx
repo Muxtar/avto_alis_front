@@ -65,6 +65,27 @@ export default function AdminObjectsPage() {
     } catch { toast("Elanlar yüklənmədi", "error"); } finally { setBusy(null); }
   };
 
+  // ── VÖEN-siz ŞƏXSİ OBYEKTLƏR: vəsiqə şəklinə baxıb təsdiq / rədd ──
+  const [personal, setPersonal] = useState<any[]>([]);
+  const loadPersonal = useCallback(async () => {
+    try {
+      const r = await fetch(`${API}/admin/personal-objects`, { headers: H() }).then((x) => x.json());
+      if (r.success) setPersonal(r.objects || []);
+    } catch { /* siyahı boş qalır */ }
+  }, [H]);
+  useEffect(() => { const tm = setTimeout(loadPersonal, 0); return () => clearTimeout(tm); }, [loadPersonal]);
+  useAdminLive(["object"], loadPersonal);
+  const decide = async (o: any, status: "APPROVED" | "REJECTED") => {
+    let reason = "";
+    if (status === "REJECTED") { reason = prompt("Rədd səbəbi (istifadəçiyə göstəriləcək):", "Vəsiqə şəkli aydın deyil") || ""; if (!reason) return; }
+    try {
+      const r = await fetch(`${API}/admin/personal-objects/${o.id}`, { method: "PATCH", headers: H(), body: JSON.stringify({ status, reason }) }).then((x) => x.json());
+      if (r.success) { toast(status === "APPROVED" ? "Təsdiqləndi" : "Rədd edildi", "success"); loadPersonal(); }
+      else toast(r.message || "Xəta", "error");
+    } catch { toast("Xəta", "error"); }
+  };
+  const pendingPersonal = personal.filter((o) => o.status === "PENDING").length;
+
   const toggleActive = async (o: any) => {
     const next = !o.isActive;
     if (!next && !confirm(`"${o.name}" deaktiv edilsin?\n\nElanlar SİLİNMİR — sadəcə saytda görünməyəcək.`)) return;
@@ -81,6 +102,34 @@ export default function AdminObjectsPage() {
       <p className="text-muted text-sm mb-4">
         Bizneslərə bağlı mağaza və filiallar. Sətrə basaraq obyektin bütün məlumatlarını və paylaşdığı elanları açın.
       </p>
+
+      {personal.length > 0 && (
+        <section className="surface p-4 mb-6">
+          <h2 className="font-bold">Şəxsi obyektlər (VÖEN-siz){pendingPersonal ? <span className="ml-2 text-xs px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-600">{pendingPersonal} yoxlama gözləyir</span> : null}</h2>
+          <p className="text-muted text-xs mt-0.5 mb-3">Fərdi şəxsin öz ünvanı. Vəsiqə şəklinə baxın: ad profildəki adla uyğundursa təsdiqləyin. Təsdiqə qədər sorğu almır və təklif verə bilmir.</p>
+          <div className="space-y-2">
+            {personal.map((o) => (
+              <div key={o.id} className="flex flex-wrap items-start gap-3 rounded-xl border border-input-border p-3">
+                {o.idImage ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <a href={imgUrl(o.idImage)} target="_blank" rel="noreferrer" className="shrink-0"><img src={imgUrl(o.idImage)} alt="Vəsiqə" className="w-24 h-16 rounded-lg object-cover border border-input-border" /></a>
+                ) : <div className="shrink-0 w-24 h-16 rounded-lg border border-dashed border-input-border flex items-center justify-center text-[10px] text-muted">vəsiqə yoxdur</div>}
+                <div className="min-w-0 flex-1 text-sm">
+                  <p className="font-semibold">{o.name} <span className={`ml-1 text-[10px] px-2 py-0.5 rounded-full ${(ST[o.status] || ST.PENDING).cls}`}>{(ST[o.status] || ST.PENDING).label}</span></p>
+                  <p className="text-xs text-muted">{o.user?.name} · {o.user?.phone} · {o.city}, {o.address} · {dt(o.createdAt)}{o.user?.tenderStrikes ? ` · ${o.user.tenderStrikes} dəfə sözünü tutmayıb` : ""}</p>
+                  {o.activityAreas?.length > 0 && <p className="text-xs mt-1"><b>Satır:</b> {o.activityAreas.join(" · ")}</p>}
+                  {o.buyAreas?.length > 0 && <p className="text-xs"><b>Alır:</b> {o.buyAreas.join(" · ")}</p>}
+                  {o.status === "REJECTED" && o.rejectionReason && <p className="text-xs text-red-500">Səbəb: {o.rejectionReason}</p>}
+                </div>
+                <div className="flex gap-2 text-xs font-semibold">
+                  {o.status !== "APPROVED" && <button onClick={() => decide(o, "APPROVED")} className="px-3 py-1.5 rounded-lg bg-green-600 text-white hover:brightness-110">Təsdiqlə</button>}
+                  {o.status !== "REJECTED" && <button onClick={() => decide(o, "REJECTED")} className="px-3 py-1.5 rounded-lg border border-input-border hover:border-red-400 hover:text-red-500">Rədd et</button>}
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
 
       <input value={search} onChange={(e) => setSearch(e.target.value)}
         placeholder="🔍 Obyekt adı, ünvan, şəhər, telefon, biznes adı və ya VÖEN…"

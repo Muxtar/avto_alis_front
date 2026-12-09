@@ -1,5 +1,5 @@
 "use client";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/lib/AuthContext";
 import { useToast } from "@/components/Toast";
@@ -8,7 +8,7 @@ import { AZ_CITIES } from "@/lib/cities";
 import { REQUEST_STORE_CATEGORIES as CATS } from "@/lib/storeCategories";
 import { guessCategory } from "@/lib/tenderSpecs";
 import CategoryIcon from "@/components/CategoryIcon";
-import { DURATION_MAX, DURATION_MIN, DURATION_UNITS, toMinutes, type DurationUnit, type TenderKind } from "@/lib/tender";
+import { DURATION_PRESETS, type TenderKind } from "@/lib/tender";
 
 const CELL = "flex flex-col gap-1 rounded-2xl border border-card-border bg-card px-3 py-2 transition focus-within:border-[var(--brand-from)]";
 const CAP = "text-[10px] font-semibold uppercase tracking-wide text-muted";
@@ -32,14 +32,25 @@ export default function TenderComposer({ onCreated }: { onCreated?: (id: number)
   const [quantity, setQuantity] = useState("1");
   const [askPrice, setAskPrice] = useState("");
   const [details, setDetails] = useState("");
-  const [durValue, setDurValue] = useState("4");
-  const [durUnit, setDurUnit] = useState<DurationUnit>("hour");
+  const [minutes, setMinutes] = useState(240);
+  const [countrywide, setCountrywide] = useState(false);
+  const [reach, setReach] = useState<{ city: number; country: number } | null>(null);
   const [files, setFiles] = useState<File[]>([]);
   const [busy, setBusy] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
   const buy = kind === "BUY";
-  const minutes = toMinutes(durValue, durUnit);
-  const durOk = minutes >= DURATION_MIN && minutes <= DURATION_MAX;
+
+  // Göndərməzdən əvvəl: bu kateqoriyada neçə obyekt sorğunu alacaq (şəhərdə və bütün ölkədə).
+  useEffect(() => {
+    const ctl = new AbortController();
+    const id = setTimeout(() => {
+      fetch(`${API}/tenders/reach?kind=${kind}&category=${encodeURIComponent(category)}&city=${encodeURIComponent(city)}`, { signal: ctl.signal, headers: token ? { Authorization: `Bearer ${token}` } : {} })
+        .then((x) => x.json()).then((r) => setReach(r?.success ? { city: r.city || 0, country: r.country || 0 } : null)).catch(() => {});
+    }, 0);
+    return () => { clearTimeout(id); ctl.abort(); };
+  }, [kind, category, city, token]);
+  const wide = buy && countrywide;
+  const reachNow = reach ? (buy && !wide ? reach.city : reach.country) : null;
 
   // Yazıdan mağaza kateqoriyasını təxmin et: «samsung s24 ultra» → Elektronika.
   const onTitle = (v: string) => {
@@ -54,7 +65,6 @@ export default function TenderComposer({ onCreated }: { onCreated?: (id: number)
     if (!isLoggedIn || !token) { toast("Sorğu göndərmək üçün daxil olun", "error"); router.push("/"); return; }
     if (title.trim().length < 3) { toast("Məhsulun adını yazın", "error"); return; }
     if (!buy && !(Number(askPrice) > 0)) { toast("Satış qiymətini yazın", "error"); return; }
-    if (!durOk) { toast("Müddət 10 dəqiqədən 7 günə qədər ola bilər", "error"); return; }
     setBusy(true);
     try {
       const fd = new FormData();
@@ -63,10 +73,11 @@ export default function TenderComposer({ onCreated }: { onCreated?: (id: number)
       fd.set("quantity", quantity || "1"); fd.set("durationMinutes", String(minutes));
       if (askPrice) fd.set("askPrice", askPrice);
       if (details.trim()) fd.set("details", details.trim());
-      if (!buy) files.slice(0, 5).forEach((f) => fd.append("images", f));
+      if (wide) fd.set("countrywide", "1");
+      files.slice(0, 5).forEach((f) => fd.append("images", f));
       const r = await fetch(`${API}/tenders`, { method: "POST", headers: { Authorization: `Bearer ${token}` }, body: fd }).then((x) => x.json());
       if (!r.success) { toast(r.message || "Xəta baş verdi", "error"); return; }
-      toast(buy ? `Sorğu göndərildi — «${category}» üzrə ${r.targetCount} mağazaya çatdırıldı` : `Satışa çıxarıldı — ${r.targetCount} alıcıya çatdırıldı`, "success");
+      toast(!r.targetCount ? "Sorğu yerləşdirildi, amma bu kateqoriyada hələ obyekt yoxdur — açıq lentdə görünəcək" : buy ? `Sorğu göndərildi — «${category}» üzrə ${r.targetCount} mağazaya çatdırıldı` : `Satışa çıxarıldı — ${r.targetCount} alıcıya çatdırıldı`, "success");
       setTitle(""); setDetails(""); setAskPrice(""); setFiles([]); setCatTouched(false);
       onCreated?.(r.tender.id);
     } catch { toast("Xəta baş verdi", "error"); } finally { setBusy(false); }
@@ -134,34 +145,53 @@ export default function TenderComposer({ onCreated }: { onCreated?: (id: number)
         <label className={CELL}><span className={CAP}>Say</span>
           <input value={quantity} onChange={(e) => setQuantity(e.target.value.replace(/\D/g, "").slice(0, 3))} inputMode="numeric" className={CTRL} />
         </label>
-        <div className={`${CELL} ${durOk ? "" : "!border-red-400"}`}><span className={CAP}>Müddət</span>
-          <span className="flex items-center gap-2">
-            <input value={durValue} onChange={(e) => setDurValue(e.target.value.replace(/\D/g, "").slice(0, 4))} inputMode="numeric" aria-label="Müddət" className={`${CTRL} !w-12`} />
-            <select value={durUnit} onChange={(e) => setDurUnit(e.target.value as DurationUnit)} aria-label="Vahid" className={CTRL}>
-              {DURATION_UNITS.map((u) => <option key={u.id} value={u.id}>{u.label}</option>)}
-            </select>
-          </span>
+        <div className={`${CELL} col-span-2 sm:col-span-3`}><span className={CAP}>Müddət — təkliflər nə qədər qəbul olunsun</span>
+          <div className="tx-seg mt-0.5 grid grid-cols-4 gap-1 p-1 bg-input-bg border border-card-border" role="radiogroup" aria-label="Müddət">
+            {DURATION_PRESETS.map((d) => (
+              <button key={d.minutes} type="button" role="radio" aria-checked={minutes === d.minutes} onClick={() => setMinutes(d.minutes)}
+                className={`h-8 text-xs sm:text-sm font-bold transition ${minutes === d.minutes ? "bg-card text-foreground shadow-sm" : "text-muted hover:text-foreground"}`}>{d.label}</button>
+            ))}
+          </div>
         </div>
         <label className={`${CELL} col-span-2 sm:col-span-3`}><span className={CAP}>Qeyd — məhsul haqqında ətraflı</span>
           <textarea value={details} onChange={(e) => setDetails(e.target.value)} maxLength={1000} rows={3}
             placeholder={buy ? "Nə istədiyinizi ətraflı yazın: model, rəng, yaddaş, zəmanət, çatdırılma…" : "Malı ətraflı təsvir edin: model, vəziyyəti, komplekt, batareya, qüsurlar…"}
             className={`${CTRL} !font-normal resize-y min-h-[64px] leading-relaxed`} />
         </label>
-        {!buy && (
-          <>
-            <input ref={fileRef} type="file" accept="image/*" multiple className="hidden" onChange={(e) => setFiles(Array.from(e.target.files || []).slice(0, 5))} />
-            <button type="button" onClick={() => fileRef.current?.click()}
-              className="col-span-2 sm:col-span-3 min-h-[54px] px-3 border border-dashed border-input-border bg-card text-sm font-semibold hover:border-[var(--brand-from)] transition truncate">
-              {files.length ? `${files.length} şəkil seçildi` : "+ Şəkil əlavə et"}
-            </button>
-          </>
-        )}
+        <input ref={fileRef} type="file" accept="image/*" multiple className="hidden" onChange={(e) => setFiles(Array.from(e.target.files || []).slice(0, 5))} />
+        <button type="button" onClick={() => fileRef.current?.click()}
+          className="col-span-2 sm:col-span-3 min-h-[48px] px-3 border border-dashed border-input-border bg-card text-sm font-semibold hover:border-[var(--brand-from)] transition truncate">
+          {files.length ? `${files.length} şəkil seçildi` : buy ? "+ İstədiyiniz məhsulun şəkli (istəyə görə)" : "+ Malın şəklini əlavə et"}
+        </button>
       </div>
 
+      {/* Sorğu kimə çatacaq */}
+      {reach && (
+        <div className={`mt-2 rounded-2xl border px-3 py-2.5 text-sm ${reachNow ? "border-card-border bg-card" : "border-amber-400/60 bg-amber-500/10"}`}>
+          {buy ? (
+            <>
+              <p className="font-semibold">
+                {wide ? `Bütün ölkədə «${category}» üzrə ${reach.country} obyekt bu sorğunu alacaq`
+                  : reach.city ? `${city} şəhərində «${category}» üzrə ${reach.city} obyekt bu sorğunu alacaq`
+                  : `${city} şəhərində «${category}» üzrə hələ obyekt yoxdur`}
+              </p>
+              {(reach.country > reach.city || wide) && (
+                <label className="mt-1.5 flex items-center gap-2 text-xs sm:text-sm cursor-pointer">
+                  <input type="checkbox" checked={countrywide} onChange={(e) => setCountrywide(e.target.checked)} className="w-4 h-4 accent-[var(--brand-from)]" />
+                  Bütün Azərbaycana göndər — çatdırılma ilə ({reach.country} obyekt)
+                </label>
+              )}
+              {!reach.country && <p className="mt-1 text-xs text-muted">Sorğu yenə də açıq lentdə görünəcək, amma heç kimə bildiriş getməyəcək.</p>}
+            </>
+          ) : (
+            <p className="font-semibold">{reach.country ? `«${category}» alan ${reach.country} obyektə bildiriş gedəcək` : `«${category}» alan obyekt hələ yoxdur — malınız açıq lentdə görünəcək`}</p>
+          )}
+        </div>
+      )}
+
       <p className="mt-3 text-xs text-muted">
-        {durOk
-          ? buy ? "Satıcılar təyin etdiyiniz müddətdə qiymət verir — ən ucuz təklif qazanır." : "Alıcılar təyin etdiyiniz müddətdə qiymət verir — ən yüksək təklif qazanır."
-          : "Müddət 10 dəqiqədən 7 günə qədər ola bilər."}
+        {buy ? "Satıcılar qiymət və şərtlərini yazır. Vaxt bitəndə ən yaxşı 3 təklifdən birini özünüz seçirsiniz; seçməsəniz ən ucuz təklif qazanır."
+          : "Alıcılar qiymət verir. Vaxt bitəndə ən yaxşı 3 təklifdən birini özünüz seçirsiniz; seçməsəniz ən yüksək təklif qazanır."}
         {" "}Telefon nömrəniz göstərilmir.
       </p>
     </form>

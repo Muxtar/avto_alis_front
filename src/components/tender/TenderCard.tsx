@@ -36,7 +36,7 @@ export default function TenderCard({ t, onDone }: { t: TenderCardData; onDone?: 
             <p className="mt-0.5 text-xs font-medium text-foreground/80 line-clamp-2">{t.details || Object.values(t.specs || {}).join(" · ")}</p>
           )}
           <p className="mt-0.5 text-xs text-muted truncate">
-            📍 {t.city} · {t.category} · {CONDITION_AZ[t.condition]}{t.quantity > 1 ? ` · ${t.quantity} ədəd` : ""}
+            📍 {t.city}{t.countrywide ? " (bütün ölkə)" : ""} · {t.category} · {CONDITION_AZ[t.condition]}{t.quantity > 1 ? ` · ${t.quantity} ədəd` : ""}
           </p>
         </div>
       </div>
@@ -52,7 +52,7 @@ export default function TenderCard({ t, onDone }: { t: TenderCardData; onDone?: 
         </div>
         <div className="rounded-xl bg-input-bg/70 px-2 py-2">
           <p className="text-[10px] text-muted">{open ? "Qalan vaxt" : "Vəziyyət"}</p>
-          {open ? <Countdown endsAt={t.endsAt} onDone={onDone} className="text-sm" /> : <p className="text-xs font-bold">Bağlanıb</p>}
+          {open ? <Countdown endsAt={t.endsAt} onDone={onDone} className="text-sm" /> : <p className="text-xs font-bold">{t.status === "SELECTING" ? "Seçim gedir" : "Bağlanıb"}</p>}
         </div>
       </div>
 

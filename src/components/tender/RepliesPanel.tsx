@@ -8,7 +8,7 @@ import { useToast } from "@/components/Toast";
 import { API } from "@/lib/api";
 import { getSocket } from "@/lib/callSocket";
 import Countdown from "@/components/tender/Countdown";
-import { STATUS_AZ, money, type TenderBidView, type TenderCardData } from "@/lib/tender";
+import { STATUS_AZ, bidTerms, money, trustText, type TenderBidView, type TenderCardData } from "@/lib/tender";
 
 function Bids({ t, onChanged }: { t: TenderCardData; onChanged: () => void }) {
   const { token } = useAuth();
@@ -17,6 +17,7 @@ function Bids({ t, onChanged }: { t: TenderCardData; onChanged: () => void }) {
   const [busy, setBusy] = useState(false);
   const buy = t.kind === "BUY";
   const open = t.status === "OPEN";
+  const selecting = t.status === "SELECTING";
 
   const load = useCallback(async () => {
     if (!token) return;
@@ -37,12 +38,12 @@ function Bids({ t, onChanged }: { t: TenderCardData; onChanged: () => void }) {
   }, [load, token, t.id]);
 
   const accept = async (b: TenderBidView) => {
-    if (!confirm(`${money(b.price)} təklifini qəbul edirsiniz? Sorğu dərhal bağlanacaq.`)) return;
+    if (!confirm(`${money(b.price)} təklifini seçirsiniz? Sorğu bağlanacaq və bu təklif qalib olacaq.`)) return;
     setBusy(true);
     try {
       const r = await fetch(`${API}/tenders/${t.id}/accept/${b.id}`, { method: "POST", headers: { Authorization: `Bearer ${token}` } }).then((x) => x.json());
       if (!r.success) { toast(r.message || "Xəta baş verdi", "error"); return; }
-      toast("Təklif qəbul edildi", "success"); await load(); onChanged();
+      toast("Qalib seçildi", "success"); await load(); onChanged();
     } catch { toast("Xəta baş verdi", "error"); } finally { setBusy(false); }
   };
 
@@ -53,6 +54,8 @@ function Bids({ t, onChanged }: { t: TenderCardData; onChanged: () => void }) {
       ) : bids.length === 0 ? (
         <p className="py-4 text-center text-xs text-muted">{open ? "Hələ cavab yoxdur — qiymət verilən kimi burada görünəcək." : "Bu sorğuya təklif gəlmədi."}</p>
       ) : (
+        <>
+        {selecting && <p className="mb-2 rounded-lg border border-amber-400/60 bg-amber-500/10 px-2.5 py-2 text-xs font-semibold">Vaxt bitdi — ilk 3 təklifdən birini seçin. Seçməsəniz {buy ? "ən ucuz" : "ən yüksək"} təklif qazanacaq.</p>}
         <ol className="flex flex-col gap-1.5">
           {bids.map((b) => (
             <li key={b.id} className={`flex items-center gap-2.5 rounded-xl border p-2.5 ${b.status === "WON" ? "border-emerald-500/60 bg-emerald-500/5" : "border-card-border bg-background"}`}>
@@ -62,17 +65,20 @@ function Bids({ t, onChanged }: { t: TenderCardData; onChanged: () => void }) {
                   {b.bidder?.name || `${buy ? "Satıcı" : "Alıcı"} #${b.rank}`}
                   {b.bidder?.avgRating ? <span className="ml-1.5 text-xs text-amber-500 font-bold">★ {b.bidder.avgRating.toFixed(1)}</span> : null}
                 </p>
+                {bidTerms(b).length > 0 && <p className="text-[11px] font-semibold text-foreground/80 truncate">{bidTerms(b).join(" · ")}</p>}
+                {b.bidder && (b.bidder.done > 0 || b.bidder.strikes > 0) && <p className={`text-[11px] truncate ${b.bidder.strikes ? "text-amber-600 font-semibold" : "text-muted"}`}>{trustText(b.bidder)}</p>}
                 {b.message && <p className="text-xs text-muted line-clamp-2">{b.message}</p>}
               </div>
               <div className="shrink-0 text-right">
                 <p className="text-sm font-extrabold tabular-nums">{money(b.price)}</p>
-                {open && (
-                  <button disabled={busy} onClick={() => accept(b)} className="mt-1 h-7 px-2.5 text-[11px] font-bold text-white bg-gradient-to-r from-[var(--brand-from)] to-[var(--brand-to)] hover:brightness-110 disabled:opacity-60">Qəbul et</button>
+                {b.selectable && (
+                  <button disabled={busy} onClick={() => accept(b)} className="mt-1 h-7 px-2.5 text-[11px] font-bold text-white bg-gradient-to-r from-[var(--brand-from)] to-[var(--brand-to)] hover:brightness-110 disabled:opacity-60">{selecting ? "Bunu seç" : "Qəbul et"}</button>
                 )}
               </div>
             </li>
           ))}
         </ol>
+        </>
       )}
       <Link href={`/sorgu/${t.id}`} className="mt-2 block text-center text-xs font-semibold text-[var(--brand-to)] hover:underline">Sorğunun səhifəsi →</Link>
     </div>
@@ -82,7 +88,7 @@ function Bids({ t, onChanged }: { t: TenderCardData; onChanged: () => void }) {
 export default function RepliesPanel({ tenders, selected, onSelect, onChanged }: {
   tenders: TenderCardData[]; selected: number | null; onSelect: (id: number | null) => void; onChanged: () => void;
 }) {
-  const replies = tenders.reduce((n, t) => n + (t.status === "OPEN" ? t.bidCount : 0), 0);
+  const replies = tenders.reduce((n, t) => n + (t.status === "OPEN" || t.status === "SELECTING" ? t.bidCount : 0), 0);
   return (
     <aside className="rounded-3xl border border-card-border bg-card overflow-hidden lg:sticky lg:top-24">
       <div className="flex items-center justify-between px-4 py-3.5 border-b border-card-border">
@@ -107,10 +113,11 @@ export default function RepliesPanel({ tenders, selected, onSelect, onChanged }:
               <button onClick={() => onSelect(on ? null : t.id)} aria-expanded={on} className="w-full text-left px-4 py-3 flex items-center gap-3 hover:bg-input-bg/50 transition">
                 <div className="min-w-0 flex-1">
                   <p className="text-sm font-bold truncate">{t.title}</p>
-                  {t.specs && Object.keys(t.specs).length > 0 && <p className="text-[11px] text-muted truncate">{Object.values(t.specs).join(" · ")}</p>}
-                  <p className="mt-0.5 flex items-center gap-1.5 text-xs text-muted">
+                                    <p className="mt-0.5 flex items-center gap-1.5 text-xs text-muted">
                     <span>{t.kind === "BUY" ? "Alış" : "Satış"}</span><span>·</span>
-                    {open ? <Countdown endsAt={t.endsAt} onDone={onChanged} className="text-xs" /> : <span>{STATUS_AZ[t.status].label}</span>}
+                    {open ? <Countdown endsAt={t.endsAt} onDone={onChanged} className="text-xs" />
+                      : t.status === "SELECTING" ? <span className="font-bold text-amber-600">Qalibi seçin</span>
+                      : <span>{STATUS_AZ[t.status].label}</span>}
                   </p>
                 </div>
                 <div className="shrink-0 text-right">

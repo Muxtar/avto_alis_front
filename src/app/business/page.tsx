@@ -19,7 +19,7 @@ import { STORE_CATEGORIES as ACTIVITY_AREAS } from "@/lib/storeCategories";
 const NEED_AREA = "Ən azı bir mağaza kateqoriyası seçin";
 
 interface Bank { id: number; iban: string; title: string | null; isActive: boolean; isPrimary: boolean }
-interface BizObject { id: number; name: string; phone: string | null; address: string; city: string | null; activityAreas: string[]; isActive: boolean; latitude: number | null; longitude: number | null; _count?: { listings: number } }
+interface BizObject { id: number; name: string; phone: string | null; address: string; city: string | null; activityAreas: string[]; buyAreas?: string[]; isActive: boolean; latitude: number | null; longitude: number | null; _count?: { listings: number } }
 interface Member { id: number; status?: string; canSell?: boolean; canBuy?: boolean; user: { id: number; name: string; publicId: string | null }; object: { id: number; name: string } | null }
 interface Business {
   id: number; kind: string; proofType: string; name: string; voen: string; ownerName: string; founderName: string; phone: string | null;
@@ -83,7 +83,7 @@ export default function BusinessPage() {
   // per-business inline inputs
   const [bankInput, setBankInput] = useState<Record<number, { iban: string; title: string }>>({});
   const [showAddBank, setShowAddBank] = useState<Record<number, boolean>>({}); // əl ilə bank əlavə (opsional)
-  const [objInput, setObjInput] = useState<Record<number, { name: string; phone: string; address: string; city: string; activityAreas: string[]; latitude: number | null; longitude: number | null }>>({});
+  const [objInput, setObjInput] = useState<Record<number, { name: string; phone: string; address: string; city: string; activityAreas: string[]; buyAreas: string[]; latitude: number | null; longitude: number | null }>>({});
   const [editingObjId, setEditingObjId] = useState<number | null>(null); // redaktə olunan obyekt
   const [openObjId, setOpenObjId] = useState<number | null>(null);       // açıq (genişlənmiş) obyekt kartı
   const [objEditInput, setObjEditInput] = useState<any>(null);
@@ -94,7 +94,7 @@ export default function BusinessPage() {
   const startEditObj = (o: BizObject) => {
     setOpenObjId(o.id);
     setEditingObjId(o.id);
-    setObjEditInput({ name: o.name, phone: o.phone || "", address: o.address, city: o.city || "", activityAreas: o.activityAreas || [], latitude: o.latitude ?? null, longitude: o.longitude ?? null, terms: null });
+    setObjEditInput({ name: o.name, phone: o.phone || "", address: o.address, city: o.city || "", activityAreas: o.activityAreas || [], buyAreas: o.buyAreas || [], latitude: o.latitude ?? null, longitude: o.longitude ?? null, terms: null });
     // Mövcud ixtisas güzəştləri (yüklənənə qədər `terms: null` — forma «yüklənir» göstərir).
     fetch(`${API}/me/objects/${o.id}/profession-terms`, { headers: { Authorization: `Bearer ${token}` } })
       .then((r) => r.json())
@@ -823,7 +823,7 @@ export default function BusinessPage() {
                       const terms = termsFromForm((v as any).terms);
                       const made = await jsonReq(`${API}/me/businesses/${b.id}/objects`, "POST", v);
                       if (terms.length && made?.object?.id) await jsonReq(`${API}/me/objects/${made.object.id}/profession-terms`, "PUT", { terms });
-                      setObjInput((p) => ({ ...p, [b.id]: { name: "", phone: "", address: "", city: "", activityAreas: [], latitude: null, longitude: null } })); setAddObjFor(null);
+                      setObjInput((p) => ({ ...p, [b.id]: { name: "", phone: "", address: "", city: "", activityAreas: [], buyAreas: [], latitude: null, longitude: null } })); setAddObjFor(null);
                     })} inputCls={inputCls} t={t} />
                   </div>
                 ) : (
@@ -1233,8 +1233,8 @@ function ObjectTerms({ objectId, tick, onEdit }: { objectId: number; tick: numbe
 }
 
 function ObjectAdder({ bizId, input, setInput, onAdd, inputCls, t, saveLabel, onCancel }: any) {
-  const v = input || { name: "", phone: "", address: "", city: "", activityAreas: [], latitude: null, longitude: null };
-  const toggle = (a: string) => setInput({ ...v, activityAreas: v.activityAreas.includes(a) ? v.activityAreas.filter((x: string) => x !== a) : [...v.activityAreas, a] });
+  const v = { buyAreas: [], ...(input || { name: "", phone: "", address: "", city: "", activityAreas: [], latitude: null, longitude: null }) };
+  const toggle = (a: string, key: "activityAreas" | "buyAreas" = "activityAreas") => setInput({ ...v, [key]: v[key].includes(a) ? v[key].filter((x: string) => x !== a) : [...v[key], a] });
   return (
     <div className="mt-2 p-3 bg-input-bg/30 rounded-xl space-y-2">
       <input className={inputCls} placeholder={t("bizObjName") || "Obyekt adı (mağaza, dükan...)"} value={v.name} onChange={(e) => setInput({ ...v, name: e.target.value })} />
@@ -1253,10 +1253,18 @@ function ObjectAdder({ bizId, input, setInput, onAdd, inputCls, t, saveLabel, on
         />
       </div>
       <div>
-        <p className="text-[11px] text-muted mb-1">Mağaza kateqoriyaları <span className="text-red-500">*</span> — ən azı birini seçin; alış sorğuları bu kateqoriyalar üzrə sizə göndərilir</p>
+        <p className="text-[11px] text-muted mb-1">Satıram — mağaza kateqoriyaları <span className="text-red-500">*</span>, ən azı birini seçin; alış sorğuları bu kateqoriyalar üzrə sizə göndərilir</p>
         <div className="flex flex-wrap gap-1.5">
           {ACTIVITY_AREAS.map((a) => (
             <button key={a} type="button" onClick={() => toggle(a)} className={`px-2 py-1 rounded-full text-[11px] border ${v.activityAreas.includes(a) ? "bg-orange-500 border-orange-500 text-white" : "bg-input-bg border-input-border"}`}>{a}</button>
+          ))}
+        </div>
+      </div>
+      <div>
+        <p className="text-[11px] text-muted mb-1">Alıram — müştərilərdən mal aldığınız kateqoriyalar (istəyə görə); bu sahədə kimsə malını satışa çıxaranda sizə xəbər gəlir</p>
+        <div className="flex flex-wrap gap-1.5">
+          {ACTIVITY_AREAS.map((a) => (
+            <button key={a} type="button" onClick={() => toggle(a, "buyAreas")} className={`px-2 py-1 rounded-full text-[11px] border ${v.buyAreas.includes(a) ? "bg-emerald-600 border-emerald-600 text-white" : "bg-input-bg border-input-border"}`}>{a}</button>
           ))}
         </div>
       </div>
