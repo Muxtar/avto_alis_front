@@ -17,7 +17,7 @@ import { CONDITION_AZ, STATUS_AZ, WARRANTY_AZ, bidTerms, money, trustText, type 
 
 type Detail = TenderCardData & {
   winnerBidId: number | null; priceOfferId: number | null; extendedCount: number;
-  owner?: { total: number; done: number; strikes: number }; canOffer?: boolean;
+  owner?: { total: number; done: number; strikes: number }; canOffer?: boolean; dealSellerId?: number | null;
 };
 type MyListing = { id: number; title: string; price: number; image: string | null; online: boolean };
 const BOX = "rounded-3xl border border-card-border bg-card p-4 sm:p-6";
@@ -43,6 +43,7 @@ export default function TenderPage() {
   const [files, setFiles] = useState<File[]>([]);
   const [listingId, setListingId] = useState<number | null>(null);
   const [myListings, setMyListings] = useState<MyListing[]>([]);
+  const [joinQty, setJoinQty] = useState("1");   // birgə alış: neçə ədəd istəyirəm
   const [qText, setQText] = useState("");
   const [answers, setAnswers] = useState<Record<number, string>>({});
   const [busy, setBusy] = useState(false);
@@ -72,7 +73,9 @@ export default function TenderPage() {
   const open = t?.status === "OPEN";
   const selecting = t?.status === "SELECTING";
   const mine = bids.find((b) => b.mine);
-  const canBid = !!t && open && !t.isOwner;
+  const joined = t?.joined || null;                                  // birgə alışa qoşulmuşam
+  const canBid = !!t && open && !t.isOwner && !joined;
+  const canJoin = !!t && buy && open && !t.isOwner && !mine;
   const fixedCond = t && t.condition !== "ANY" ? (t.condition as "NEW" | "USED") : null;   // alıcı konkret vəziyyət istəyir
 
   // BUY: satıcı öz elanını bağlaya bilər (onlayn alış üçün).
@@ -139,6 +142,11 @@ export default function TenderPage() {
   const deal = (result: "done" | "failed", question: string, ok: string) => {
     if (confirm(question)) call("/deal", { method: "POST", body: JSON.stringify({ result }) }, ok);
   };
+  const join = async () => {
+    if (!token) { toast("Qoşulmaq üçün daxil olun", "error"); router.push("/"); return; }
+    await call("/join", { method: "POST", body: JSON.stringify({ quantity: Number(joinQty) || 1 }) }, joined ? "Say dəyişdirildi" : "Sorğuya qoşuldunuz — haqq ödəmədən");
+  };
+  const leave = () => { if (confirm("Birgə alışdan çıxırsınız?")) call("/join", { method: "DELETE" }, "Sorğudan çıxdınız"); };
   const repeat = async () => {
     const r = await call("/repeat", { method: "POST" }, "Sorğu yenidən göndərildi");
     if (r?.tender?.id) router.push(`/sorgu/${r.tender.id}`);
@@ -160,7 +168,7 @@ export default function TenderPage() {
   // Təklif verən üçün ipucu: önə keçmək üçün lazım olan qiymət.
   const hint = best && !best.mine ? (buy ? best.price - rules.minStep : best.price + rules.minStep) : null;
   const closed = ["EXPIRED", "CANCELLED", "FAILED", "COMPLETED"].includes(t.status);
-  const chips = [`📍 ${t.city}${t.countrywide ? " · bütün ölkə, çatdırılma ilə" : ""}`, [t.category, t.subCategory].filter(Boolean).join(" › "), CONDITION_AZ[t.condition], `${t.quantity} ədəd`];
+  const chips = [`📍 ${t.city}${t.countrywide ? " · bütün ölkə, çatdırılma ilə" : ""}`, [t.category, t.subCategory].filter(Boolean).join(" › "), CONDITION_AZ[t.condition], (t.buyers ?? 1) > 1 ? `👥 ${t.buyers} alıcı · cəmi ${t.totalQuantity} ədəd` : `${t.quantity} ədəd`];
 
   return (
     <div className="tx w-full px-3 sm:px-5 lg:px-8 py-4 sm:py-6">
@@ -360,6 +368,36 @@ export default function TenderPage() {
             </div>
           )}
 
+          {/* Birgə alış — başqasının sorğusuna pulsuz qoşulma */}
+          {canJoin && (
+            <div className="rounded-3xl border border-emerald-500/40 bg-emerald-500/10 p-5">
+              <p className="font-bold">{joined ? `👥 Bu sorğuya qoşulmusunuz — ${joined.quantity} ədəd` : "👥 Siz də almaq istəyirsiniz? Pulsuz qoşulun"}</p>
+              <p className="mt-1 text-sm text-muted">
+                {joined ? "Qalib təklif seçiləndə eyni satıcıdan eyni qiymətə alacaqsınız — satıcı ilə söhbət avtomatik açılacaq."
+                  : "Sorğu haqqı ödəmirsiniz. Alıcı çox olduqca satıcılar qiyməti endirir; qalib qiymət sizə də keçərli olur."}
+              </p>
+              <div className="mt-3 flex gap-2">
+                <label className="flex items-center gap-2 rounded-xl border border-card-border bg-card px-3 text-sm font-semibold">
+                  Say
+                  <input value={joinQty} onChange={(e) => setJoinQty(e.target.value.replace(/\D/g, "").slice(0, 3))} inputMode="numeric" aria-label="Neçə ədəd" className="tx-bare w-12 bg-transparent border-0 p-0 text-center font-bold outline-none" />
+                </label>
+                <button disabled={busy} onClick={join} className={`flex-1 py-3 rounded-2xl ${BTN}`}>{joined ? "Sayı dəyiş" : "Sorğuya qoşul"}</button>
+              </div>
+              {joined && <button disabled={busy} onClick={leave} className="mt-2 w-full text-xs font-semibold text-muted hover:text-red-500">Birgə alışdan çıx</button>}
+            </div>
+          )}
+          {joined && !open && (
+            <div className="rounded-3xl border border-card-border bg-card p-5">
+              <p className="font-bold">👥 Birgə alış — {joined.quantity} ədəd</p>
+              {t.dealSellerId && winner ? (
+                <>
+                  <p className="mt-1 text-sm text-muted">Qalib qiymət <b className="text-foreground">{money(winner.price)}</b> sizə də keçərlidir.</p>
+                  <Link href={`/messages?chat=${t.dealSellerId}&seg=BUSINESS`} className={`mt-3 block py-3 rounded-2xl text-center ${BTN}`}>Satıcı ilə söhbətə keç</Link>
+                </>
+              ) : <p className="mt-1 text-sm text-muted">{selecting ? "Sorğu sahibi qalibi seçir — nəticə bildirişlə gələcək." : "Bu sorğu qalibsiz bağlandı."}</p>}
+            </div>
+          )}
+
           {/* Təklif vermə */}
           {canBid && !token && (
             <div className="rounded-3xl border border-card-border bg-card p-5 text-center">
@@ -392,7 +430,7 @@ export default function TenderPage() {
                   className="w-full px-4 py-3.5 pr-10 rounded-2xl bg-input-bg border border-input-border text-lg font-bold outline-none focus:border-[var(--brand-from)] focus:ring-2 focus:ring-[var(--brand-from)]/25" />
                 <span className="absolute right-4 top-1/2 -translate-y-1/2 text-muted font-bold">₼</span>
               </div>
-              <p className="mt-1 text-[11px] text-muted">{t.quantity > 1 ? `1 ədədin qiyməti (cəmi ${t.quantity} ədəd). ` : ""}{mine ? `Yeni qiymət ən azı ${rules.minStep} ₼ ${buy ? "ucuz" : "yüksək"} olmalıdır.` : ""}</p>
+              <p className="mt-1 text-[11px] text-muted">{(t.totalQuantity ?? t.quantity) > 1 ? `1 ədədin qiyməti (cəmi ${t.totalQuantity ?? t.quantity} ədəd${(t.buyers ?? 1) > 1 ? `, ${t.buyers} alıcı` : ""}). ` : ""}{mine ? `Yeni qiymət ən azı ${rules.minStep} ₼ ${buy ? "ucuz" : "yüksək"} olmalıdır.` : ""}</p>
 
               {/* Şərtlər — alıcı təklifləri yalnız qiymətlə yox, bunlarla müqayisə edir */}
               {buy && (

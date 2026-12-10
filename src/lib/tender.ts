@@ -8,6 +8,8 @@ export interface TenderCardData {
   details: string | null; quantity: number; city: string; countrywide?: boolean; askPrice: number | null; images: string[];
   durationHours: number; endsAt: string; selectDeadline?: string | null; status: TenderStatus; createdAt: string; payDeadline: string | null;
   bidCount: number; bestPrice: number | null; isOwner: boolean;
+  // Birgə alış: sorğunu açan + pulsuz qoşulanlar; satıcılar ümumi sayı görür.
+  buyers?: number; totalQuantity?: number; joined?: { quantity: number } | null;
   myBid: { id: number; price: number; status: string; rank: number | null } | null;
   isNew?: boolean;
 }

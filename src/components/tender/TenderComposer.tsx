@@ -8,7 +8,10 @@ import { AZ_CITIES } from "@/lib/cities";
 import { REQUEST_STORE_CATEGORIES as CATS } from "@/lib/storeCategories";
 import { guessCategory } from "@/lib/tenderSpecs";
 import CategoryIcon from "@/components/CategoryIcon";
-import { DURATION_PRESETS, type TenderKind } from "@/lib/tender";
+import Link from "next/link";
+import { DURATION_PRESETS, money, type TenderCardData, type TenderKind } from "@/lib/tender";
+
+const DRAFT = "tenderDraft";   // ödəniş səhifəsinə gedəndə yazılanlar itməsin
 
 const CELL = "flex flex-col gap-1 rounded-2xl border border-card-border bg-card px-3 py-2 transition focus-within:border-[var(--brand-from)]";
 const CAP = "text-[10px] font-semibold uppercase tracking-wide text-muted";
@@ -39,6 +42,49 @@ export default function TenderComposer({ onCreated }: { onCreated?: (id: number)
   const [busy, setBusy] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
   const buy = kind === "BUY";
+  // Sorğu haqqı (yalnız alış sorğusu; tarif admin paneldə, 0 = pulsuz) və oxşar açıq sorğular (pulsuz qoşulmaq üçün).
+  const [fee, setFee] = useState<{ amount: number; required: boolean; paid: boolean } | null>(null);
+  const [similar, setSimilar] = useState<TenderCardData[]>([]);
+
+  useEffect(() => {
+    if (!token) return;
+    const id = setTimeout(() => {
+      fetch(`${API}/tenders/fee`, { headers: { Authorization: `Bearer ${token}` } }).then((x) => x.json()).then((r) => { if (r?.success) setFee({ amount: r.amount, required: r.required, paid: r.paid }); }).catch(() => {});
+      // Ödənişdən qayıdanda yarımçıq sorğunu bərpa et.
+      try {
+        const d = JSON.parse(sessionStorage.getItem(DRAFT) || "null");
+        if (d) {
+          sessionStorage.removeItem(DRAFT);
+          setTitle(d.title || ""); setCategory(d.category || "Elektronika"); setCatTouched(true); setCity(d.city || "Bakı");
+          setCondition(d.condition || "ANY"); setQuantity(d.quantity || "1"); setAskPrice(d.askPrice || ""); setDetails(d.details || ""); setMinutes(d.minutes || 240); setCountrywide(!!d.countrywide);
+        }
+      } catch { /* zədəli qaralama — nəzərə alınmır */ }
+    }, 0);
+    return () => clearTimeout(id);
+  }, [token]);
+
+  useEffect(() => {
+    const ctl = new AbortController();
+    const q = title.trim();
+    const id = setTimeout(() => {
+      if (!buy || q.length < 3) { setSimilar([]); return; }
+      fetch(`${API}/tenders/similar?title=${encodeURIComponent(q)}&category=${encodeURIComponent(category)}&city=${encodeURIComponent(city)}`, { signal: ctl.signal, headers: token ? { Authorization: `Bearer ${token}` } : {} })
+        .then((x) => x.json()).then((r) => setSimilar(r?.tenders || [])).catch(() => {});
+    }, 500);
+    return () => { clearTimeout(id); ctl.abort(); };
+  }, [buy, title, category, city, token]);
+
+  const needPay = buy && !!fee?.required && !fee.paid;
+  const pay = async () => {
+    setBusy(true);
+    try {
+      const r = await fetch(`${API}/tenders/fee/pay`, { method: "POST", headers: { Authorization: `Bearer ${token}` } }).then((x) => x.json());
+      if (r?.code === "ALREADY_PAID") { setFee((f) => (f ? { ...f, paid: true } : f)); toast("Haqq artıq ödənilib — sorğunu göndərə bilərsiniz", "success"); return; }
+      if (!r?.success || !r.redirectUrl) { toast(r?.message || "Ödəniş başlamadı", "error"); return; }
+      sessionStorage.setItem(DRAFT, JSON.stringify({ title, category, city, condition, quantity, askPrice, details, minutes, countrywide }));
+      window.location.href = r.redirectUrl;
+    } catch { toast("Xəta baş verdi", "error"); } finally { setBusy(false); }
+  };
 
   // Göndərməzdən əvvəl: bu kateqoriyada neçə obyekt sorğunu alacaq (şəhərdə və bütün ölkədə).
   useEffect(() => {
@@ -65,6 +111,7 @@ export default function TenderComposer({ onCreated }: { onCreated?: (id: number)
     if (!isLoggedIn || !token) { toast("Sorğu göndərmək üçün daxil olun", "error"); router.push("/"); return; }
     if (title.trim().length < 3) { toast("Məhsulun adını yazın", "error"); return; }
     if (!buy && !(Number(askPrice) > 0)) { toast("Satış qiymətini yazın", "error"); return; }
+    if (needPay) { await pay(); return; }
     setBusy(true);
     try {
       const fd = new FormData();
@@ -76,7 +123,9 @@ export default function TenderComposer({ onCreated }: { onCreated?: (id: number)
       if (wide) fd.set("countrywide", "1");
       files.slice(0, 5).forEach((f) => fd.append("images", f));
       const r = await fetch(`${API}/tenders`, { method: "POST", headers: { Authorization: `Bearer ${token}` }, body: fd }).then((x) => x.json());
+      if (r.needsFee) { setFee({ amount: r.amount, required: true, paid: false }); toast(r.message, "error"); return; }
       if (!r.success) { toast(r.message || "Xəta baş verdi", "error"); return; }
+      if (buy) setFee((f) => (f?.required ? { ...f, paid: false } : f));   // haqq bu sorğuya xərcləndi
       toast(!r.targetCount ? "Sorğu yerləşdirildi, amma bu kateqoriyada hələ obyekt yoxdur — açıq lentdə görünəcək" : buy ? `Sorğu göndərildi — «${category}» üzrə ${r.targetCount} mağazaya çatdırıldı` : `Satışa çıxarıldı — ${r.targetCount} alıcıya çatdırıldı`, "success");
       setTitle(""); setDetails(""); setAskPrice(""); setFiles([]); setCatTouched(false);
       onCreated?.(r.tender.id);
@@ -105,9 +154,30 @@ export default function TenderComposer({ onCreated }: { onCreated?: (id: number)
           className="tx-bare flex-1 min-w-0 h-full bg-transparent border-0 text-base font-semibold outline-none placeholder:font-normal placeholder:text-muted" />
         <button type="submit" disabled={busy}
           className="shrink-0 h-11 px-5 text-sm font-bold text-white bg-gradient-to-r from-[var(--brand-from)] to-[var(--brand-to)] hover:brightness-110 disabled:opacity-60 transition">
-          {busy ? "Göndərilir…" : "Göndər"}
+          {busy ? "Göndərilir…" : needPay ? `Ödə və göndər · ${money(fee!.amount)}` : "Göndər"}
         </button>
       </div>
+
+      {/* Birgə alış: eyni məhsul üçün açıq sorğu varsa, haqq ödəmədən ona qoşulmaq olar */}
+      {buy && similar.length > 0 && (
+        <div className="mt-3 rounded-2xl border border-emerald-500/40 bg-emerald-500/10 p-3">
+          <p className="text-sm font-bold">👥 Bu məhsul üçün artıq açıq sorğu var — pulsuz qoşulun</p>
+          <p className="text-xs text-muted mt-0.5">Yeni sorğu açmaq əvəzinə başqasının sorğusuna qoşulun: haqq ödəmirsiniz, alıcı çox olduqca satıcılar qiyməti endirir və siz də eyni qiymətə alırsınız.</p>
+          <ul className="mt-2 grid gap-1.5">
+            {similar.map((s) => (
+              <li key={s.id}>
+                <Link href={`/sorgu/${s.id}`} className="flex items-center gap-3 rounded-xl border border-card-border bg-card px-3 py-2 hover:border-[var(--brand-from)] transition">
+                  <span className="min-w-0 flex-1">
+                    <span className="block font-bold text-sm truncate">{s.title}</span>
+                    <span className="block text-xs text-muted truncate">📍 {s.city} · {s.buyers ?? 1} alıcı · {s.totalQuantity ?? s.quantity} ədəd · {s.bidCount} təklif{s.bestPrice != null ? ` · ən ucuz ${money(s.bestPrice)}` : ""}</span>
+                  </span>
+                  <span className="shrink-0 text-xs font-bold text-[var(--brand-to)]">{s.joined ? "Qoşulmusunuz →" : "Qoşul →"}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
 
       {/* Mağaza kateqoriyası — sorğu bu kateqoriyadakı mağazalara gedir */}
       <div className="mt-3 rounded-2xl border border-card-border bg-card p-3">
@@ -187,6 +257,13 @@ export default function TenderComposer({ onCreated }: { onCreated?: (id: number)
             <p className="font-semibold">{reach.country ? `«${category}» alan ${reach.country} obyektə bildiriş gedəcək` : `«${category}» alan obyekt hələ yoxdur — malınız açıq lentdə görünəcək`}</p>
           )}
         </div>
+      )}
+
+      {buy && fee?.required && (
+        <p className={`mt-2 rounded-2xl border px-3 py-2.5 text-sm ${fee.paid ? "border-emerald-500/40 bg-emerald-500/10" : "border-card-border bg-card"}`}>
+          {fee.paid ? <><b>Sorğu haqqı ödənilib ✓</b> — bu sorğunu göndərə bilərsiniz.</>
+            : <><b>Sorğu haqqı: {money(fee.amount)}</b> — hər alış sorğusu üçün bir dəfə ödənilir və qaytarılmır. Başqasının açıq sorğusuna qoşulmaq pulsuzdur.</>}
+        </p>
       )}
 
       <p className="mt-3 text-xs text-muted">
