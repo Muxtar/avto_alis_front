@@ -90,9 +90,23 @@ export function specOptions(def: SpecDef, values: Record<string, string>): strin
 }
 
 // ── Yazıdan kateqoriyanı təxmin et: «iphone 17» → Elektronika › Telefonlar ──
-const norm = (s: string) => s.toLocaleLowerCase("az").replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+// Hərflər sadələşdirilir ki, «Uşaq», «usaq» və «IPHONE» eyni cür tanınsın.
+const FOLD: Record<string, string> = { ə: "e", ı: "i", ö: "o", ü: "u", ş: "s", ç: "c", ğ: "g" };
+const norm = (s: string) => s.toLocaleLowerCase("az").replace(/[əıöüşçğ]/g, (c) => FOLD[c]).replace(/[^\p{L}\p{N}]+/gu, " ").trim();
 // Sözün ƏVVƏLİ uyğun gəlirsə sayılır («telefonu», «maşınlar» da tutulsun).
 const HINTS: [string[], string, string][] = [
+  // Konkret ifadələr əvvəl gəlir: «saç qurutma maşını», «oyuncaq maşın» avtomobil sayılmasın.
+  [["uşaq arabası", "uşaq çarpayı", "uşaq oturacağı", "beşik", "oyuncaq", "bez pampers", "pampers", "lego", "kukla"], "Uşaq aləmi", ""],
+  [["saç", "ətir", "parfüm", "makiyaj", "pomada", "şampun", "dodaq boyası", "üz kremi", "vitamin", "üzqırxan"], "Gözəllik və sağlamlıq", ""],
+  [["it yemi", "pişik yemi", "pişik qumu", "akvarium", "quş qəfəsi"], "Heyvanlar", ""],
+  [["tikiş maşını", "qabyuyan", "mikrodalğalı", "blender", "ütü", "çaydanik", "mikser", "qəhvə maşını", "soba", "kombi"], "Məişət texnikası", ""],
+  [["perforator", "drel", "şurupovyort", "bolqarka", "sement", "kafel", "laminat", "divar kağızı", "alçıpan", "divar boyası"], "Tikinti və təmir", ""],
+  [["maşın yağı", "mühərrik yağı", "əyləc", "amortizator", "akkumlyator", "ehtiyat hissə"], "Avtomobil ehtiyat hissələri", ""],
+  [["traktor", "gübrə", "toxum", "pestisid"], "Kənd təsərrüfatı", ""],
+  [["kolbasa", "pendir", "düyü", "plov üçün", "un kisə", "şirniyyat", "tort"], "Ərzaq və qida məhsulları", ""],
+  [["velosiped", "trenajor", "qantel", "gitara", "çadır", "futbol topu"], "Hobbi və idman", ""],
+  [["köynək", "şalvar", "pencək", "palto", "gödəkçə", "kurtka", "çanta", "paltar dəsti"], "Geyim və aksesuar", ""],
+  [["xalça", "pərdə", "döşək", "çarpayı", "yorğan", "qab dəsti", "çilçıraq"], "Ev və bağ", ""],
   [["iphone", "ayfon", "telefon", "smartfon", "galaxy", "redmi", "poco", "pixel"], "Elektronika", "Telefonlar"],
   [["ipad", "planşet", "planset", "tablet"], "Elektronika", "Planşetlər"],
   [["noutbuk", "notebook", "laptop", "macbook"], "Elektronika", "Noutbuklar"],
@@ -125,7 +139,7 @@ function guessBase(title: string): { main: string; sub: string; brand?: string }
   if (t.length < 3) return null;
   const padded = ` ${t} `;
   for (const [words, main, sub] of HINTS) {
-    if (!words.some((w) => padded.includes(` ${w}`))) continue;
+    if (!words.some((w) => padded.includes(` ${norm(w)}`))) continue;
     const brand = /\b(iphone|ayfon|ipad|macbook|airpods)/.test(t) ? "Apple" : /\bgalaxy/.test(t) ? "Samsung" : /\b(redmi|poco)/.test(t) ? "Xiaomi"
       : [...PHONE_BRANDS, ...PC_BRANDS, ...TV_BRANDS, ...APPLIANCE_BRANDS, ...brandNames].find((b) => norm(b).length > 1 && padded.includes(` ${norm(b)} `));
     return { main, sub, brand };

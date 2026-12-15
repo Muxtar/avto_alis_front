@@ -18,7 +18,7 @@ const CAP = "text-[10px] font-semibold uppercase tracking-wide text-muted";
 const CTRL = "tx-bare w-full min-w-0 bg-transparent border-0 p-0 text-sm font-semibold outline-none";
 
 /**
- * Sorğu pəncərəsi: məhsulun adı əllə yazılır, MAĞAZA KATEQORİYASI seçilir — sorğu
+ * Sorğu pəncərəsi: məhsulun adı əllə yazılır, MAĞAZA KATEQORİYASINI sistem özü təyin edir («Dəyiş» ilə düzəltmək olar) — sorğu
  * həmin kateqoriyadakı mağazalara gedir. Məhsulun təfərrüatı (model, rəng, yaddaş…)
  * ayrı sahələrlə yox, «Qeyd» hissəsində sərbəst yazılır.
  */
@@ -28,8 +28,11 @@ export default function TenderComposer({ onCreated }: { onCreated?: (id: number)
   const router = useRouter();
   const [kind, setKind] = useState<TenderKind>("BUY");
   const [title, setTitle] = useState("");
-  const [category, setCategory] = useState("Elektronika");
+  // Kateqoriyanı sistem məhsulun adından özü təyin edir: əvvəl söz lüğəti (ani), tanımasa server (AI).
+  const [category, setCategory] = useState("");
   const [catTouched, setCatTouched] = useState(false);   // əl ilə seçilibsə, yazıdan təxmin etmirik
+  const [auto, setAuto] = useState<"idle" | "pending" | "done" | "none">("idle");
+  const [catOpen, setCatOpen] = useState(false);
   const [city, setCity] = useState<string>((user as { city?: string } | null)?.city || "Bakı");
   const [condition, setCondition] = useState("ANY");
   const [quantity, setQuantity] = useState("1");
@@ -55,7 +58,7 @@ export default function TenderComposer({ onCreated }: { onCreated?: (id: number)
         const d = JSON.parse(sessionStorage.getItem(DRAFT) || "null");
         if (d) {
           sessionStorage.removeItem(DRAFT);
-          setTitle(d.title || ""); setCategory(d.category || "Elektronika"); setCatTouched(true); setCity(d.city || "Bakı");
+          setTitle(d.title || ""); setCategory(d.category || ""); setCatTouched(!!d.category); setCity(d.city || "Bakı");
           setCondition(d.condition || "ANY"); setQuantity(d.quantity || "1"); setAskPrice(d.askPrice || ""); setDetails(d.details || ""); setMinutes(d.minutes || 240); setCountrywide(!!d.countrywide);
         }
       } catch { /* zədəli qaralama — nəzərə alınmır */ }
@@ -67,7 +70,7 @@ export default function TenderComposer({ onCreated }: { onCreated?: (id: number)
     const ctl = new AbortController();
     const q = title.trim();
     const id = setTimeout(() => {
-      if (!buy || q.length < 3) { setSimilar([]); return; }
+      if (!buy || q.length < 3 || !category) { setSimilar([]); return; }
       fetch(`${API}/tenders/similar?title=${encodeURIComponent(q)}&category=${encodeURIComponent(category)}&city=${encodeURIComponent(city)}`, { signal: ctl.signal, headers: token ? { Authorization: `Bearer ${token}` } : {} })
         .then((x) => x.json()).then((r) => setSimilar(r?.tenders || [])).catch(() => {});
     }, 500);
@@ -90,6 +93,7 @@ export default function TenderComposer({ onCreated }: { onCreated?: (id: number)
   useEffect(() => {
     const ctl = new AbortController();
     const id = setTimeout(() => {
+      if (!category) { setReach(null); return; }
       fetch(`${API}/tenders/reach?kind=${kind}&category=${encodeURIComponent(category)}&city=${encodeURIComponent(city)}`, { signal: ctl.signal, headers: token ? { Authorization: `Bearer ${token}` } : {} })
         .then((x) => x.json()).then((r) => setReach(r?.success ? { city: r.city || 0, country: r.country || 0 } : null)).catch(() => {});
     }, 0);
@@ -103,14 +107,35 @@ export default function TenderComposer({ onCreated }: { onCreated?: (id: number)
     setTitle(v);
     if (catTouched) return;
     const g = guessCategory(v);
-    if (g && CATS.includes(g.main)) setCategory(g.main);
+    const hit = g && CATS.includes(g.main) ? g.main : "";
+    setCategory(hit);
+    setAuto(hit ? "done" : v.trim().length < 3 ? "idle" : "pending");
+    if (hit) setCatOpen(false);
   };
+  // Lüğət tanımadı — yazı dayananda serverdən soruş; o da tapmasa siyahı açılır, istifadəçi özü seçir.
+  useEffect(() => {
+    if (auto !== "pending" || catTouched) return;
+    const ctl = new AbortController();
+    const id = setTimeout(() => {
+      fetch(`${API}/tenders/category?title=${encodeURIComponent(title.trim())}`, { signal: ctl.signal })
+        .then((x) => x.json()).catch((e) => { if (e?.name === "AbortError") throw e; return null; })
+        .then((r) => {
+          const hit = r?.category && CATS.includes(r.category) ? r.category : "";
+          setCategory(hit); setAuto(hit ? "done" : "none"); setCatOpen(!hit);
+        }).catch(() => {});
+    }, 600);
+    return () => { clearTimeout(id); ctl.abort(); };
+  }, [auto, title, catTouched]);
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!isLoggedIn || !token) { toast("Sorğu göndərmək üçün daxil olun", "error"); router.push("/"); return; }
     if (title.trim().length < 3) { toast("Məhsulun adını yazın", "error"); return; }
     if (!buy && !(Number(askPrice) > 0)) { toast("Satış qiymətini yazın", "error"); return; }
+    if (!category) {
+      if (auto === "pending") { toast("Kateqoriya təyin olunur — bir saniyə", "error"); return; }
+      setCatOpen(true); toast("Mağaza kateqoriyasını seçin", "error"); return;
+    }
     if (needPay) { await pay(); return; }
     setBusy(true);
     try {
@@ -127,7 +152,7 @@ export default function TenderComposer({ onCreated }: { onCreated?: (id: number)
       if (!r.success) { toast(r.message || "Xəta baş verdi", "error"); return; }
       if (buy) setFee((f) => (f?.required ? { ...f, paid: false } : f));   // haqq bu sorğuya xərcləndi
       toast(!r.targetCount ? "Sorğu yerləşdirildi, amma bu kateqoriyada hələ obyekt yoxdur — açıq lentdə görünəcək" : buy ? `Sorğu göndərildi — «${category}» üzrə ${r.targetCount} mağazaya çatdırıldı` : `Satışa çıxarıldı — ${r.targetCount} alıcıya çatdırıldı`, "success");
-      setTitle(""); setDetails(""); setAskPrice(""); setFiles([]); setCatTouched(false);
+      setTitle(""); setDetails(""); setAskPrice(""); setFiles([]); setCatTouched(false); setCategory(""); setAuto("idle"); setCatOpen(false);
       onCreated?.(r.tender.id);
     } catch { toast("Xəta baş verdi", "error"); } finally { setBusy(false); }
   };
@@ -181,18 +206,33 @@ export default function TenderComposer({ onCreated }: { onCreated?: (id: number)
 
       {/* Mağaza kateqoriyası — sorğu bu kateqoriyadakı mağazalara gedir */}
       <div className="mt-3 rounded-2xl border border-card-border bg-card p-3">
-        <p className={CAP}>Mağaza kateqoriyası — {buy ? "sorğu bu mağazalara göndərilir" : "bu sahədə alanlara göndərilir"}</p>
+        <div className="flex items-center gap-2 min-h-9" aria-live="polite">
+          {category ? (
+            <p className="flex-1 min-w-0 text-sm">
+              {buy ? "Sorğu " : "Elan "}
+              <b className="inline-flex items-center gap-1.5 align-middle text-[var(--brand-to)]"><CategoryIcon name={category} className="w-4 h-4" />{category}</b>
+              {buy ? " mağazalarına gedəcək" : " sahəsində alanlara gedəcək"}
+            </p>
+          ) : (
+            <p className="flex-1 min-w-0 text-sm text-muted">
+              {auto === "pending" ? "Uyğun mağaza kateqoriyası təyin olunur…" : auto === "none" ? "Kateqoriyanı təyin edə bilmədik — aşağıdan seçin" : "Məhsulun adını yazın — mağaza kateqoriyasını sistem özü təyin edəcək"}
+            </p>
+          )}
+          <button type="button" onClick={() => setCatOpen((v) => !v)} aria-expanded={catOpen} className="shrink-0 text-sm font-bold text-[var(--brand-to)] hover:underline">{catOpen ? "Bağla" : category ? "Dəyiş" : "Özüm seçim"}</button>
+        </div>
+        {catOpen && (
         <div className="mt-2 flex flex-wrap gap-1.5" role="radiogroup" aria-label="Mağaza kateqoriyası">
           {CATS.map((c) => {
             const on = category === c;
             return (
-              <button key={c} type="button" role="radio" aria-checked={on} onClick={() => { setCatTouched(true); setCategory(c); }}
+              <button key={c} type="button" role="radio" aria-checked={on} onClick={() => { setCatTouched(true); setCategory(c); setCatOpen(false); }}
                 className={`rounded-full h-9 px-3 inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold border transition ${on ? "border-transparent text-white bg-gradient-to-r from-[var(--brand-from)] to-[var(--brand-to)]" : "border-card-border bg-input-bg/40 text-foreground/80 hover:border-[var(--brand-from)]"}`}>
                 <CategoryIcon name={c} className="w-4 h-4" />{c}
               </button>
             );
           })}
         </div>
+        )}
       </div>
 
       <div className="mt-2 grid grid-cols-2 sm:grid-cols-3 gap-2">
