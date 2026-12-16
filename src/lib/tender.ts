@@ -3,7 +3,7 @@ export type TenderKind = "BUY" | "SELL";
 export type TenderStatus = "OPEN" | "SELECTING" | "AWARDED" | "COMPLETED" | "EXPIRED" | "CANCELLED" | "FAILED";
 
 export interface TenderCardData {
-  id: number; kind: TenderKind; title: string; category: string; condition: "NEW" | "USED" | "ANY";
+  id: number; kind: TenderKind; title: string; category: string; categories?: string[]; condition: "NEW" | "USED" | "ANY";
   subCategory?: string | null; specs?: Record<string, string> | null;
   details: string | null; quantity: number; city: string; countrywide?: boolean; askPrice: number | null; images: string[];
   durationHours: number; endsAt: string; selectDeadline?: string | null; status: TenderStatus; createdAt: string; payDeadline: string | null;
@@ -75,3 +75,6 @@ export function timeLeft(endsAt: string, now = Date.now()) {
 
 export const money = (n: number | null | undefined) =>
   n == null ? "—" : `${Number(n).toLocaleString("az-AZ", { maximumFractionDigits: 2 })} ₼`;
+
+/** Sorğunun bütün mağaza tipləri (köhnə sorğularda yalnız bir kateqoriya var). */
+export const tenderCats = (t: { category: string; categories?: string[] }): string[] => (t.categories?.length ? t.categories : [t.category]);

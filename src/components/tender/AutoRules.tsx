@@ -7,7 +7,7 @@ import Link from "next/link";
 import { useAuth } from "@/lib/AuthContext";
 import { useToast } from "@/components/Toast";
 import { API } from "@/lib/api";
-import { REQUEST_STORE_CATEGORIES } from "@/lib/storeCategories";
+import { REQUEST_STORE_GROUPS } from "@/lib/storeCategories";
 import { WARRANTY_AZ, money } from "@/lib/tender";
 
 export interface AutoRule {
@@ -69,7 +69,7 @@ export default function AutoRules({ onCount }: { onCount?: (active: number) => v
       <p className="text-sm font-bold">Avto-təklif — sistem sizin yerinizə qiymət verir</p>
       <p className="text-xs text-muted mt-0.5">
         Satdığınız məhsul üçün normal və minimum qiymət qoyun. Uyğun alış sorğusu gələndə sistem normal qiymətlə təklif verir; rəqib ucuz təklif edəndə qiymətinizi ondan bir addım aşağı salır, amma minimumdan aşağı düşmür. Siz saytda olmasanız da işləyir.
-        {" "}Bu kateqoriyada <Link href="/business" className="font-semibold text-[var(--brand-to)] hover:underline">obyektiniz</Link> olmalıdır.
+        {" "}Bu mağaza tipində <Link href="/business" className="font-semibold text-[var(--brand-to)] hover:underline">obyektiniz</Link> olmalıdır.
       </p>
 
       {rules.length > 0 && (
@@ -101,8 +101,8 @@ export default function AutoRules({ onCount }: { onCount?: (active: number) => v
           <label className="sm:col-span-2"><span className={CAP}>Məhsul — sorğuda bu sözlərin hamısı olmalıdır</span>
             <input value={form.keywords} onChange={(e) => setForm({ ...form, keywords: e.target.value })} maxLength={120} placeholder="məs. iphone 17 pro max qırmızı" className={FIELD} />
           </label>
-          <label><span className={CAP}>Mağaza kateqoriyası</span>
-            <select value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })} className={FIELD}>{REQUEST_STORE_CATEGORIES.map((c) => <option key={c} value={c}>{c}</option>)}</select>
+          <label><span className={CAP}>Mağaza tipi</span>
+            <select value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })} className={FIELD}>{REQUEST_STORE_GROUPS.map((g) => <optgroup key={g.name} label={g.name}><option value={g.name}>{g.name} — hamısı</option>{g.types.map((c) => <option key={c} value={c}>{c}</option>)}</optgroup>)}</select>
           </label>
           <label><span className={CAP}>Vəziyyət</span>
             <select value={form.condition} onChange={(e) => setForm({ ...form, condition: e.target.value })} className={FIELD}><option value="NEW">Yeni</option><option value="USED">İşlənmiş</option></select>

@@ -5,9 +5,8 @@ import { useAuth } from "@/lib/AuthContext";
 import { useToast } from "@/components/Toast";
 import { API } from "@/lib/api";
 import { AZ_CITIES } from "@/lib/cities";
-import { REQUEST_STORE_CATEGORIES as CATS } from "@/lib/storeCategories";
-import { guessCategory } from "@/lib/tenderSpecs";
-import CategoryIcon from "@/components/CategoryIcon";
+import { TENDER_MAX_CATEGORIES } from "@/lib/storeCategories";
+import StoreTypePicker from "@/components/StoreTypePicker";
 import Link from "next/link";
 import { DURATION_PRESETS, money, type TenderCardData, type TenderKind } from "@/lib/tender";
 
@@ -18,8 +17,8 @@ const CAP = "text-[10px] font-semibold uppercase tracking-wide text-muted";
 const CTRL = "tx-bare w-full min-w-0 bg-transparent border-0 p-0 text-sm font-semibold outline-none";
 
 /**
- * Sorğu pəncərəsi: məhsulun adı əllə yazılır, MAĞAZA KATEQORİYASINI sistem özü təyin edir («Dəyiş» ilə düzəltmək olar) — sorğu
- * həmin kateqoriyadakı mağazalara gedir. Məhsulun təfərrüatı (model, rəng, yaddaş…)
+ * Sorğu pəncərəsi: məhsulun adı əllə yazılır, sorğunun hansı MAĞAZA TİPLƏRİNƏ gedəcəyini istifadəçi özü seçir
+ * (bir və ya bir neçə). Məhsulun təfərrüatı (model, rəng, yaddaş…)
  * ayrı sahələrlə yox, «Qeyd» hissəsində sərbəst yazılır.
  */
 export default function TenderComposer({ onCreated }: { onCreated?: (id: number) => void }) {
@@ -28,11 +27,10 @@ export default function TenderComposer({ onCreated }: { onCreated?: (id: number)
   const router = useRouter();
   const [kind, setKind] = useState<TenderKind>("BUY");
   const [title, setTitle] = useState("");
-  // Kateqoriyanı sistem məhsulun adından özü təyin edir: əvvəl söz lüğəti (ani), tanımasa server (AI).
-  const [category, setCategory] = useState("");
-  const [catTouched, setCatTouched] = useState(false);   // əl ilə seçilibsə, yazıdan təxmin etmirik
-  const [auto, setAuto] = useState<"idle" | "pending" | "done" | "none">("idle");
-  const [catOpen, setCatOpen] = useState(false);
+  // Sorğunun hansı mağazalara gedəcəyini istifadəçi özü seçir (bir və ya bir neçə mağaza tipi).
+  const [categories, setCategories] = useState<string[]>([]);
+  const catKey = JSON.stringify(categories);
+  const catRef = useRef<HTMLDivElement>(null);
   const [city, setCity] = useState<string>((user as { city?: string } | null)?.city || "Bakı");
   const [condition, setCondition] = useState("ANY");
   const [quantity, setQuantity] = useState("1");
@@ -58,7 +56,7 @@ export default function TenderComposer({ onCreated }: { onCreated?: (id: number)
         const d = JSON.parse(sessionStorage.getItem(DRAFT) || "null");
         if (d) {
           sessionStorage.removeItem(DRAFT);
-          setTitle(d.title || ""); setCategory(d.category || ""); setCatTouched(!!d.category); setCity(d.city || "Bakı");
+          setTitle(d.title || ""); setCategories(Array.isArray(d.categories) ? d.categories : []); setCity(d.city || "Bakı");
           setCondition(d.condition || "ANY"); setQuantity(d.quantity || "1"); setAskPrice(d.askPrice || ""); setDetails(d.details || ""); setMinutes(d.minutes || 240); setCountrywide(!!d.countrywide);
         }
       } catch { /* zədəli qaralama — nəzərə alınmır */ }
@@ -70,12 +68,12 @@ export default function TenderComposer({ onCreated }: { onCreated?: (id: number)
     const ctl = new AbortController();
     const q = title.trim();
     const id = setTimeout(() => {
-      if (!buy || q.length < 3 || !category) { setSimilar([]); return; }
-      fetch(`${API}/tenders/similar?title=${encodeURIComponent(q)}&category=${encodeURIComponent(category)}&city=${encodeURIComponent(city)}`, { signal: ctl.signal, headers: token ? { Authorization: `Bearer ${token}` } : {} })
+      if (!buy || q.length < 3 || catKey === "[]") { setSimilar([]); return; }
+      fetch(`${API}/tenders/similar?title=${encodeURIComponent(q)}&categories=${encodeURIComponent(catKey)}&city=${encodeURIComponent(city)}`, { signal: ctl.signal, headers: token ? { Authorization: `Bearer ${token}` } : {} })
         .then((x) => x.json()).then((r) => setSimilar(r?.tenders || [])).catch(() => {});
     }, 500);
     return () => { clearTimeout(id); ctl.abort(); };
-  }, [buy, title, category, city, token]);
+  }, [buy, title, catKey, city, token]);
 
   const needPay = buy && !!fee?.required && !fee.paid;
   const pay = async () => {
@@ -84,63 +82,35 @@ export default function TenderComposer({ onCreated }: { onCreated?: (id: number)
       const r = await fetch(`${API}/tenders/fee/pay`, { method: "POST", headers: { Authorization: `Bearer ${token}` } }).then((x) => x.json());
       if (r?.code === "ALREADY_PAID") { setFee((f) => (f ? { ...f, paid: true } : f)); toast("Haqq artıq ödənilib — sorğunu göndərə bilərsiniz", "success"); return; }
       if (!r?.success || !r.redirectUrl) { toast(r?.message || "Ödəniş başlamadı", "error"); return; }
-      sessionStorage.setItem(DRAFT, JSON.stringify({ title, category, city, condition, quantity, askPrice, details, minutes, countrywide }));
+      sessionStorage.setItem(DRAFT, JSON.stringify({ title, categories, city, condition, quantity, askPrice, details, minutes, countrywide }));
       window.location.href = r.redirectUrl;
     } catch { toast("Xəta baş verdi", "error"); } finally { setBusy(false); }
   };
 
-  // Göndərməzdən əvvəl: bu kateqoriyada neçə obyekt sorğunu alacaq (şəhərdə və bütün ölkədə).
+  // Göndərməzdən əvvəl: seçilmiş mağaza tiplərində neçə obyekt sorğunu alacaq (şəhərdə və bütün ölkədə).
   useEffect(() => {
     const ctl = new AbortController();
     const id = setTimeout(() => {
-      if (!category) { setReach(null); return; }
-      fetch(`${API}/tenders/reach?kind=${kind}&category=${encodeURIComponent(category)}&city=${encodeURIComponent(city)}`, { signal: ctl.signal, headers: token ? { Authorization: `Bearer ${token}` } : {} })
+      if (catKey === "[]") { setReach(null); return; }
+      fetch(`${API}/tenders/reach?kind=${kind}&categories=${encodeURIComponent(catKey)}&city=${encodeURIComponent(city)}`, { signal: ctl.signal, headers: token ? { Authorization: `Bearer ${token}` } : {} })
         .then((x) => x.json()).then((r) => setReach(r?.success ? { city: r.city || 0, country: r.country || 0 } : null)).catch(() => {});
     }, 0);
     return () => { clearTimeout(id); ctl.abort(); };
-  }, [kind, category, city, token]);
+  }, [kind, catKey, city, token]);
   const wide = buy && countrywide;
   const reachNow = reach ? (buy && !wide ? reach.city : reach.country) : null;
-
-  // Yazıdan mağaza kateqoriyasını təxmin et: «samsung s24 ultra» → Elektronika.
-  const onTitle = (v: string) => {
-    setTitle(v);
-    if (catTouched) return;
-    const g = guessCategory(v);
-    const hit = g && CATS.includes(g.main) ? g.main : "";
-    setCategory(hit);
-    setAuto(hit ? "done" : v.trim().length < 3 ? "idle" : "pending");
-    if (hit) setCatOpen(false);
-  };
-  // Lüğət tanımadı — yazı dayananda serverdən soruş; o da tapmasa siyahı açılır, istifadəçi özü seçir.
-  useEffect(() => {
-    if (auto !== "pending" || catTouched) return;
-    const ctl = new AbortController();
-    const id = setTimeout(() => {
-      fetch(`${API}/tenders/category?title=${encodeURIComponent(title.trim())}`, { signal: ctl.signal })
-        .then((x) => x.json()).catch((e) => { if (e?.name === "AbortError") throw e; return null; })
-        .then((r) => {
-          const hit = r?.category && CATS.includes(r.category) ? r.category : "";
-          setCategory(hit); setAuto(hit ? "done" : "none"); setCatOpen(!hit);
-        }).catch(() => {});
-    }, 600);
-    return () => { clearTimeout(id); ctl.abort(); };
-  }, [auto, title, catTouched]);
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!isLoggedIn || !token) { toast("Sorğu göndərmək üçün daxil olun", "error"); router.push("/"); return; }
     if (title.trim().length < 3) { toast("Məhsulun adını yazın", "error"); return; }
     if (!buy && !(Number(askPrice) > 0)) { toast("Satış qiymətini yazın", "error"); return; }
-    if (!category) {
-      if (auto === "pending") { toast("Kateqoriya təyin olunur — bir saniyə", "error"); return; }
-      setCatOpen(true); toast("Mağaza kateqoriyasını seçin", "error"); return;
-    }
+    if (!categories.length) { toast(buy ? "Sorğunun hansı mağazalara gedəcəyini seçin" : "Mağaza tipini seçin", "error"); catRef.current?.scrollIntoView({ behavior: "smooth", block: "center" }); return; }
     if (needPay) { await pay(); return; }
     setBusy(true);
     try {
       const fd = new FormData();
-      fd.set("kind", kind); fd.set("title", title.trim()); fd.set("category", category); fd.set("city", city);
+      fd.set("kind", kind); fd.set("title", title.trim()); fd.set("categories", catKey); fd.set("city", city);
       fd.set("condition", buy ? condition : condition === "ANY" ? "USED" : condition);
       fd.set("quantity", quantity || "1"); fd.set("durationMinutes", String(minutes));
       if (askPrice) fd.set("askPrice", askPrice);
@@ -151,8 +121,8 @@ export default function TenderComposer({ onCreated }: { onCreated?: (id: number)
       if (r.needsFee) { setFee({ amount: r.amount, required: true, paid: false }); toast(r.message, "error"); return; }
       if (!r.success) { toast(r.message || "Xəta baş verdi", "error"); return; }
       if (buy) setFee((f) => (f?.required ? { ...f, paid: false } : f));   // haqq bu sorğuya xərcləndi
-      toast(!r.targetCount ? "Sorğu yerləşdirildi, amma bu kateqoriyada hələ obyekt yoxdur — açıq lentdə görünəcək" : buy ? `Sorğu göndərildi — «${category}» üzrə ${r.targetCount} mağazaya çatdırıldı` : `Satışa çıxarıldı — ${r.targetCount} alıcıya çatdırıldı`, "success");
-      setTitle(""); setDetails(""); setAskPrice(""); setFiles([]); setCatTouched(false); setCategory(""); setAuto("idle"); setCatOpen(false);
+      toast(!r.targetCount ? "Sorğu yerləşdirildi, amma bu mağaza tipində hələ obyekt yoxdur — açıq lentdə görünəcək" : buy ? `Sorğu göndərildi — ${r.targetCount} mağazaya çatdırıldı` : `Satışa çıxarıldı — ${r.targetCount} alıcıya çatdırıldı`, "success");
+      setTitle(""); setDetails(""); setAskPrice(""); setFiles([]); setCategories([]);
       onCreated?.(r.tender.id);
     } catch { toast("Xəta baş verdi", "error"); } finally { setBusy(false); }
   };
@@ -174,7 +144,7 @@ export default function TenderComposer({ onCreated }: { onCreated?: (id: number)
       {/* Əsas sətir */}
       <div className="mt-4 flex items-center gap-2 h-14 pl-4 pr-1.5 rounded-2xl border border-card-border bg-card shadow-lg shadow-black/5 transition focus-within:border-[var(--brand-from)] focus-within:ring-4 focus-within:ring-[var(--brand-from)]/15">
         <svg className="w-5 h-5 shrink-0 text-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
-        <input value={title} onChange={(e) => onTitle(e.target.value)} maxLength={140} autoComplete="off" autoFocus
+        <input value={title} onChange={(e) => setTitle(e.target.value)} maxLength={140} autoComplete="off" autoFocus
           placeholder={buy ? "Nə almaq istəyirsiniz? məs. Samsung S24 Ultra" : "Nə satırsınız? məs. iPhone 15 Pro 128GB"}
           className="tx-bare flex-1 min-w-0 h-full bg-transparent border-0 text-base font-semibold outline-none placeholder:font-normal placeholder:text-muted" />
         <button type="submit" disabled={busy}
@@ -188,7 +158,7 @@ export default function TenderComposer({ onCreated }: { onCreated?: (id: number)
         <div className="mt-3 rounded-2xl border border-emerald-500/40 bg-emerald-500/10 p-3">
           <p className="text-sm font-bold">👥 Bu məhsul üçün artıq açıq sorğu var — pulsuz qoşulun</p>
           <p className="text-xs text-muted mt-0.5">Yeni sorğu açmaq əvəzinə başqasının sorğusuna qoşulun: haqq ödəmirsiniz, alıcı çox olduqca satıcılar qiyməti endirir və siz də eyni qiymətə alırsınız.</p>
-          <ul className="mt-2 grid gap-1.5">
+          <ul className="mt-2 grid grid-cols-[minmax(0,1fr)] gap-1.5">
             {similar.map((s) => (
               <li key={s.id}>
                 <Link href={`/sorgu/${s.id}`} className="flex items-center gap-3 rounded-xl border border-card-border bg-card px-3 py-2 hover:border-[var(--brand-from)] transition">
@@ -204,35 +174,11 @@ export default function TenderComposer({ onCreated }: { onCreated?: (id: number)
         </div>
       )}
 
-      {/* Mağaza kateqoriyası — sorğu bu kateqoriyadakı mağazalara gedir */}
-      <div className="mt-3 rounded-2xl border border-card-border bg-card p-3">
-        <div className="flex items-center gap-2 min-h-9" aria-live="polite">
-          {category ? (
-            <p className="flex-1 min-w-0 text-sm">
-              {buy ? "Sorğu " : "Elan "}
-              <b className="inline-flex items-center gap-1.5 align-middle text-[var(--brand-to)]"><CategoryIcon name={category} className="w-4 h-4" />{category}</b>
-              {buy ? " mağazalarına gedəcək" : " sahəsində alanlara gedəcək"}
-            </p>
-          ) : (
-            <p className="flex-1 min-w-0 text-sm text-muted">
-              {auto === "pending" ? "Uyğun mağaza kateqoriyası təyin olunur…" : auto === "none" ? "Kateqoriyanı təyin edə bilmədik — aşağıdan seçin" : "Məhsulun adını yazın — mağaza kateqoriyasını sistem özü təyin edəcək"}
-            </p>
-          )}
-          <button type="button" onClick={() => setCatOpen((v) => !v)} aria-expanded={catOpen} className="shrink-0 text-sm font-bold text-[var(--brand-to)] hover:underline">{catOpen ? "Bağla" : category ? "Dəyiş" : "Özüm seçim"}</button>
-        </div>
-        {catOpen && (
-        <div className="mt-2 flex flex-wrap gap-1.5" role="radiogroup" aria-label="Mağaza kateqoriyası">
-          {CATS.map((c) => {
-            const on = category === c;
-            return (
-              <button key={c} type="button" role="radio" aria-checked={on} onClick={() => { setCatTouched(true); setCategory(c); setCatOpen(false); }}
-                className={`rounded-full h-9 px-3 inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold border transition ${on ? "border-transparent text-white bg-gradient-to-r from-[var(--brand-from)] to-[var(--brand-to)]" : "border-card-border bg-input-bg/40 text-foreground/80 hover:border-[var(--brand-from)]"}`}>
-                <CategoryIcon name={c} className="w-4 h-4" />{c}
-              </button>
-            );
-          })}
-        </div>
-        )}
+      {/* Mağaza tipləri — sorğu yalnız seçilmiş tiplərdəki mağazalara gedir */}
+      <div ref={catRef} className="mt-3 rounded-2xl border border-card-border bg-card p-3">
+        <p className="text-sm font-bold">{buy ? "Sorğu hansı mağazalara getsin?" : "Malınız hansı sahədə alanlara getsin?"}</p>
+        <p className="mt-0.5 mb-2 text-xs text-muted">Qrupa toxunun və bir və ya bir neçə mağaza tipi seçin (ən çox {TENDER_MAX_CATEGORIES}).</p>
+        <StoreTypePicker value={categories} onChange={setCategories} max={TENDER_MAX_CATEGORIES} label="Mağaza tipləri" />
       </div>
 
       <div className="mt-2 grid grid-cols-2 sm:grid-cols-3 gap-2">
@@ -281,9 +227,9 @@ export default function TenderComposer({ onCreated }: { onCreated?: (id: number)
           {buy ? (
             <>
               <p className="font-semibold">
-                {wide ? `Bütün ölkədə «${category}» üzrə ${reach.country} obyekt bu sorğunu alacaq`
-                  : reach.city ? `${city} şəhərində «${category}» üzrə ${reach.city} obyekt bu sorğunu alacaq`
-                  : `${city} şəhərində «${category}» üzrə hələ obyekt yoxdur`}
+                {wide ? `Bütün ölkədə seçdiyiniz tiplər üzrə ${reach.country} obyekt bu sorğunu alacaq`
+                  : reach.city ? `${city} şəhərində seçdiyiniz tiplər üzrə ${reach.city} obyekt bu sorğunu alacaq`
+                  : `${city} şəhərində seçdiyiniz tiplər üzrə hələ obyekt yoxdur`}
               </p>
               {(reach.country > reach.city || wide) && (
                 <label className="mt-1.5 flex items-center gap-2 text-xs sm:text-sm cursor-pointer">
@@ -294,7 +240,7 @@ export default function TenderComposer({ onCreated }: { onCreated?: (id: number)
               {!reach.country && <p className="mt-1 text-xs text-muted">Sorğu yenə də açıq lentdə görünəcək, amma heç kimə bildiriş getməyəcək.</p>}
             </>
           ) : (
-            <p className="font-semibold">{reach.country ? `«${category}» alan ${reach.country} obyektə bildiriş gedəcək` : `«${category}» alan obyekt hələ yoxdur — malınız açıq lentdə görünəcək`}</p>
+            <p className="font-semibold">{reach.country ? `Bu malı alan ${reach.country} obyektə bildiriş gedəcək` : `Bu sahədə alan obyekt hələ yoxdur — malınız açıq lentdə görünəcək`}</p>
           )}
         </div>
       )}

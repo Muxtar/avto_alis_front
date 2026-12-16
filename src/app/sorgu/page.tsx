@@ -11,18 +11,19 @@ import { useAuth } from "@/lib/AuthContext";
 import { useToast } from "@/components/Toast";
 import { useLive } from "@/lib/live";
 import { API } from "@/lib/api";
-import { REQUEST_STORE_CATEGORIES } from "@/lib/storeCategories";
+import { storeGroupOf } from "@/lib/storeCategories";
+import StoreTypePicker from "@/components/StoreTypePicker";
 import { AZ_CITIES } from "@/lib/cities";
 import TenderComposer from "@/components/tender/TenderComposer";
 import CategoryIcon from "@/components/CategoryIcon";
 import TenderCard from "@/components/tender/TenderCard";
 import RepliesPanel from "@/components/tender/RepliesPanel";
 import AutoRules from "@/components/tender/AutoRules";
-import type { TenderCardData } from "@/lib/tender";
+import { tenderCats, type TenderCardData } from "@/lib/tender";
 
 type Tab = "outgoing" | "incoming";
 
-// VÖEN-siz şəxsi obyekt (əksərən ev ünvanı) — bu kateqoriyalarda alış sorğuları sahibinə göndərilir.
+// VÖEN-siz şəxsi obyekt (əksərən ev ünvanı) — bu mağaza tipləri üzrə alış sorğuları sahibinə göndərilir.
 //   activityAreas — SATIRAM: alış sorğuları gəlir;  buyAreas — ALIRAM: satılan mallar haqqında xəbər gəlir.
 //   Şəxsiyyət vəsiqəsi yoxlanılana qədər (status PENDING) obyekt işləmir.
 interface PersonalObject { id: number; name: string; address: string; city: string; activityAreas: string[]; buyAreas: string[]; isActive: boolean; status: "PENDING" | "APPROVED" | "REJECTED"; rejectionReason: string | null }
@@ -104,7 +105,7 @@ function Hub() {
     if (!token || objBusy) return;
     if (objForm.name.trim().length < 2) { toast("Obyektin adını yazın", "error"); return; }
     if (objForm.address.trim().length < 3) { toast("Ünvanı yazın", "error"); return; }
-    if (!objForm.activityAreas.length && !objForm.buyAreas.length) { toast("Ən azı bir kateqoriya seçin — nə satırsınız və ya nə alırsınız", "error"); return; }
+    if (!objForm.activityAreas.length && !objForm.buyAreas.length) { toast("Ən azı bir mağaza tipi seçin — nə satırsınız və ya nə alırsınız", "error"); return; }
     if (needId && !idFile) { toast("Şəxsiyyət vəsiqənizin şəklini əlavə edin", "error"); return; }
     const fd = new FormData();
     fd.set("name", objForm.name); fd.set("city", objForm.city); fd.set("address", objForm.address);
@@ -127,17 +128,16 @@ function Hub() {
     const r = await objReq(`/${o.id}`, "DELETE");
     if (r) { setObjects((p) => p.filter((x) => x.id !== o.id)); if (objForm.id === o.id) setObjForm(EMPTY_OBJ); }
   };
-  const flip = (key: "activityAreas" | "buyAreas", c: string) =>
-    setObjForm((f) => ({ ...f, [key]: f[key].includes(c) ? f[key].filter((x) => x !== c) : [...f[key], c] }));
 
   // Gələn: «mənə göndərilən» siyahısı və ya bütün açıq sorğular (öz sorğularım çıxılır).
   const baseRows = (scope === "mine" ? incoming : feed.filter((t) => !t.isOwner)).filter((t) => !kind || t.kind === kind);
-  // Kateqoriya bölmələri — yalnız siyahıda sorğusu olan kateqoriyalar, sayı ilə (çoxdan aza).
+  // Kateqoriya bölmələri (mağaza qrupları) — yalnız siyahıda sorğusu olanlar, sayı ilə (çoxdan aza).
   const catCounts = new Map<string, number>();
-  for (const t of baseRows) catCounts.set(t.category, (catCounts.get(t.category) || 0) + 1);
+  const groupsOf = (t: TenderCardData) => [...new Set(tenderCats(t).map(storeGroupOf))];
+  for (const t of baseRows) for (const g of groupsOf(t)) catCounts.set(g, (catCounts.get(g) || 0) + 1);
   const cats = [...catCounts.entries()].sort((a, b) => b[1] - a[1]);
   const activeCat = catCounts.has(cat) ? cat : "";
-  const inRows = activeCat ? baseRows.filter((t) => t.category === activeCat) : baseRows;
+  const inRows = activeCat ? baseRows.filter((t) => groupsOf(t).includes(activeCat)) : baseRows;
   const newCount = incoming.filter((t) => t.isNew && t.status === "OPEN").length;
   // Gedən: açıq sorğular yuxarıda. Heç nə seçilməyibsə, ilk açıq sorğunun cavabları açıq olur.
   const outRows = [...outgoing].sort((a, b) => Number(b.status === "OPEN") - Number(a.status === "OPEN"));
@@ -160,7 +160,7 @@ function Hub() {
       </div>
 
       {tab === "outgoing" ? (
-        <div className="mt-6 mx-auto max-w-7xl grid lg:grid-cols-[minmax(0,1fr)_420px] gap-6 items-start">
+        <div className="mt-6 mx-auto max-w-7xl grid grid-cols-[minmax(0,1fr)] lg:grid-cols-[minmax(0,1fr)_420px] gap-6 items-start">
           {/* SOL: sorğu pəncərəsi */}
           <div className="rounded-3xl border border-card-border bg-card/60 p-4 sm:p-6">
             <h1 className="text-xl sm:text-2xl font-extrabold tracking-tight">Sorğunuzu yazın</h1>
@@ -227,7 +227,7 @@ function Hub() {
             <div className="px-4 sm:px-6 py-4 border-b border-card-border bg-[var(--brand-soft)]/40">
               <p className="text-sm font-bold">Obyektim — VÖEN-siz şəxsi obyekt</p>
               <p className="text-xs text-muted mt-0.5">
-                Biznes hesabı olmadan öz ünvanınızı (məs. ev) obyekt kimi qeyd edin. «Satıram» kateqoriyalarında şəhərinizdəki alış sorğuları, «Alıram» kateqoriyalarında satışa çıxan mallar sizə göndərilir.
+                Biznes hesabı olmadan öz ünvanınızı (məs. ev) obyekt kimi qeyd edin. «Satıram» tiplərində şəhərinizdəki alış sorğuları, «Alıram» tiplərində satışa çıxan mallar sizə göndərilir.
                 {" "}VÖEN-li mağaza üçün <Link href="/business" className="font-semibold text-[var(--brand-to)] hover:underline">biznes kabineti</Link>.
               </p>
               {objects.length > 0 && (
@@ -262,16 +262,10 @@ function Hub() {
                     <select value={objForm.city} onChange={(e) => setObjForm({ ...objForm, city: e.target.value })} aria-label="Şəhər" className={FIELD}>{AZ_CITIES.map((c) => <option key={c} value={c}>{c}</option>)}</select>
                     <input value={objForm.address} onChange={(e) => setObjForm({ ...objForm, address: e.target.value })} maxLength={200} placeholder="Ünvan (küçə, bina)" aria-label="Ünvan" className={FIELD} />
                   </div>
-                  {([["activityAreas", "Satıram", "bu kateqoriyalarda alış sorğuları sizə gələcək"], ["buyAreas", "Alıram", "bu kateqoriyalarda satışa çıxan mallar haqqında xəbər gələcək"]] as const).map(([key, title, hint]) => (
+                  {([["activityAreas", "Satıram", "bu mağaza tipləri üzrə alış sorğuları sizə gələcək"], ["buyAreas", "Alıram", "bu mağaza tipləri üzrə satışa çıxan mallar haqqında xəbər gələcək"]] as const).map(([key, title, hint]) => (
                     <div key={key}>
                       <p className="mt-3 text-xs font-bold">{title} <span className="font-medium text-muted">— {hint}</span></p>
-                      <div className="mt-2 flex flex-wrap gap-2">
-                        {REQUEST_STORE_CATEGORIES.map((c) => {
-                          const on = objForm[key].includes(c);
-                          return <button key={c} type="button" aria-pressed={on} onClick={() => flip(key, c)}
-                            className={`rounded-full h-8 px-3 text-xs font-bold border transition ${on ? "border-transparent text-white bg-gradient-to-r from-[var(--brand-from)] to-[var(--brand-to)]" : "border-card-border bg-card hover:border-[var(--brand-from)]"}`}>{on ? "✓ " : ""}{c}</button>;
-                        })}
-                      </div>
+                      <div className="mt-2"><StoreTypePicker value={objForm[key]} onChange={(v) => setObjForm((f) => ({ ...f, [key]: v }))} whole label={title} /></div>
                     </div>
                   ))}
                   {needId && (

@@ -3,7 +3,8 @@ import Link from "next/link";
 import Countdown from "./Countdown";
 import CategoryIcon from "@/components/CategoryIcon";
 import { imgUrl } from "@/lib/api";
-import { CONDITION_AZ, STATUS_AZ, money, type TenderCardData } from "@/lib/tender";
+import { storeGroupOf } from "@/lib/storeCategories";
+import { CONDITION_AZ, STATUS_AZ, money, tenderCats, type TenderCardData } from "@/lib/tender";
 
 /** Sorğu kartı — lentdə, «Sorğularım»da və «Gələn sorğular»da eyni görünüş. */
 export default function TenderCard({ t, onDone }: { t: TenderCardData; onDone?: () => void }) {
@@ -20,7 +21,7 @@ export default function TenderCard({ t, onDone }: { t: TenderCardData; onDone?: 
           {t.images?.[0]
             // eslint-disable-next-line @next/next/no-img-element
             ? <img src={imgUrl(t.images[0])} alt="" className="w-full h-full object-cover" />
-            : <CategoryIcon name={t.category} className="w-5 h-5" />}
+            : <CategoryIcon name={storeGroupOf(t.category)} className="w-5 h-5" />}
         </div>
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-1.5 flex-wrap">
@@ -36,7 +37,7 @@ export default function TenderCard({ t, onDone }: { t: TenderCardData; onDone?: 
             <p className="mt-0.5 text-xs font-medium text-foreground/80 line-clamp-2">{t.details || Object.values(t.specs || {}).join(" · ")}</p>
           )}
           <p className="mt-0.5 text-xs text-muted truncate">
-            📍 {t.city}{t.countrywide ? " (bütün ölkə)" : ""} · {t.category} · {CONDITION_AZ[t.condition]}{(t.totalQuantity ?? t.quantity) > 1 ? ` · ${t.totalQuantity ?? t.quantity} ədəd` : ""}
+            📍 {t.city}{t.countrywide ? " (bütün ölkə)" : ""} · {tenderCats(t).join(", ")} · {CONDITION_AZ[t.condition]}{(t.totalQuantity ?? t.quantity) > 1 ? ` · ${t.totalQuantity ?? t.quantity} ədəd` : ""}
           </p>
           {(t.buyers ?? 1) > 1 && <p className="mt-0.5 text-xs font-bold text-emerald-600">👥 Birgə alış · {t.buyers} alıcı{t.joined ? " · siz də qoşulmusunuz" : ""}</p>}
         </div>

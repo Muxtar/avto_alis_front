@@ -13,7 +13,7 @@ import { useToast } from "@/components/Toast";
 import { API, imgUrl } from "@/lib/api";
 import { getSocket } from "@/lib/callSocket";
 import Countdown from "@/components/tender/Countdown";
-import { CONDITION_AZ, STATUS_AZ, WARRANTY_AZ, bidTerms, money, trustText, type TenderBidView, type TenderCardData, type TenderQuestionView } from "@/lib/tender";
+import { tenderCats, CONDITION_AZ, STATUS_AZ, WARRANTY_AZ, bidTerms, money, trustText, type TenderBidView, type TenderCardData, type TenderQuestionView } from "@/lib/tender";
 
 type Detail = TenderCardData & {
   winnerBidId: number | null; priceOfferId: number | null; extendedCount: number;
@@ -168,7 +168,7 @@ export default function TenderPage() {
   // Təklif verən üçün ipucu: önə keçmək üçün lazım olan qiymət.
   const hint = best && !best.mine ? (buy ? best.price - rules.minStep : best.price + rules.minStep) : null;
   const closed = ["EXPIRED", "CANCELLED", "FAILED", "COMPLETED"].includes(t.status);
-  const chips = [`📍 ${t.city}${t.countrywide ? " · bütün ölkə, çatdırılma ilə" : ""}`, [t.category, t.subCategory].filter(Boolean).join(" › "), CONDITION_AZ[t.condition], (t.buyers ?? 1) > 1 ? `👥 ${t.buyers} alıcı · cəmi ${t.totalQuantity} ədəd` : `${t.quantity} ədəd`];
+  const chips = [`📍 ${t.city}${t.countrywide ? " · bütün ölkə, çatdırılma ilə" : ""}`, t.subCategory ? `${t.category} › ${t.subCategory}` : `🏪 ${tenderCats(t).join(", ")}`, CONDITION_AZ[t.condition], (t.buyers ?? 1) > 1 ? `👥 ${t.buyers} alıcı · cəmi ${t.totalQuantity} ədəd` : `${t.quantity} ədəd`];
 
   return (
     <div className="tx w-full px-3 sm:px-5 lg:px-8 py-4 sm:py-6">
@@ -408,7 +408,7 @@ export default function TenderPage() {
           {canBid && !!token && !t.canOffer && (
             <div className="rounded-3xl border border-amber-400/60 bg-amber-500/10 p-5">
               <p className="font-bold">Bu sorğuya təklif vermək üçün obyekt lazımdır</p>
-              <p className="mt-1 text-sm text-muted">«{t.category}» kateqoriyasında mağazanız və ya təsdiqlənmiş şəxsi obyektiniz olmalıdır.</p>
+              <p className="mt-1 text-sm text-muted">«{tenderCats(t).join("», «")}» tipində mağazanız və ya təsdiqlənmiş şəxsi obyektiniz olmalıdır.</p>
               <div className="mt-3 grid grid-cols-2 gap-2 text-center text-sm font-bold">
                 <Link href="/sorgu?tab=incoming" className="py-2.5 rounded-xl border border-card-border bg-card hover:border-[var(--brand-from)]">Şəxsi obyekt</Link>
                 <Link href="/business" className="py-2.5 rounded-xl border border-card-border bg-card hover:border-[var(--brand-from)]">Biznes kabineti</Link>

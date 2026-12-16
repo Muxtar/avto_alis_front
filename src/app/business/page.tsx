@@ -13,10 +13,10 @@ import IdCard, { IdMini } from "@/components/IdCard";
 import PageHero, { heroBtn, heroBtnPrimary } from "@/components/PageHero";
 import ProfessionPicker from "@/components/ProfessionPicker";
 import CameraCapture from "@/components/CameraCapture";
-import { STORE_CATEGORIES as ACTIVITY_AREAS } from "@/lib/storeCategories";
+import StoreTypePicker from "@/components/StoreTypePicker";
 
 // Obyektin mağaza kateqoriyaları (ən azı biri) — sorğular bu kateqoriyalar üzrə göndərilir.
-const NEED_AREA = "Ən azı bir mağaza kateqoriyası seçin";
+const NEED_AREA = "Ən azı bir mağaza tipi seçin";
 
 interface Bank { id: number; iban: string; title: string | null; isActive: boolean; isPrimary: boolean }
 interface BizObject { id: number; name: string; phone: string | null; address: string; city: string | null; activityAreas: string[]; buyAreas?: string[]; isActive: boolean; latitude: number | null; longitude: number | null; _count?: { listings: number } }
@@ -1234,7 +1234,6 @@ function ObjectTerms({ objectId, tick, onEdit }: { objectId: number; tick: numbe
 
 function ObjectAdder({ bizId, input, setInput, onAdd, inputCls, t, saveLabel, onCancel }: any) {
   const v = { buyAreas: [], ...(input || { name: "", phone: "", address: "", city: "", activityAreas: [], latitude: null, longitude: null }) };
-  const toggle = (a: string, key: "activityAreas" | "buyAreas" = "activityAreas") => setInput({ ...v, [key]: v[key].includes(a) ? v[key].filter((x: string) => x !== a) : [...v[key], a] });
   return (
     <div className="mt-2 p-3 bg-input-bg/30 rounded-xl space-y-2">
       <input className={inputCls} placeholder={t("bizObjName") || "Obyekt adı (mağaza, dükan...)"} value={v.name} onChange={(e) => setInput({ ...v, name: e.target.value })} />
@@ -1253,20 +1252,12 @@ function ObjectAdder({ bizId, input, setInput, onAdd, inputCls, t, saveLabel, on
         />
       </div>
       <div>
-        <p className="text-[11px] text-muted mb-1">Satıram — mağaza kateqoriyaları <span className="text-red-500">*</span>, ən azı birini seçin; alış sorğuları bu kateqoriyalar üzrə sizə göndərilir</p>
-        <div className="flex flex-wrap gap-1.5">
-          {ACTIVITY_AREAS.map((a) => (
-            <button key={a} type="button" onClick={() => toggle(a)} className={`px-2 py-1 rounded-full text-[11px] border ${v.activityAreas.includes(a) ? "bg-orange-500 border-orange-500 text-white" : "bg-input-bg border-input-border"}`}>{a}</button>
-          ))}
-        </div>
+        <p className="text-[11px] text-muted mb-1">Satıram — mağaza tipləri <span className="text-red-500">*</span>, ən azı birini seçin; alış sorğuları bu tiplər üzrə sizə göndərilir</p>
+        <StoreTypePicker value={v.activityAreas} onChange={(n) => setInput({ ...v, activityAreas: n })} whole all label="Satıram" />
       </div>
       <div>
-        <p className="text-[11px] text-muted mb-1">Alıram — müştərilərdən mal aldığınız kateqoriyalar (istəyə görə); bu sahədə kimsə malını satışa çıxaranda sizə xəbər gəlir</p>
-        <div className="flex flex-wrap gap-1.5">
-          {ACTIVITY_AREAS.map((a) => (
-            <button key={a} type="button" onClick={() => toggle(a, "buyAreas")} className={`px-2 py-1 rounded-full text-[11px] border ${v.buyAreas.includes(a) ? "bg-emerald-600 border-emerald-600 text-white" : "bg-input-bg border-input-border"}`}>{a}</button>
-          ))}
-        </div>
+        <p className="text-[11px] text-muted mb-1">Alıram — müştərilərdən mal aldığınız mağaza tipləri (istəyə görə); bu sahədə kimsə malını satışa çıxaranda sizə xəbər gəlir</p>
+        <StoreTypePicker value={v.buyAreas} onChange={(n) => setInput({ ...v, buyAreas: n })} whole all label="Alıram" />
       </div>
       <TermsEditor terms={v.terms} onChange={(terms: TermRow[]) => setInput({ ...v, terms })} inputCls={inputCls} />
       <div className="flex gap-3 items-center">
