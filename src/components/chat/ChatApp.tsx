@@ -1,6 +1,7 @@
 "use client";
 import { useState, useEffect, useRef, useCallback } from "react";
 import AIAssistant from "@/app/ai/page";
+import StatusPanel from "./StatusPanel";
 import { createPortal } from "react-dom";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
@@ -125,7 +126,8 @@ export default function ChatApp({ side = false }: { side?: boolean }) {
   const [sending, setSending] = useState(false);
   const [hasMore, setHasMore] = useState(false);
   const [loadingMore, setLoadingMore] = useState(false);
-  const [sideTab, setSideTab] = useState<"chats" | "contacts" | "calls">("chats");
+  const [sideTab, setSideTab] = useState<"chats" | "contacts" | "calls" | "status">("chats");
+  const [statusUnseen, setStatusUnseen] = useState(0);   // baxılmamış statusu olan şəxslərin sayı
   // ── ZƏNGLƏR sekməsi (WhatsApp üslubu): 1:1 zəng tarixçəsi.
   const [calls, setCalls] = useState<any[]>([]);
   const [missedCalls, setMissedCalls] = useState(0);
@@ -638,6 +640,16 @@ export default function ChatApp({ side = false }: { side?: boolean }) {
       })
       .catch(() => { toast(t('error'), 'error'); });
   };
+
+  // Status bölməsinin nişanı — bölmə açıq olmayanda da baxılmamış say bilinsin.
+  useEffect(() => {
+    if (!isLoggedIn || !token) return;
+    const pull = () => fetch(`${API}/statuses`, { headers: { Authorization: `Bearer ${token}` } }).then((r) => r.json())
+      .then((d) => { if (d?.success) setStatusUnseen(Number(d.unseen) || 0); }).catch(() => {});
+    const first = setTimeout(pull, 0);
+    const id = setInterval(pull, 120000);
+    return () => { clearTimeout(first); clearInterval(id); };
+  }, [isLoggedIn, token]);
 
   // Sol menyu zolağı (AppSidebar) ilə əlaqə: «AI köməkçi» / «Söhbətlər» basılanda səhifə yenidən yüklənmir.
   useEffect(() => {
@@ -1342,7 +1354,7 @@ export default function ChatApp({ side = false }: { side?: boolean }) {
                 Əvvəl burada "Mesajlar / Kontaktlar" adlı iki tab vardı; söz
                 yerinə "+" düyməsi qoyuldu, kontaktlar həmin menyudan açılır. */}
             <div className="flex items-center gap-2 px-1 py-1">
-              <p className="font-extrabold text-xl tracking-tight flex-1 truncate">{sideTab === "contacts" ? "Kontaktlar" : sideTab === "calls" ? "Zənglər" : "Söhbətlər"}</p>
+              <p className="font-extrabold text-xl tracking-tight flex-1 truncate">{sideTab === "contacts" ? "Kontaktlar" : sideTab === "calls" ? "Zənglər" : sideTab === "status" ? "Status" : "Söhbətlər"}</p>
               <div className="relative">
                 <button onClick={() => setNewMenuOpen((v) => !v)} title="Yeni"
                   aria-expanded={newMenuOpen}
@@ -1384,6 +1396,11 @@ export default function ChatApp({ side = false }: { side?: boolean }) {
                   className={`chat-section ${sideTab === "calls" ? "is-active" : ""}`}>
                   <Ico.Phone className="w-[18px] h-[18px]" />Zənglər
                   {newMissed > 0 && sideTab !== "calls" && <span className="seg-badge">{newMissed > 99 ? "99+" : newMissed}</span>}
+                </button>
+                <button onClick={() => { if (sideTab === "calls") markCallsSeen(); setSideTab("status"); }} role="tab" aria-selected={sideTab === "status"}
+                  className={`chat-section ${sideTab === "status" ? "is-active" : ""}`}>
+                  <svg className="w-[18px] h-[18px]" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" viewBox="0 0 24 24" aria-hidden><circle cx="12" cy="12" r="3.2" /><path d="M12 3a9 9 0 0 1 7.8 4.5M21 12a9 9 0 0 1-4.5 7.8M12 21a9 9 0 0 1-7.8-4.5M3 12a9 9 0 0 1 4.5-7.8" /></svg>Status
+                  {statusUnseen > 0 && sideTab !== "status" && <span className="seg-badge">{statusUnseen > 99 ? "99+" : statusUnseen}</span>}
                 </button>
                 <button onClick={() => { if (sideTab === "calls") markCallsSeen(); setSideTab("contacts"); }} role="tab" aria-selected={sideTab === "contacts"}
                   className={`chat-section ${sideTab === "contacts" ? "is-active" : ""}`}>
@@ -1452,7 +1469,10 @@ export default function ChatApp({ side = false }: { side?: boolean }) {
 
           {/* Kontaktdan açılan söhbət ŞƏXSİdir — biznes axını yalnız
               məhsul/obyekt üzərindən başlayır. */}
-          {sideTab === "contacts" ? (
+          {sideTab === "status" ? (
+            <StatusPanel onUnseen={setStatusUnseen}
+              onMessage={(u) => { setSideTab("chats"); openChat({ type: "direct", id: u.id, name: u.name || "", avatar: u.avatar, segment: "PERSONAL", key: `${u.id}:PERSONAL` }); }} />
+          ) : sideTab === "contacts" ? (
             <div className="relative flex-1 min-h-0 flex flex-col">
               <ContactsPanel onMessage={(u) => openChat({ type: "direct", id: u.id, name: u.name, segment: "PERSONAL", key: `${u.id}:PERSONAL` })}
                 onPending={(c) => openChat(pendingChat({ kind: "phone", phone: c.phone, name: c.name }))} />

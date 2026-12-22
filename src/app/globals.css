@@ -1263,6 +1263,10 @@ button.nav-glass { border-radius: 12px; }
   background: linear-gradient(90deg, var(--brand-from), var(--brand-to));
 }
 .chat-section .seg-badge { top: 2px; right: 18%; }
+.chat-section { font-size: 11.5px; }
+/* Status baxışı: cari zolaq 5 saniyəyə dolur */
+@keyframes statusRun { from { width: 0; } to { width: 100%; } }
+.status-run { animation: statusRun 5s linear forwards; }
 
 /* ── HEADER AÇILAN MENYULARI (profil + bildiriş) — kimlik kartı dili ── */
 .umenu {
