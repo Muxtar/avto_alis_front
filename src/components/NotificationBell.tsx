@@ -17,7 +17,8 @@ interface Notification {
   createdAt: string;
 }
 
-export default function NotificationBell() {
+/** `rail` — sol menyu zolağında: düymə açıq fonda, panel zolağın sağında açılır. */
+export default function NotificationBell({ rail = false }: { rail?: boolean } = {}) {
   const { token, isLoggedIn } = useAuth();
   const { t } = useLanguage();
   const [open, setOpen] = useState(false);
@@ -151,7 +152,9 @@ export default function NotificationBell() {
       <button
         ref={btnRef}
         onClick={openBell}
-        className={`nav-icon ${open ? "is-on" : ""} relative flex items-center justify-center w-11 h-11`}
+        className={rail
+          ? `relative flex items-center justify-center w-14 h-11 rounded-xl transition ${open ? "bg-[var(--brand-soft)] text-[var(--brand-to)]" : "text-muted hover:text-foreground hover:bg-input-bg"}`
+          : `nav-icon ${open ? "is-on" : ""} relative flex items-center justify-center w-11 h-11`}
         title={t('notifications')}
       >
         <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -170,11 +173,13 @@ export default function NotificationBell() {
             /* `text-foreground` MÜTLƏQDİR: panel header-in içindədir və oradan
                AĞ mətn rəngini miras alırdı — ağ kartda bildiriş başlıqları
                işıqlı rejimdə ümumiyyətlə görünmürdü. */
-            narrow
+            rail
+              ? 'umenu fixed left-[5rem] bottom-3 w-[360px] max-h-[540px] text-foreground z-50 flex flex-col'
+              : narrow
               ? 'umenu fixed left-3 right-3 max-h-[75vh] text-foreground z-50 flex flex-col'
               : 'umenu absolute right-0 mt-2.5 w-[360px] max-h-[540px] text-foreground z-50 flex flex-col'
           }
-          style={narrow ? { top: panelTop } : undefined}
+          style={narrow && !rail ? { top: panelTop } : undefined}
         >
           {/* Başlıq — profil kartlarının brend zolağı */}
           <div className="brand-band shrink-0 px-4 pt-3 pb-3">

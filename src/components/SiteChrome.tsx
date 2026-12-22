@@ -26,11 +26,12 @@ export default function SiteChrome({ children }: { children: React.ReactNode }) 
 
   return (
     <>
-      <Navbar />
-      <BackButton />
+      {/* Geniş ekranda sol panel tam hündürlükdədir; başlıq (yalnız Bazar zolağı) sağ sütundadır. */}
       <div className="flex-1 flex min-w-0">
         {shell && <AppSidebar list={!chatPage} />}
         <div className="flex-1 min-w-0 flex flex-col">
+          <Navbar />
+          <BackButton />
           <main className="flex-1 pb-safe-nav md:pb-0">{children}</main>
           <Footer />
         </div>
