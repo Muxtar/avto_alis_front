@@ -40,6 +40,17 @@ const dot = (color: string) => <i className="inline-block w-2.5 h-2.5 rounded-fu
  * Yaşıl ★ — saytda qeydiyyatlı obyekt, narıncı — saytda olmayan (Google), bənövşəyi ✓ — işarələnib.
  * İşarələnənlərə sorğu gedir: saytdakılara birbaşa, saytda olmayanlara admin yoxlamasından sonra SMS ilə.
  */
+/** Xəritədəki ilə eyni nişan: sayt obyekti — sayt loqosu, Google obyekti — «G». */
+function Mark({ google }: { google?: boolean }) {
+  return (
+    <span className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2 bg-white align-middle text-[10px] font-bold leading-none"
+      style={{ borderColor: google ? PIN_COLORS.google : PIN_COLORS.site, color: PIN_COLORS.google }} aria-hidden>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      {google ? "G" : <img src="/tradixai-icon.svg" alt="" className="h-3 w-3 rounded-full" />}
+    </span>
+  );
+}
+
 export default function TenderObjectPicker({ kind, catKey, city, allCountry, near, token, value, onChange, places: pickedPlaces, onPlaces, invite }: {
   kind: "BUY" | "SELL"; catKey: string; city: string;
   /** «Bütün şəhərlər» seçilib. */
@@ -183,11 +194,11 @@ export default function TenderObjectPicker({ kind, catKey, city, allCountry, nea
             <label key={o.key} className={`flex items-start gap-2.5 px-3 py-2.5 border-b border-card-border last:border-b-0 cursor-pointer transition ${on.has(o.key) ? "bg-[var(--brand-from)]/10" : "hover:bg-input-bg"}`}>
               <input type="checkbox" checked={on.has(o.key)} onChange={() => toggle(o.key)} disabled={!on.has(o.key) && value.length >= MAX_PICKED} className="mt-0.5 w-4 h-4 shrink-0 accent-[var(--brand-from)]" />
               <span className="min-w-0 flex-1">
-                <span className="block text-sm font-bold truncate">{dot(PIN_COLORS.site)} {o.name}</span>
+                <span className="block text-sm font-bold truncate"><Mark /> {o.name}</span>
                 <span className="block text-xs text-muted truncate">{(o.areas || []).slice(0, 2).join(" · ")}{(o.areas || []).length > 2 ? ` · +${o.areas.length - 2}` : ""}</span>
                 <span className="block text-xs text-muted truncate">📍 {o.personal ? `${o.city} · şəxsi obyekt` : [o.city, o.address].filter(Boolean).join(", ")}{near && o.latitude != null && o.longitude != null ? ` · ${km(near, { latitude: o.latitude, longitude: o.longitude }).toFixed(1)} km` : ""}</span>
               </span>
-              <span className="shrink-0 rounded-full bg-emerald-500/10 px-2 py-0.5 text-[10px] font-bold text-emerald-600">saytda</span>
+              <span className="shrink-0 rounded-full bg-emerald-500/10 px-2 py-0.5 text-[10px] font-bold text-emerald-600">saytda · birbaşa gedir</span>
             </label>
           ))}
           {extra.map((p) => {
@@ -196,7 +207,7 @@ export default function TenderObjectPicker({ kind, catKey, city, allCountry, nea
               <label key={p.placeId} className={`flex items-start gap-2.5 px-3 py-2.5 border-b border-card-border last:border-b-0 ${invite ? "cursor-pointer" : ""} ${sel ? "bg-[var(--brand-from)]/10" : "hover:bg-input-bg"}`}>
                 <input type="checkbox" checked={sel} onChange={() => togglePlace(p)} disabled={!invite || (!sel && pickedPlaces.length >= MAX_PLACES)} aria-label={`${p.name} — xəbər ver`} className="mt-0.5 w-4 h-4 shrink-0 accent-[var(--brand-from)]" />
                 <span className="min-w-0 flex-1">
-                  <span className="block text-sm font-semibold truncate">{dot(PIN_COLORS.google)} {p.name}</span>
+                  <span className="block text-sm font-semibold truncate"><Mark google /> {p.name}</span>
                   <span className="block text-xs text-muted truncate">{[p.type, p.address].filter(Boolean).join(" · ")}</span>
                 </span>
                 {p.mapsUrl && <a href={p.mapsUrl} target="_blank" rel="noopener noreferrer" onClick={(e) => e.stopPropagation()} className="shrink-0 text-xs font-bold text-[var(--brand-to)] hover:underline">Google ↗</a>}
@@ -213,8 +224,8 @@ export default function TenderObjectPicker({ kind, catKey, city, allCountry, nea
         <>
           <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
             <p className="font-bold">{loading && !total ? "Axtarılır…" : `${where} ${total} obyekt tapıldı`}</p>
-            <span className="text-xs text-muted">{dot(PIN_COLORS.site)} saytda qeydiyyatlı: <b className="text-foreground">{site.length}</b></span>
-            <span className="text-xs text-muted">{dot(PIN_COLORS.google)} saytda yoxdur: <b className="text-foreground">{extra.length}</b></span>
+            <span className="text-xs text-muted"><Mark /> saytda qeydiyyatlı (birbaşa gedir): <b className="text-foreground">{site.length}</b></span>
+            <span className="text-xs text-muted"><Mark google /> Google, saytda yoxdur: <b className="text-foreground">{extra.length}</b></span>
             <span className="text-xs text-muted">{dot(PIN_COLORS.picked)} işarələnib: <b className="text-foreground">{pickedCount}</b></span>
           </div>
           {view === "map" && offMap > 0 && <p className="mt-1 text-xs text-muted">{offMap} obyektin xəritədə yeri göstərilmir (şəxsi obyekt) — onları «Siyahı»da görə bilərsiniz.</p>}

@@ -8,18 +8,23 @@ import { PIN_COLORS } from "./mapColors";
 /** `google` — saytda qeydiyyatı olmayan obyekt. */
 export interface MapPoint { key: string; name: string; latitude: number; longitude: number; google?: boolean; }
 
-// Rənglər: yaşıl ulduz — saytda qeydiyyatlı obyekt · narıncı — saytda olmayan (Google) · bənövşəyi ✓ — işarələnib.
-const pin = (kind: "site" | "google" | "picked") => {
-  const size = kind === "google" ? 24 : 32;
-  const mark = kind === "picked" ? "✓" : kind === "site" ? "★" : "";
+// Saytdakı obyekt — yaşıl çərçivədə sayt nişanı (iri); saytda olmayan — narıncı çərçivədə «G» (Google).
+// İşarələnəndə nişan qalır, çərçivə bənövşəyi olur və küncdə ✓ çıxır.
+const pin = (kind: "site" | "google", picked: boolean) => {
+  const size = kind === "site" ? 36 : 28;
+  const ring = picked ? PIN_COLORS.picked : PIN_COLORS[kind];
+  const inner = kind === "site"
+    ? `<img src="/tradixai-icon.svg" alt="" style="width:${size - 12}px;height:${size - 12}px;border-radius:50%"/>`
+    : `<span style="font:700 ${size / 2}px/1 Arial,sans-serif;color:${PIN_COLORS.google}">G</span>`;
+  const tick = picked ? `<span style="position:absolute;right:-6px;top:-6px;width:16px;height:16px;border-radius:50%;background:${PIN_COLORS.picked};border:2px solid #fff;color:#fff;font:700 10px/12px Arial,sans-serif;text-align:center">✓</span>` : "";
   return L.divIcon({
     className: "",
-    html: `<div style="width:${size}px;height:${size}px;border-radius:50%;border:3px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.45);background:${PIN_COLORS[kind]};display:flex;align-items:center;justify-content:center;color:#fff;font-size:${size / 2}px;font-weight:700;line-height:1">${mark}</div>`,
+    html: `<div style="position:relative;width:${size}px;height:${size}px;border-radius:50%;border:3px solid ${ring};box-shadow:0 2px 8px rgba(0,0,0,.45);background:#fff;display:flex;align-items:center;justify-content:center">${inner}${tick}</div>`,
     iconSize: [size, size], iconAnchor: [size / 2, size / 2],
   });
 };
 const browser = typeof window !== "undefined";
-const ICON = { site: browser ? pin("site") : undefined, google: browser ? pin("google") : undefined, picked: browser ? pin("picked") : undefined };
+const ICON = browser ? { site: pin("site", false), google: pin("google", false), sitePicked: pin("site", true), googlePicked: pin("google", true) } : null;
 const ME = browser ? L.divIcon({
   className: "",
   html: `<div style="width:18px;height:18px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 6px rgba(37,99,235,.25);background:${PIN_COLORS.me}"></div>`,
@@ -58,8 +63,8 @@ export default function ObjectPickMap({ points, picked, onToggle, me, radiusKm }
         {me && <Marker position={[me.latitude, me.longitude]} icon={ME} interactive={false} />}
         {points.map((p) => (
           <Marker key={p.key} position={[p.latitude, p.longitude]} zIndexOffset={on.has(p.key) ? 1000 : p.google ? 0 : 500}
-            icon={on.has(p.key) ? ICON.picked : p.google ? ICON.google : ICON.site} eventHandlers={{ click: () => onToggle(p.key) }}>
-            <Tooltip direction="top" offset={[0, -14]}>{p.name}{p.google ? " · saytda yoxdur" : " · saytda qeydiyyatlı"}</Tooltip>
+            icon={p.google ? (on.has(p.key) ? ICON?.googlePicked : ICON?.google) : (on.has(p.key) ? ICON?.sitePicked : ICON?.site)} eventHandlers={{ click: () => onToggle(p.key) }}>
+            <Tooltip direction="top" offset={[0, -14]}>{p.name}{p.google ? " · Google — saytda yoxdur" : " · saytda qeydiyyatlı, sorğu birbaşa gedir"}</Tooltip>
           </Marker>
         ))}
       </MapContainer>
