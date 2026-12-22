@@ -6,9 +6,6 @@ import { useLanguage } from "@/lib/LanguageContext";
 import { useAuth } from "@/lib/AuthContext";
 import { useToast } from "@/components/Toast";
 import ListingCard from "@/components/ListingCard";
-import HomeCarousel from "@/components/HomeCarousel";
-import SideBanners from "@/components/SideBanners";
-import TrustBar from "@/components/TrustBar";
 import RecentlyViewed from "@/components/RecentlyViewed";
 import AddListingMenu from "@/components/AddListingMenu";
 import ShareButton from "@/components/ShareButton";
@@ -565,43 +562,8 @@ function MarketplacePage() {
 
       {/* Listings Grid with side ads */}
       <div className="page-wrap py-3 sm:py-4">
-        {/* ── ANA SƏHİFƏ HERO BLOKU (umico/birmarket üslubu) ──
-            Kateqoriyalar + karusel + promo bannerlər TƏK komponentin içindədir.
-            `sticky` YOXDUR: səhifə aşağı sürüşdürüləndə hamısı birlikdə yuxarı qalxır,
-            sol kateqoriya sütunu ekranda qalmır. Sol sütun `relative` + panel
-            `absolute inset-0` olduğuna görə sətrin hündürlüyünü uzatmır — yəni
-            karusellə DƏQİQ eyni hizada bitir və içəridə scroll olur.
-            Arxa fon ağ (bg-card) — istifadəçi tələbi. */}
-        {isHome && (
-          /* umico/birmarket "MPLandingHeader" quruluşu:
-               Left   → kateqoriya menyusu
-               Middle → karusel + sağda 3 promo plitəsi
-               Bottom → güvən zolağı (onların "MPLandingIconBadges"-i)
-             Ağ çərçivə (--landing-bg), içəri boşluq 16px, plitələr --landing-tile.
-             `sticky` YOXDUR — scroll edəndə hamısı birlikdə yuxarı qalxır. */
-          <div className="mb-3 sm:mb-4 border rounded-3xl" style={{ background: "var(--landing-bg)", borderColor: "var(--landing-line)" }}>
-            <div className="p-3 sm:p-4">
-              {/* Sətrin hündürlüyü SABİTDİR (lg+): sol kateqoriya reydi, karusel və
-                  sağ promo plitələri eyni boyda olur. Kateqoriyalar bu hündürlüyü
-                  aşanda reydin İÇİNDƏ scroll olunur. */}
-              <div className="lg:grid lg:grid-cols-[272px_minmax(0,1fr)] xl:grid-cols-[272px_minmax(0,1fr)_200px] lg:gap-4 lg:h-[535px]">
-                {/* Left — kateqoriyalar (sətri uzatmasın deyə absolute) */}
-                <div className="hidden lg:block relative">
-                  <CategoryMegaMenu variant="landing" fill selectedCategory={selectedCategory} />
-                </div>
-                {/* Middle — karusel */}
-                <HomeCarousel fill />
-                {/* Middle sağ — promo plitələri */}
-                <SideBanners />
-              </div>
-            </div>
-            {/* Bottom — güvən zolağı, eyni çərçivənin içində */}
-            <div className="border-t px-3 sm:px-4" style={{ borderColor: "var(--landing-line)" }}>
-              <TrustBar embedded />
-            </div>
-          </div>
-        )}
-
+        {/* Ana səhifənin hero bloku (kateqoriya sütunu + karusel + promo plitələri + güvən zolağı)
+            ləğv olundu — Bazar yalnız elanları göstərir; kateqoriyalar başlıqdakı «Kataloq»dadır. */}
         {/* Ana səhifədə məzmun TAM ENDƏ (sol sütun yoxdur — o, yuxarıdakı hero blokundadır).
             Kateqoriya/axtarış görünüşündə isə solda filtr/kateqoriya paneli qalır. */}
         <div className={isHome ? "" : "lg:grid lg:grid-cols-[280px_1fr] lg:gap-4"}>

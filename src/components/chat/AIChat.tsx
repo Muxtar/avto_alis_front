@@ -157,22 +157,22 @@ export default function AIChat({ embedded = false }: { embedded?: boolean }) {
           )}
           <div ref={endRef} />
         </div>
-        <div className="p-3 border-t border-card-border">
-          <div className="flex gap-2 items-center relative min-w-0">
-            <button onClick={() => setEmojiOpen((v) => !v)} title="Emoji" className="w-10 h-10 rounded-xl bg-input-bg border border-input-border flex items-center justify-center shrink-0 text-muted hover:text-orange-500 transition-colors">
+        <div className="chat-composer-bar">
+          <div className="chat-composer">
+            <button onClick={() => setEmojiOpen((v) => !v)} title="Emoji" aria-label="Emoji" className="chat-tool">
               <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" strokeWidth={1.8} /><path strokeLinecap="round" strokeWidth={1.8} d="M8.8 14.5a4.5 4.5 0 0 0 6.4 0M9 9.8h.01M15 9.8h.01" /></svg>
             </button>
             {emojiOpen && (<>
               <div className="fixed inset-0 z-[15]" onClick={() => setEmojiOpen(false)} />
-              <div className="absolute bottom-12 left-0 bg-card border border-card-border rounded-xl p-2 z-20 shadow-lg grid grid-cols-8 gap-0.5">
+              <div className="absolute bottom-[3.4rem] left-0 bg-card border border-card-border rounded-2xl p-2 z-20 shadow-xl grid grid-cols-8 gap-0.5">
                 {EMOJIS.map((e) => <button key={e} onClick={() => { setInput((v) => v + e); setEmojiOpen(false); }} className="w-8 h-8 rounded-lg hover:bg-input-bg text-xl flex items-center justify-center">{e}</button>)}
               </div>
             </>)}
             <input value={input} onChange={(e) => setInput(e.target.value)} aria-label="AI köməkçiyə mesaj"
               onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); send(input); } }}
               placeholder="Mesaj yazın…"
-              className="flex-1 min-w-0 px-5 py-3 bg-input-bg border border-input-border rounded-full text-base sm:text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-orange-500/40 placeholder-muted-foreground" />
-            <button onClick={() => send(input)} disabled={busy || !input.trim()} aria-label="Göndər" className="w-11 h-11 rounded-full bg-gradient-to-r from-orange-500 to-orange-600 text-white flex items-center justify-center shrink-0 disabled:opacity-50 hover:brightness-110 active:scale-95 transition">
+              className="chat-input" />
+            <button onClick={() => send(input)} disabled={busy || !input.trim()} aria-label="Göndər" className="chat-send">
               <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7" /></svg>
             </button>
           </div>

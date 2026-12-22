@@ -1522,11 +1522,11 @@ export default function ChatApp({ side = false }: { side?: boolean }) {
           <div className={searchFill ? "hidden" : "flex-1 overflow-y-auto"}>
             {/* AI köməkçi — siyahının başında adi söhbət kimi */}
             <button type="button" onClick={() => { setActive(null); setAiOpen(true); if (side) router.push("/"); }}
-              className={`w-full flex items-center gap-3 px-3 py-2.5 border-b border-card-border/30 text-left transition-colors ${aiOpen && !active && !side ? "bg-[var(--brand-soft)]" : "hover:bg-input-bg/50"}`}>
-              <span className="w-11 h-11 shrink-0 rounded-xl brand-gradient text-white flex items-center justify-center text-lg" aria-hidden>✨</span>
+              className={`chat-row ${aiOpen && !active && !side ? "is-active" : ""}`}>
+              <span className="w-12 h-12 shrink-0 rounded-full brand-gradient text-white flex items-center justify-center text-xl" aria-hidden>✨</span>
               <span className="min-w-0 flex-1">
-                <span className="block font-semibold text-sm truncate">AI köməkçi</span>
-                <span className="block text-xs text-muted truncate">Sualınızı yazın — kömək edim</span>
+                <span className="block font-semibold text-[15px] leading-tight truncate">AI köməkçi</span>
+                <span className="block text-[13px] text-muted truncate mt-0.5">Sualınızı yazın — kömək edim</span>
               </span>
             </button>
             {/* ── Peşə qrupları: qoşulma / çıxma təklifləri ── */}
@@ -1579,7 +1579,7 @@ export default function ChatApp({ side = false }: { side?: boolean }) {
             ) : (
               visibleChats.map((chat) => (
                 <div key={`${chat.type}-${chat.key}`} role="button" tabIndex={0} onClick={() => openChat(chat)}
-                  className={`group w-full flex items-center gap-3 p-3 hover:bg-input-bg/50 transition-colors text-left border-b border-card-border/30 cursor-pointer ${sameChat(active, chat) ? "bg-input-bg" : ""}`}>
+                  className={`group chat-row relative cursor-pointer ${sameChat(active, chat) && !side ? "is-active" : ""}`}>
                   {/* Şəkil: İŞ söhbətində MƏHSUL şəkli əsasdır, şəxsin avatarı
                       küncdə kiçik nişan kimi durur. Söhbətin nə haqqında olduğu
                       bir baxışda görünsün — turbo.az-dakı kimi. Şəxsi söhbətdə
@@ -1589,38 +1589,41 @@ export default function ChatApp({ side = false }: { side?: boolean }) {
                       <>
                         {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img src={imgUrl(chat.listing.images[0])} alt="" loading="lazy"
-                          className="w-11 h-11 rounded-xl object-cover bg-input-bg" />
+                          className="w-12 h-12 rounded-2xl object-cover bg-input-bg" />
                         <span className="absolute -bottom-1 -left-1">
-                          <Avatar name={chat.name} src={chat.avatar} className="w-5 h-5 ring-2 ring-card" gradient={typeColor(chat.partnerType)} />
+                          <Avatar name={chat.name} src={chat.avatar} className="w-5 h-5 ring-2 ring-card" rounded="rounded-full" gradient={typeColor(chat.partnerType)} />
                         </span>
                       </>
                     ) : chat.type === "group" ? (
                       chat.avatar
-                        ? <Avatar name={chat.name} src={chat.avatar} className="w-11 h-11" />
-                        : <div className="w-11 h-11 rounded-xl flex items-center justify-center text-white bg-gradient-to-br from-teal-500 to-cyan-600"><Ico.Users className="w-5 h-5" /></div>
+                        ? <Avatar name={chat.name} src={chat.avatar} className="w-12 h-12" rounded="rounded-full" />
+                        : <div className="w-12 h-12 rounded-full flex items-center justify-center text-white bg-gradient-to-br from-teal-500 to-cyan-600"><Ico.Users className="w-5 h-5" /></div>
                     ) : (
-                      <Avatar name={chat.name} src={chat.avatar} className="w-11 h-11" gradient={typeColor(chat.partnerType)} />
+                      <Avatar name={chat.name} src={chat.avatar} className="w-12 h-12" rounded="rounded-full" textClassName="text-sm" gradient={typeColor(chat.partnerType)} />
                     )}
                     {chat.type === "direct" && presence[chat.id]?.online && (
-                      <span className="absolute -bottom-0.5 -right-0.5 w-3 h-3 bg-green-500 border-2 border-card rounded-full" title="Onlayn" />
+                      <span className="absolute bottom-0 right-0 w-3.5 h-3.5 bg-green-500 border-2 border-card rounded-full" title="Onlayn" />
                     )}
                   </div>
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center justify-between gap-2">
                       {/* Başlıq: iş söhbətində məhsulun adı, şəxsidə şəxsin adı. */}
-                      <span className="font-semibold text-sm truncate flex items-center gap-1 min-w-0">
+                      <span className={`text-[15px] leading-tight truncate flex items-center gap-1 min-w-0 ${chat.unreadCount > 0 ? "font-bold" : "font-semibold"}`}>
                         {chat.segment === "PAID" && <span title="Rəy konsultasiyası — ödənişli">{["OFFERED", "COUNTERED"].includes(chat.consultation?.status) ? "🔒" : "🗣️"}</span>}
                         {chat.type === "pending" && chat.target?.kind === "social" && <PendingSocialChip platform={chat.target.platform} />}
                         {chat.segment === "BUSINESS" ? (chat.listing?.title || chat.businessObject?.name || chat.name) : chat.name}
                         {chat.kind === "PRO_CITY" && <span className="shrink-0 px-1.5 py-0.5 rounded-md bg-[var(--brand-soft)] text-[var(--brand-to)] text-[9.5px] font-bold" title="Şəhər + ixtisas üzrə peşə qrupu">🎓 Peşə</span>}
                       </span>
-                      {chat.unreadCount > 0 && <span className="min-w-[20px] h-5 px-1 bg-orange-500 rounded-full flex items-center justify-center text-white text-[10px] font-bold shrink-0">{chat.unreadCount}</span>}
+                      {/* Vaxt — sağ yuxarıda; oxunmamış varsa brend rəngində. */}
+                      {chat.lastAt && <span className={`shrink-0 text-[11px] tabular-nums ${chat.unreadCount > 0 ? "text-[var(--brand-to)] font-semibold" : "text-muted"}`}>{rowDate(chat.lastAt)}</span>}
                     </div>
-                    <p className="text-muted text-xs truncate">
-                      {chat.type === "group" && chat.lastMessage?.sender ? `${chat.lastMessage.sender.name?.split(" ")[0]}: ` : ""}
-                      {previewText(chat.lastMessage) || (chat.type === "group" ? `${chat.memberCount} üzv` : "")}
-                      {chat.lastAt && <span className="text-muted/70"> · {rowDate(chat.lastAt)}</span>}
-                    </p>
+                    <div className="flex items-center gap-2 mt-0.5">
+                      <p className={`flex-1 min-w-0 text-[13px] truncate ${chat.unreadCount > 0 ? "text-foreground" : "text-muted"}`}>
+                        {chat.type === "group" && chat.lastMessage?.sender ? `${chat.lastMessage.sender.name?.split(" ")[0]}: ` : ""}
+                        {previewText(chat.lastMessage) || (chat.type === "group" ? `${chat.memberCount} üzv` : "")}
+                      </p>
+                      {chat.unreadCount > 0 && <span className="min-w-[20px] h-5 px-1.5 rounded-full flex items-center justify-center text-white text-[11px] font-bold shrink-0 bg-[var(--brand-to)]">{chat.unreadCount > 99 ? "99+" : chat.unreadCount}</span>}
+                    </div>
                     {/* İş söhbətində kimin yazdığı ayrıca sətirdə — başlıq artıq
                         məhsulun adıdır, şəxs itməsin. */}
                     {chat.segment === "PAID" && chat.consultation && (
@@ -1635,7 +1638,7 @@ export default function ChatApp({ side = false }: { side?: boolean }) {
                     )}
                   </div>
                   {/* Söhbəti sil (məndə) */}
-                  {<button onClick={(e) => { e.stopPropagation(); deleteThread(chat); }} title="Söhbəti sil" className="shrink-0 w-8 h-8 rounded-lg text-muted hover:text-red-500 hover:bg-red-500/10 flex items-center justify-center opacity-70 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity">
+                  {<button onClick={(e) => { e.stopPropagation(); deleteThread(chat); }} title="Söhbəti sil" className="shrink-0 w-8 h-8 rounded-full text-muted hover:text-red-500 flex items-center justify-center opacity-70 sm:opacity-100 sm:absolute sm:right-2 sm:top-1/2 sm:-translate-y-1/2 sm:bg-card sm:shadow-md sm:hidden sm:group-hover:flex">
                     <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.7} d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0" /></svg>
                   </button>}
                 </div>
@@ -1832,7 +1835,7 @@ export default function ChatApp({ side = false }: { side?: boolean }) {
                 </div>
               )}
 
-              <div className={`p-3 border-t border-card-border ${chatLocked ? "hidden" : ""}`}>
+              <div className={`chat-composer-bar ${chatLocked ? "hidden" : ""}`}>
                 {recording ? (
                   <div className="flex items-center gap-3">
                     <button onClick={cancelVoice} className="text-red-500 text-sm font-medium">✕ Ləğv</button>
@@ -1842,14 +1845,14 @@ export default function ChatApp({ side = false }: { side?: boolean }) {
                     </button>
                   </div>
                 ) : (
-                  <div className="flex gap-2 items-center relative min-w-0">
-                    <button onClick={() => { setAttachOpen((v) => !v); setEmojiOpen(false); }} title="Əlavə et" className="w-10 h-10 rounded-xl bg-input-bg border border-input-border flex items-center justify-center shrink-0 text-muted hover:text-orange-500 transition-colors">
+                  <div className="chat-composer">
+                    <button onClick={() => { setAttachOpen((v) => !v); setEmojiOpen(false); }} title="Əlavə et" aria-label="Fayl əlavə et" className="chat-tool">
                       <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.7} d="M18.375 12.739l-7.693 7.693a4.5 4.5 0 01-6.364-6.364l10.94-10.94A3 3 0 1119.5 7.372L8.552 18.32m.009-.01l-.01.01m5.699-9.941l-7.81 7.81a1.5 1.5 0 002.112 2.13" /></svg>
                     </button>
                     {attachOpen && (<>
                       {/* Xaricə klik — menyu bağlansın */}
                       <div className="fixed inset-0 z-[15]" onClick={() => setAttachOpen(false)} />
-                      <div className="absolute bottom-12 left-0 bg-card border border-card-border rounded-xl p-1.5 space-y-0.5 z-20 shadow-lg">
+                      <div className="absolute bottom-[3.4rem] left-0 bg-card border border-card-border rounded-2xl p-1.5 space-y-0.5 z-20 shadow-xl">
                         {/* Kamera AYRICA sətirdir: Android-də adi şəkil seçimi
                             birbaşa qalereyanı açır, kamera çıxmır. */}
                         <button onClick={() => { setAttachOpen(false); cameraInputRef.current?.click(); }} className="flex items-center gap-2 px-3 py-2 rounded-lg hover:bg-input-bg text-sm w-full whitespace-nowrap">📷 Kamera</button>
@@ -1866,24 +1869,24 @@ export default function ChatApp({ side = false }: { side?: boolean }) {
                       </div>
                     </>)}
                     {/* Emoji seçici */}
-                    <button onClick={() => { setEmojiOpen((v) => !v); setAttachOpen(false); }} title="Emoji" className="w-10 h-10 rounded-xl bg-input-bg border border-input-border flex items-center justify-center shrink-0 text-muted hover:text-orange-500 transition-colors">
+                    <button onClick={() => { setEmojiOpen((v) => !v); setAttachOpen(false); }} title="Emoji" aria-label="Emoji" className="chat-tool">
                       <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M15.182 15.182a4.5 4.5 0 01-6.364 0M9 9.75h.008v.008H9V9.75zm.375 0a.375.375 0 11-.75 0 .375.375 0 01.75 0zm5.625 0h.008v.008H15V9.75zm.375 0a.375.375 0 11-.75 0 .375.375 0 01.75 0zM21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
                     </button>
                     {emojiOpen && (<>
                       <div className="fixed inset-0 z-[15]" onClick={() => setEmojiOpen(false)} />
-                      <div className="absolute bottom-12 right-2 bg-card border border-card-border rounded-xl p-2 z-20 shadow-lg grid grid-cols-8 gap-0.5 w-[280px] max-w-[calc(100vw-2rem)] max-h-52 overflow-y-auto">
+                      <div className="absolute bottom-[3.4rem] left-0 bg-card border border-card-border rounded-2xl p-2 z-20 shadow-xl grid grid-cols-8 gap-0.5 w-[280px] max-w-[calc(100vw-2rem)] max-h-52 overflow-y-auto">
                         {CHAT_EMOJIS.map((e) => (
                           <button key={e} onClick={() => addEmoji(e)} className="w-8 h-8 rounded-lg hover:bg-input-bg text-xl flex items-center justify-center">{e}</button>
                         ))}
                       </div>
                     </>)}
-                    <input ref={inputRef} value={newMsg} onChange={(e) => { setNewMsg(e.target.value); emitTyping(); }} onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); handleSend(); } }} placeholder={t("messagePlaceholder")} className="flex-1 min-w-0 px-5 py-3 bg-input-bg border border-input-border rounded-full text-base sm:text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-orange-500/40 placeholder-muted-foreground" />
+                    <input ref={inputRef} value={newMsg} onChange={(e) => { setNewMsg(e.target.value); emitTyping(); }} onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); handleSend(); } }} placeholder={t("messagePlaceholder")} className="chat-input" />
                     {newMsg.trim() || editingMsg ? (
-                      <button onClick={handleSend} disabled={sending} aria-label="Göndər" className="w-11 h-11 rounded-full bg-gradient-to-r from-orange-500 to-orange-600 text-white flex items-center justify-center shrink-0 disabled:opacity-50 hover:brightness-110 active:scale-95 transition">
+                      <button onClick={handleSend} disabled={sending} aria-label="Göndər" className="chat-send">
                         <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7" /></svg>
                       </button>
                     ) : (
-                      <button onClick={startVoice} title="Səs mesajı" className="w-11 h-11 rounded-full bg-gradient-to-r from-orange-500 to-orange-600 text-white flex items-center justify-center shrink-0" aria-label="Səs mesajı">
+                      <button onClick={startVoice} title="Səs mesajı" className="chat-send is-mic" aria-label="Səs mesajı">
                         <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M12 15a3.5 3.5 0 003.5-3.5v-5a3.5 3.5 0 10-7 0v5A3.5 3.5 0 0012 15z" /><path fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" d="M19 11.5a7 7 0 01-14 0M12 18.5V22M8.5 22h7" /></svg>
                       </button>
                     )}

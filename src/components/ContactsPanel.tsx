@@ -99,7 +99,7 @@ export default function ContactsPanel({ onMessage, onPending, showAdd, onShowAdd
   return (
     <div className="modern-page flex flex-col h-full">
       {/* ── Başlıq zolağı ── */}
-      <div className="p-3 pb-2 space-y-2.5 border-b border-card-border">
+      <div className="p-3 pb-2 space-y-2.5">
         {/* Əlavə formu */}
         {showAdd && (
           <div className="rounded-2xl border border-card-border bg-input-bg/40 p-3 space-y-2">
@@ -127,7 +127,7 @@ export default function ContactsPanel({ onMessage, onPending, showAdd, onShowAdd
         <div className="relative flex-1 min-w-0">
           <Ico.Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-muted pointer-events-none" />
           <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Ad və ya nömrə axtar…"
-            className="w-full pl-9 pr-8 py-2.5 bg-input-bg border border-input-border rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[var(--brand-to)]/30" />
+            className="w-full h-10 pl-9 pr-8 bg-input-bg border border-input-border rounded-full text-sm focus:outline-none focus:ring-2 focus:ring-[var(--brand-to)]/30" />
           {search && (
             <button onClick={() => setSearch("")} aria-label="Təmizlə" className="absolute right-2 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full bg-card text-muted flex items-center justify-center">
               <Ico.Close className="w-3.5 h-3.5" />
@@ -141,10 +141,10 @@ export default function ContactsPanel({ onMessage, onPending, showAdd, onShowAdd
         </div>
 
         {/* Süzgəc */}
-        <div className="seg-tabs" role="tablist" aria-label="Kontakt süzgəci">
+        <div className="flex items-center gap-1.5 flex-wrap" role="tablist" aria-label="Kontakt süzgəci">
           {([["ALL", "Hamısı", contacts.length], ["ON", "Platformada", onCount], ["OFF", "Qeydiyyatsız", offCount]] as [Filter, string, number][]).map(([k, label, n]) => (
-            <button key={k} onClick={() => setFilter(k)} role="tab" aria-selected={filter === k} className={`seg-tab ${filter === k ? "is-active" : ""}`}>
-              {label}<span className={`ml-1 text-[10px] ${filter === k ? "opacity-80" : "text-muted"}`}>{n}</span>
+            <button key={k} onClick={() => setFilter(k)} role="tab" aria-selected={filter === k} className={`px-3 py-1 rounded-full text-xs font-semibold border transition-colors ${filter === k ? "bg-[var(--brand-soft)] text-[var(--brand-to)] border-transparent" : "border-card-border text-muted hover:text-foreground"}`}>
+              {label} · {n}
             </button>
           ))}
         </div>
@@ -163,17 +163,17 @@ export default function ContactsPanel({ onMessage, onPending, showAdd, onShowAdd
         ) : (
           groups.map(([letter, list]) => (
             <div key={letter}>
-              <p className="sticky top-0 z-[1] px-4 py-1 text-[10px] font-bold tracking-[.14em] text-[var(--brand-to)] bg-card/95 backdrop-blur border-b border-card-border/50">{letter}</p>
+              <p className="sticky top-0 z-[1] px-5 pt-2 pb-1 text-[11px] font-bold text-muted bg-card/95 backdrop-blur">{letter}</p>
               {list.map((c) => (
-                <div key={c.id} className="group px-3 py-2.5 border-b border-card-border/40 hover:bg-[var(--brand-soft)]/60 transition-colors">
+                <div key={c.id} className="group mx-1.5 my-0.5 px-2.5 py-2 rounded-2xl hover:bg-input-bg transition-colors">
                   <div className="flex items-center gap-3">
                     {/* Avatar — qeydiyyatlıdırsa şəkli/brend, yoxsa boz baş hərflər */}
                     <span className="relative shrink-0">
                       {c.user?.avatar ? (
                         // eslint-disable-next-line @next/next/no-img-element
-                        <img src={imgUrl(c.user.avatar)} alt={c.name} className="w-11 h-11 rounded-2xl object-cover" />
+                        <img src={imgUrl(c.user.avatar)} alt={c.name} className="w-12 h-12 rounded-full object-cover" />
                       ) : (
-                        <span className={`w-11 h-11 rounded-2xl flex items-center justify-center text-white font-bold text-sm ${c.user ? "bg-gradient-to-br from-[var(--brand-from)] to-[var(--brand-to)]" : "bg-gradient-to-br from-slate-400 to-slate-500"}`}>
+                        <span className={`w-12 h-12 rounded-full flex items-center justify-center text-white font-bold text-sm ${c.user ? "bg-gradient-to-br from-[var(--brand-from)] to-[var(--brand-to)]" : "bg-gradient-to-br from-slate-400 to-slate-500"}`}>
                           {initials(c.name)}
                         </span>
                       )}
@@ -188,11 +188,11 @@ export default function ContactsPanel({ onMessage, onPending, showAdd, onShowAdd
                           className="w-full px-2 py-1 bg-card border border-[var(--brand-to)]/40 rounded-lg text-sm font-semibold focus:outline-none" />
                       ) : (
                         <p className="flex items-center gap-1.5 min-w-0">
-                          <span className="text-sm font-semibold truncate">{c.name}</span>
+                          <span className="text-[15px] font-semibold leading-tight truncate">{c.name}</span>
                           {!c.user && <span className="shrink-0 px-1.5 py-px rounded-md bg-amber-500/15 text-amber-700 text-[9.5px] font-bold" title="Qeydiyyatsız — yazdıqlarınız qoşulanda çatacaq">⏳</span>}
                         </p>
                       )}
-                      <p className="text-[11.5px] text-muted truncate font-mono">{c.phone || "nömrə gizlidir"}</p>
+                      <p className="text-[13px] text-muted truncate mt-0.5">{c.phone || (c.user ? "tradixai-da" : "nömrə gizlidir")}</p>
                     </div>
 
                     <div className="flex items-center gap-1 shrink-0">
@@ -200,12 +200,12 @@ export default function ContactsPanel({ onMessage, onPending, showAdd, onShowAdd
                         <>
                           {onMessage && (
                             <button onClick={() => onMessage(c.user)} title="Mesaj yaz"
-                              className="w-9 h-9 bg-[var(--brand-soft)] text-[var(--brand-to)] flex items-center justify-center hover:bg-gradient-to-br hover:from-[var(--brand-from)] hover:to-[var(--brand-to)] hover:text-white transition-colors">
+                              className="w-9 h-9 rounded-full bg-[var(--brand-soft)] text-[var(--brand-to)] flex items-center justify-center hover:bg-[var(--brand-to)] hover:text-white transition-colors">
                               <Ico.Chat className="w-[18px] h-[18px]" />
                             </button>
                           )}
                           <Link href={`/seller/${c.user.id}`} title="Profilə bax"
-                            className="w-9 h-9 rounded-xl bg-input-bg text-muted flex items-center justify-center hover:text-[var(--brand-to)]">
+                            className="w-9 h-9 rounded-full text-muted flex items-center justify-center hover:text-[var(--brand-to)] hover:bg-card">
                             <Ico.User className="w-[18px] h-[18px]" />
                           </Link>
                         </>
@@ -213,12 +213,12 @@ export default function ContactsPanel({ onMessage, onPending, showAdd, onShowAdd
                         <>
                           {onPending && (
                             <button onClick={() => onPending({ name: c.name, phone: c.phone })} title="Mesaj yaz / Rəy istə — qeydiyyatdan keçəndə çatacaq"
-                              className="w-9 h-9 bg-[var(--brand-soft)] text-[var(--brand-to)] flex items-center justify-center hover:bg-gradient-to-br hover:from-[var(--brand-from)] hover:to-[var(--brand-to)] hover:text-white transition-colors">
+                              className="w-9 h-9 rounded-full bg-[var(--brand-soft)] text-[var(--brand-to)] flex items-center justify-center hover:bg-[var(--brand-to)] hover:text-white transition-colors">
                               <Ico.Chat className="w-[18px] h-[18px]" />
                             </button>
                           )}
                           <a href={`tel:${c.phone.replace(/\s/g, "")}`} title="Zəng et"
-                            className="w-9 h-9 rounded-xl bg-input-bg text-muted flex items-center justify-center hover:text-[var(--brand-to)]">
+                            className="w-9 h-9 rounded-full text-muted flex items-center justify-center hover:text-[var(--brand-to)] hover:bg-card">
                             <Ico.Phone className="w-[17px] h-[17px]" />
                           </a>
                         </>
