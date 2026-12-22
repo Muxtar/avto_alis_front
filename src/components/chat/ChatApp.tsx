@@ -127,6 +127,7 @@ export default function ChatApp({ side = false }: { side?: boolean }) {
   const [hasMore, setHasMore] = useState(false);
   const [loadingMore, setLoadingMore] = useState(false);
   const [sideTab, setSideTab] = useState<"chats" | "contacts" | "calls" | "status">("chats");
+  const [contactAdd, setContactAdd] = useState(false);   // «Yeni kontakt» forması (Kontaktlar bölməsi)
   const [statusUnseen, setStatusUnseen] = useState(0);   // baxılmamış statusu olan şəxslərin sayı
   // ── ZƏNGLƏR sekməsi (WhatsApp üslubu): 1:1 zəng tarixçəsi.
   const [calls, setCalls] = useState<any[]>([]);
@@ -1357,10 +1358,12 @@ export default function ChatApp({ side = false }: { side?: boolean }) {
             <div className="flex items-center gap-2 px-1 py-1">
               <p className="font-extrabold text-xl tracking-tight flex-1 truncate">{sideTab === "contacts" ? "Kontaktlar" : sideTab === "calls" ? "Zənglər" : sideTab === "status" ? "Status" : "Söhbətlər"}</p>
               <div className="relative">
-                <button onClick={() => setNewMenuOpen((v) => !v)} title="Yeni"
-                  aria-expanded={newMenuOpen}
+                {/* Kontaktlar bölməsində «+» birbaşa yeni kontakt formasını açır; digərlərində menyu. */}
+                <button onClick={() => (sideTab === "contacts" ? setContactAdd((v) => !v) : setNewMenuOpen((v) => !v))}
+                  title={sideTab === "contacts" ? (contactAdd ? "Bağla" : "Yeni kontakt") : "Yeni"}
+                  aria-expanded={sideTab === "contacts" ? contactAdd : newMenuOpen}
                   className="w-9 h-9 rounded-full text-white cta-gradient flex items-center justify-center hover:brightness-110 active:scale-95 transition shadow-sm">
-                  <Ico.Plus className="w-5 h-5" />
+                  <Ico.Plus className={`w-5 h-5 transition-transform ${sideTab === "contacts" && contactAdd ? "rotate-45" : ""}`} />
                 </button>
                 {newMenuOpen && (
                   <>
@@ -1475,14 +1478,8 @@ export default function ChatApp({ side = false }: { side?: boolean }) {
               onMessage={(u) => { setSideTab("chats"); openChat({ type: "direct", id: u.id, name: u.name || "", avatar: u.avatar, segment: "PERSONAL", key: `${u.id}:PERSONAL` }); }} />
           ) : sideTab === "contacts" ? (
             <div className="relative flex-1 min-h-0 flex flex-col">
-              <ContactsPanel onMessage={(u) => openChat({ type: "direct", id: u.id, name: u.name, segment: "PERSONAL", key: `${u.id}:PERSONAL` })}
+              <ContactsPanel showAdd={contactAdd} onShowAdd={setContactAdd} onMessage={(u) => openChat({ type: "direct", id: u.id, name: u.name, segment: "PERSONAL", key: `${u.id}:PERSONAL` })}
                 onPending={(c) => openChat(pendingChat({ kind: "phone", phone: c.phone, name: c.name }))} />
-              {/* WhatsApp üslubunda üzən "+" — yeni kontakt/qrup. Kontaktlar
-                  siyahısı uzun olanda da həmişə əlçatan qalır. */}
-              <button onClick={openGroupModal} title="Yeni qrup / kontakt"
-                className="absolute bottom-4 right-4 w-12 h-12 rounded-full text-white cta-gradient shadow-lg shadow-black/20 flex items-center justify-center hover:brightness-110 active:scale-95 transition">
-                <Ico.Plus className="w-6 h-6" />
-              </button>
             </div>
           ) : sideTab === "calls" ? (
             <div className="flex-1 overflow-y-auto">

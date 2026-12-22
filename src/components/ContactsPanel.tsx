@@ -13,7 +13,10 @@ type Filter = "ALL" | "ON" | "OFF";
 
 const initials = (n: string) => n.split(" ").map((w) => w[0]).join("").slice(0, 2).toUpperCase();
 
-export default function ContactsPanel({ onMessage, onPending }: {
+export default function ContactsPanel({ onMessage, onPending, showAdd, onShowAdd }: {
+  /** «Yeni kontakt» forması açıqdırmı — «+» düyməsi çatın başlığındadır. */
+  showAdd: boolean;
+  onShowAdd: (open: boolean) => void;
   onMessage?: (user: { id: number; name: string; avatar?: string | null }) => void;
   /** Qeydiyyatsız nömrəyə yaz — mesajlar qeydiyyata qədər gözləyir. */
   onPending?: (c: { name: string; phone: string }) => void;
@@ -25,7 +28,6 @@ export default function ContactsPanel({ onMessage, onPending }: {
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [busy, setBusy] = useState(false);
-  const [showAdd, setShowAdd] = useState(false);
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState<Filter>("ALL");
   const [editId, setEditId] = useState<number | null>(null);
@@ -50,7 +52,7 @@ export default function ContactsPanel({ onMessage, onPending }: {
     setBusy(true);
     try {
       const r = await fetch(`${API}/me/contacts`, { method: "POST", headers, body: JSON.stringify({ name, phone }) }).then((x) => x.json());
-      if (r.success) { toast(r.contact?.user ? "Kontakt əlavə olundu — platformadadır ✓" : "Kontakt əlavə olundu ✓", "success"); setName(""); setPhone(""); setShowAdd(false); load(); }
+      if (r.success) { toast(r.contact?.user ? "Kontakt əlavə olundu — platformadadır ✓" : "Kontakt əlavə olundu ✓", "success"); setName(""); setPhone(""); onShowAdd(false); load(); }
       else toast(r.message || "Xəta", "error");
     } catch { toast("Xəta baş verdi", "error"); } finally { setBusy(false); }
   };
@@ -98,21 +100,6 @@ export default function ContactsPanel({ onMessage, onPending }: {
     <div className="modern-page flex flex-col h-full">
       {/* ── Başlıq zolağı ── */}
       <div className="p-3 pb-2 space-y-2.5 border-b border-card-border">
-        <div className="brand-band rounded-2xl px-4 py-3 flex items-center gap-3">
-          <span className="w-10 h-10 rounded-xl bg-white/15 ring-1 ring-white/25 flex items-center justify-center shrink-0">
-            <Ico.Users className="w-5 h-5" />
-          </span>
-          <div className="flex-1 min-w-0">
-            <p className="brand-band-kicker">tradixai · kontaktlar</p>
-            <p className="text-[15px] font-bold leading-tight">{contacts.length} kontakt</p>
-            <p className="text-[11px] opacity-85">{onCount} platformada · {offCount} qeydiyyatsız</p>
-          </div>
-          <button onClick={() => setShowAdd((v) => !v)} aria-expanded={showAdd}
-            className="shrink-0 h-9 px-3 bg-white text-[var(--brand-to)] text-xs font-bold flex items-center gap-1 shadow-md hover:brightness-95">
-            {showAdd ? <Ico.Close className="w-4 h-4" /> : <Ico.Plus className="w-4 h-4" />}{showAdd ? "Bağla" : "Yeni"}
-          </button>
-        </div>
-
         {/* Əlavə formu */}
         {showAdd && (
           <div className="rounded-2xl border border-card-border bg-input-bg/40 p-3 space-y-2">
@@ -165,7 +152,7 @@ export default function ContactsPanel({ onMessage, onPending }: {
           <div className="px-6 py-10 text-center">
             <span className="mx-auto mb-3 w-14 h-14 rounded-2xl bg-[var(--brand-soft)] text-[var(--brand-to)] flex items-center justify-center"><Ico.Users className="w-7 h-7" /></span>
             <p className="text-sm font-semibold">{contacts.length === 0 ? "Hələ kontakt yoxdur" : "Uyğun kontakt tapılmadı"}</p>
-            <p className="text-xs text-muted mt-1">{contacts.length === 0 ? "«Yeni» düyməsi ilə nömrə əlavə edin." : "Axtarışı və ya süzgəci dəyişin."}</p>
+            <p className="text-xs text-muted mt-1">{contacts.length === 0 ? "Yuxarıdakı «+» ilə nömrə əlavə edin." : "Axtarışı və ya süzgəci dəyişin."}</p>
           </div>
         ) : (
           groups.map(([letter, list]) => (
