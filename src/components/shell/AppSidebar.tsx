@@ -8,13 +8,11 @@ import { usePathname } from "next/navigation";
 import { useAuth } from "@/lib/AuthContext";
 import Avatar from "@/components/Avatar";
 import NotificationBell from "@/components/NotificationBell";
-import { useLanguage } from "@/lib/LanguageContext";
 import type { Locale } from "@/lib/translations";
-import { useTheme } from "@/lib/ThemeContext";
 
 export const LANGS: { code: Locale; label: string }[] = [{ code: "az", label: "AZ" }, { code: "ru", label: "RU" }, { code: "en", label: "EN" }];
 
-// Profil menyusu — üç qrup. Üst başlıq geniş ekranda yoxdur, hər şey buradadır.
+// Hesab menyusunun üç qrupu — Profil səhifəsindəki hesab menyusu (MobileAccountMenu) göstərir.
 export const GROUPS: { title: string; items: { href: string; label: string }[] }[] = [
   { title: "Sorğularım", items: [
     { href: "/sorgu", label: "Göndərdiyim sorğular" },
@@ -58,12 +56,7 @@ const Svg = ({ d }: { d: React.ReactNode }) => (
 
 export default function AppSidebar() {
   const pathname = usePathname() || "/";
-  const { unreadMessages, user, logout } = useAuth();
-  const { locale, setLocale } = useLanguage();
-  const { theme, toggleTheme } = useTheme();
-  const [menuOpen, setMenuOpen] = useState(false);
-  const [admin, setAdmin] = useState(false);
-  useEffect(() => { const id = setTimeout(() => { try { setAdmin(!!localStorage.getItem("adminToken")); } catch { /* storage bağlı */ } }, 0); return () => clearTimeout(id); }, []);
+  const { unreadMessages, user } = useAuth();
   const [aiTab, setAiTab] = useState(false);   // çat səhifəsində AI söhbəti açıqdır (?chat=ai ilə gəlinib)
 
   useEffect(() => {
@@ -100,53 +93,12 @@ export default function AppSidebar() {
         ))}
         <div className="mt-auto flex flex-col items-center gap-1">
           <NotificationBell rail />
-          <button type="button" onClick={() => setMenuOpen((v) => !v)} aria-expanded={menuOpen} title="Profil və ayarlar" className={item(menuOpen || pathname.startsWith("/profile"))}>
+          {/* Profil və ayarlar digər bölmələr kimi sağdakı əsas hissədə açılır (/profile). */}
+          <Link href="/profile" title="Profil və ayarlar" aria-current={pathname.startsWith("/profile") ? "page" : undefined} className={item(pathname.startsWith("/profile"))}>
             <Avatar name={user?.name} src={(user as { avatar?: string | null } | null)?.avatar} className="w-8 h-8" rounded="rounded-full" textClassName="text-[11px]" />
             <span>Profil</span>
-          </button>
+          </Link>
         </div>
-        {menuOpen && (
-          <>
-            <div className="fixed inset-0 z-40" onClick={() => setMenuOpen(false)} />
-            <div className="umenu fixed left-[5rem] bottom-3 w-[300px] z-50 text-foreground">
-              <div className="brand-band px-4 py-3">
-                <p className="font-bold text-[15px] leading-tight truncate">{user?.name}</p>
-                <p className="text-xs opacity-85">tradixai hesabı</p>
-              </div>
-              <div className="py-1.5">
-                {GROUPS.map((g) => (
-                  <div key={g.title}>
-                    <p className="umenu-head">{g.title}</p>
-                    {g.items.map((x) => (
-                      <Link key={x.href} href={x.href} onClick={() => setMenuOpen(false)} className="umenu-item">{x.label}</Link>
-                    ))}
-                  </div>
-                ))}
-                {(admin || (user as { role?: string } | null)?.role === "ADMIN") && (
-                  <Link href="/admin" onClick={() => setMenuOpen(false)} className="umenu-item font-semibold text-[var(--brand-to)]">Admin panel</Link>
-                )}
-                <p className="umenu-head">Ayarlar</p>
-                <div className="flex items-center justify-between gap-2 px-[18px] py-1.5 text-[13.5px]">
-                  <span>Görünüş</span>
-                  <button type="button" onClick={toggleTheme} suppressHydrationWarning className="h-8 px-3 rounded-full border border-card-border text-xs font-bold hover:bg-input-bg">
-                    {theme === "dark" ? "Tünd → Açıq" : "Açıq → Tünd"}
-                  </button>
-                </div>
-                <div className="flex items-center justify-between gap-2 px-[18px] py-1.5 text-[13.5px]">
-                  <span>Dil</span>
-                  <span className="flex gap-1" translate="no">
-                    {LANGS.map((l) => (
-                      <button key={l.code} type="button" onClick={() => setLocale(l.code)} aria-pressed={locale === l.code}
-                        className={`h-8 px-3 rounded-full text-xs font-bold ${locale === l.code ? "bg-foreground text-background" : "border border-card-border hover:bg-input-bg"}`}>{l.label}</button>
-                    ))}
-                  </span>
-                </div>
-                <div className="umenu-sep" />
-                <button type="button" onClick={() => { setMenuOpen(false); logout(); }} className="umenu-item umenu-logout w-full">Çıxış</button>
-              </div>
-            </div>
-          </>
-        )}
       </nav>
 
     </aside>
