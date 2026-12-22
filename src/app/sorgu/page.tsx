@@ -160,8 +160,8 @@ function Hub() {
   // Yığcam keçid: «Gedən / Gələn». Gedən tabında sorğu pəncərəsinin ilk sətrində durur ki, xəritəni aşağı salmasın.
   const tabs = (
     <div role="tablist" className="w-fit flex gap-0.5 p-0.5 rounded-full border border-card-border bg-card">
-      {head("outgoing", "Gedən")}
-      {head("incoming", "Gələn", newCount)}
+      {head("outgoing", "Sorğu göndər")}
+      {head("incoming", "Gələn sorğular", newCount)}
     </div>
   );
 

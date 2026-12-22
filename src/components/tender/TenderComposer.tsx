@@ -12,11 +12,11 @@ import Link from "next/link";
 import { DURATION_PRESETS, money, type TenderCardData, type TenderKind } from "@/lib/tender";
 
 type Mode = "BUY" | "SELL" | "BOOKING" | "RESERVE";
-const MODES: { id: Mode; label: string; find: string; ask: string; send: string }[] = [
-  { id: "BUY", label: "Almaq", find: "Nə axtarırsınız? məs. aptek, telefon mağazası", ask: "məs. Samsung S24 Ultra, 256 GB", send: "Sorğunu göndər" },
-  { id: "SELL", label: "Satmaq", find: "Malınızı kim alsın? məs. telefon mağazası", ask: "məs. iPhone 15 Pro 128 GB", send: "Satışa çıxar" },
-  { id: "BOOKING", label: "Bron", find: "Harada bron edək? məs. restoran, bərbər", ask: "məs. 4 nəfərlik masa", send: "Bron sorğusunu göndər" },
-  { id: "RESERVE", label: "Rezerv", find: "Hansı mağazada saxlasınlar? məs. idman mağazası", ask: "məs. Nike Air Max, 42 ölçü", send: "Rezerv sorğusunu göndər" },
+const MODES: { id: Mode; label: string; hint: string; find: string; ask: string; send: string }[] = [
+  { id: "BUY", label: "Almaq", hint: "Mal və ya xidmət axtarıram — yerlər mənə qiymət yazsın", find: "Nə axtarırsınız? məs. aptek, telefon mağazası", ask: "məs. Samsung S24 Ultra, 256 GB", send: "Sorğunu göndər" },
+  { id: "SELL", label: "Satmaq", hint: "Malımı satıram — alan yerlər mənə qiymət versin", find: "Malınızı kim alsın? məs. telefon mağazası", ask: "məs. iPhone 15 Pro 128 GB", send: "Satışa çıxar" },
+  { id: "BOOKING", label: "Bron", hint: "Masa, usta və ya salon üçün vaxt tuturam", find: "Harada bron edək? məs. restoran, bərbər", ask: "məs. 4 nəfərlik masa", send: "Bron sorğusunu göndər" },
+  { id: "RESERVE", label: "Rezerv", hint: "Malı mənim üçün saxlasınlar — gəlib götürəcəyəm", find: "Hansı mağazada saxlasınlar? məs. idman mağazası", ask: "məs. Nike Air Max, 42 ölçü", send: "Rezerv sorğusunu göndər" },
 ];
 const RADII = [3, 5, 10, 25];
 const EXAMPLES = ["aptek", "telefon mağazası", "restoran", "avtoservis", "mebel", "gül mağazası"];
@@ -330,14 +330,22 @@ export default function TenderComposer({ onCreated, lead }: {
   return (
     <div className="w-full">
       {/* Sorğunun növü — «Almaq» əsasdır, qalanları sakit görünür */}
+      {/* İlk sətir: səhifənin «Sorğu göndər / Gələn sorğular» keçidi; kompüterdə sağda sorğunun növü */}
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
         {lead}
-      <div className="ml-auto flex flex-wrap items-center gap-1" role="tablist" aria-label="Sorğunun növü">
-        {MODES.map((m) => (
-          <button key={m.id} type="button" role="tab" aria-selected={mode === m.id} onClick={() => switchMode(m.id)}
-            className={`h-8 px-3 rounded-full text-sm transition ${mode === m.id ? "font-bold border border-card-border bg-card shadow-sm" : "text-muted hover:text-foreground"}`}>{m.label}</button>
-        ))}
+        <div className="ml-auto hidden lg:flex items-center gap-1" role="tablist" aria-label="Sorğunun növü">
+          <span className="mr-1 text-sm text-muted">Sorğunun növü:</span>
+          {MODES.map((m) => (
+            <button key={m.id} type="button" role="tab" aria-selected={mode === m.id} onClick={() => switchMode(m.id)} title={m.hint}
+              className={`h-8 px-3 rounded-full text-sm transition ${mode === m.id ? "font-bold border border-card-border bg-card shadow-sm" : "text-muted hover:text-foreground"}`}>{m.label}</button>
+          ))}
+        </div>
       </div>
+
+      {/* Telefonda: bir cümlə ilə nə etmək lazım olduğu (kompüterdə bunu soldakı üç addım deyir) */}
+      <div className="mt-3 lg:hidden">
+        <h2 className="text-xl font-extrabold tracking-tight">Nə lazımdır?</h2>
+        <p className="mt-0.5 text-sm text-muted">Axtarın, xəritədə yerləri seçin və hamısına bir sorğu göndərin.</p>
       </div>
 
       {/* Axtarış sətri: nə · harada */}
@@ -366,22 +374,38 @@ export default function TenderComposer({ onCreated, lead }: {
         )}
       </div>
 
+      {/* Telefonda: sorğunun növü — başlıqlı, dörd bərabər düymə və seçilənin izahı */}
+      <div className="mt-3 lg:hidden">
+        <p className="text-sm font-semibold">Sorğunun növü</p>
+        <div className="tx-seg mt-1 grid grid-cols-4 gap-1 p-1 bg-input-bg border border-card-border" role="tablist" aria-label="Sorğunun növü">
+          {MODES.map((m) => (
+            <button key={m.id} type="button" role="tab" aria-selected={mode === m.id} onClick={() => switchMode(m.id)}
+              className={`h-9 text-sm font-bold transition ${mode === m.id ? "bg-card text-foreground shadow-sm" : "text-muted"}`}>{m.label}</button>
+          ))}
+        </div>
+        <p className="mt-1 text-xs text-muted">{info.hint}</p>
+      </div>
+
       {/* Nümunələr və kateqoriya ilə seçim */}
-      <div className="mt-2 flex flex-wrap items-center gap-1.5 text-sm">
+      <div className="mt-3 flex items-center gap-1.5 text-sm overflow-x-auto lg:flex-wrap lg:overflow-visible [scrollbar-width:none]">
+        {!q && !categories.length && <span className="shrink-0 text-muted">Məsələn:</span>}
         {!q && !categories.length && EXAMPLES.map((x) => (
-          <button key={x} type="button" onClick={() => setTerm(x)} className="h-8 px-3 rounded-full bg-input-bg text-sm hover:bg-[var(--brand-from)]/10 transition">{x}</button>
+          <button key={x} type="button" onClick={() => setTerm(x)} className="shrink-0 h-8 px-3 rounded-full bg-input-bg text-sm whitespace-nowrap hover:bg-[var(--brand-from)]/10 transition">{x}</button>
         ))}
         {categories.map((c) => (
-          <button key={c} type="button" onClick={() => setCategories(categories.filter((x) => x !== c))} className="inline-flex h-8 items-center gap-1 px-3 rounded-full bg-[var(--brand-from)]/10 text-sm font-semibold">
+          <button key={c} type="button" onClick={() => setCategories(categories.filter((x) => x !== c))} className="shrink-0 inline-flex h-8 items-center gap-1 px-3 rounded-full bg-[var(--brand-from)]/10 text-sm font-semibold whitespace-nowrap">
             <span className="truncate max-w-[14rem]">{c}</span><span aria-hidden>✕</span>
           </button>
         ))}
-        <button type="button" onClick={() => setShowCats((v) => !v)} aria-expanded={showCats} className="h-8 px-2 text-sm font-bold text-[var(--brand-to)] hover:underline">
+        <button type="button" onClick={() => setShowCats((v) => !v)} aria-expanded={showCats}
+          className="shrink-0 h-8 px-3 rounded-full border border-card-border text-sm font-semibold whitespace-nowrap hover:border-[var(--brand-from)] transition">
           {showCats ? "Kateqoriyaları gizlət" : "Kateqoriya ilə seç"}
         </button>
-        <Link href={ready?.total && ready.q === q ? `/elanlar?search=${encodeURIComponent(q)}` : "/elanlar"} className="ml-auto h-8 inline-flex items-center px-2 text-sm font-bold text-[var(--brand-to)] hover:underline">
-          {ready?.total && ready.q === q ? `Bazarda ${ready.total} hazır elan var →` : "Bazara keç →"}
-        </Link>
+        {ready && ready.total > 0 && ready.q === q && (
+          <Link href={`/elanlar?search=${encodeURIComponent(q)}`} className="shrink-0 lg:ml-auto h-8 inline-flex items-center px-2 text-sm font-bold whitespace-nowrap text-[var(--brand-to)] hover:underline">
+            Bazarda {ready.total} hazır elan var →
+          </Link>
+        )}
       </div>
       {showCats && stage !== "form" && (
         <div className="mt-2 rounded-2xl border border-card-border bg-card p-3">

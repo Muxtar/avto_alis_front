@@ -72,6 +72,8 @@ export default function Navbar() {
   // Bazar (alış-veriş) səhifələri — Kataloq, axtarış, seçilmişlər və səbət yalnız bunlarda görünür.
   const pathname = usePathname() || "";
   const bazar = BAZAR_PATHS.some((p) => pathname === p || pathname.startsWith(`${p}/`));
+  const section = bazar ? "bazar" : pathname.startsWith("/messages") ? "messages" : pathname.startsWith("/sorgu") ? "sorgu" : "";
+  const [addOpen, setAddOpen] = useState(false);   // Bazar zolağında «Elan yerləşdir» menyusu
   const [langOpen, setLangOpen] = useState(false);
   const [mobLangOpen, setMobLangOpen] = useState(false);
   const [receiptOpen, setReceiptOpen] = useState(false);
@@ -387,6 +389,18 @@ export default function Navbar() {
 
             </div>{/* sol qrup sonu */}
 
+            {/* Ümumi keçidlər — hər səhifədə eyni: Sorğu (ana səhifə), Bazar, AI köməkçi, Mesajlar.
+                Telefonda bunlar aşağı paneldədir (MobileBottomNav). */}
+            <nav className="hidden md:flex order-2 items-center gap-1 text-sm" aria-label="Əsas bölmələr">
+              <Link href="/sorgu" aria-current={section === "sorgu" ? "page" : undefined} className={`nav-pill font-semibold ${section === "sorgu" ? "text-white bg-white/10" : "text-white/85"}`}>Sorğu</Link>
+              <Link href="/elanlar" aria-current={bazar ? "page" : undefined} className={`nav-pill font-semibold ${bazar ? "text-white bg-white/10" : "text-white/85"}`}>Bazar</Link>
+              <button type="button" onClick={() => window.dispatchEvent(new Event("toggle-inquiry-chat"))} className="nav-pill font-semibold text-white/85">AI köməkçi</button>
+              <Link href={isLoggedIn ? "/messages" : "/"} aria-current={section === "messages" ? "page" : undefined} className={`nav-pill font-semibold inline-flex items-center gap-1.5 ${section === "messages" ? "text-white bg-white/10" : "text-white/85"}`}>
+                Mesajlar
+                {isLoggedIn && unreadMessages > 0 && <span className="min-w-[18px] h-[18px] px-1 rounded-full bg-red-500 text-white text-[11px] font-bold inline-flex items-center justify-center">{unreadMessages > 99 ? "99+" : unreadMessages}</span>}
+              </Link>
+            </nav>
+
 
             {/* Sağ: bildiriş / seçilmişlər / səbət / istifadəçi.
                 Telefonda ml-auto ilə sağa yaslanır (axtarış alt sətrə düşür);
@@ -396,6 +410,34 @@ export default function Navbar() {
                 ekranda sığmayanda bütöv qrup aşağı sürüşürdü). Dar ekranda ikonlar
                 kiçilir — bax globals.css → «dar telefon». */}
             <div className="nav-icons order-3 flex-1 basis-0 min-w-0 sm:flex-none sm:basis-auto sm:shrink-0 sm:ml-auto flex items-center justify-end gap-0.5 sm:gap-2">
+              {/* Tema və dil — kompüterdə (telefonda aşağıdakı kompakt dil seçicisi var) */}
+              <div className="hidden md:flex items-center gap-1 text-[13px]">
+              {/* Theme */}
+              <button onClick={toggleTheme} suppressHydrationWarning className="nav-pill text-white/85" title={mounted ? (theme === "dark" ? "Light" : "Dark") : ""}>
+                {!mounted ? null : theme === "dark" ? (
+                  <svg className="w-4 h-4 text-yellow-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" /></svg>
+                ) : (
+                  <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" /></svg>
+                )}
+              </button>
+              {/* Language */}
+              <div ref={langRef} className="relative">
+                <button onClick={() => setLangOpen(!langOpen)} className="nav-pill flex items-center gap-1.5 text-white/85">
+                  <span>{current.flag}</span><span className="font-medium">{current.label}</span>
+                  <svg className={`w-3 h-3 transition-transform ${langOpen ? "rotate-180" : ""}`} fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" /></svg>
+                </button>
+                {langOpen && (
+                  <div className="absolute right-0 mt-2 w-32 bg-card text-foreground border border-card-border rounded-xl shadow-xl overflow-hidden z-50">
+                    {languages.map((lang) => (
+                      <button key={lang.code} onClick={() => { setLocale(lang.code); setLangOpen(false); }}
+                        className={`w-full flex items-center gap-3 px-3 py-2.5 text-sm transition-colors ${locale === lang.code ? "bg-input-bg text-foreground" : "hover:bg-input-bg text-foreground"}`}>
+                        <span>{lang.flag}</span><span className="font-medium">{lang.label}</span>
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+              </div>
               {/* Dil — telefonda alt naviqasiya sətri (md:block) gizlidir, orada
                   seçici görünmür; ona görə telefonda burada kompakt seçici var. */}
               {/* Öz düyməmiz (brauzerin <select>-i yox): dar ekranda sistem seçicisi sıxılır,
@@ -646,49 +688,6 @@ export default function Navbar() {
           </div>
         </div>
       </div>
-      {/* ── Alt naviqasiya sətri (Amazon üslubu) ── */}
-      <div className="nav-sub hidden md:block relative z-20 text-white/90">
-        <div className="page-wrap">
-          <div className="flex items-center justify-between h-10 text-[13px]">
-            <div className="flex items-center gap-1 -ml-2.5">
-              <Link href="/sorgu" aria-current={!bazar ? "page" : undefined} className={`nav-pill font-semibold ${bazar ? "text-white/85" : "text-white bg-white/10"}`}>Sorğu</Link>
-              <Link href="/elanlar" aria-current={bazar ? "page" : undefined} className={`nav-pill font-semibold ${bazar ? "text-white bg-white/10" : "text-white/85"}`}>Bazar</Link>
-              <Link href="/locations" className="nav-pill text-white/85">📍 {t("browseByLocation")}</Link>
-              <Link href="/elanlar?type=GROUP_BUY" className="nav-pill text-white/85">👥 Birgə alış</Link>
-              {isLoggedIn && <Link href="/consultations" className="nav-pill text-white/85">🗣️ Konsultasiya</Link>}
-              {isLoggedIn && <button type="button" onClick={() => window.dispatchEvent(new Event("toggle-inquiry-chat"))} className="nav-pill text-white/85 font-medium">✨ AI Köməkçi</button>}
-            </div>
-            <div className="flex items-center gap-3">
-              {/* Theme */}
-              <button onClick={toggleTheme} suppressHydrationWarning className="nav-pill text-white/85" title={mounted ? (theme === "dark" ? "Light" : "Dark") : ""}>
-                {!mounted ? null : theme === "dark" ? (
-                  <svg className="w-4 h-4 text-yellow-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" /></svg>
-                ) : (
-                  <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" /></svg>
-                )}
-              </button>
-              {/* Language */}
-              <div ref={langRef} className="relative">
-                <button onClick={() => setLangOpen(!langOpen)} className="nav-pill flex items-center gap-1.5 text-white/85">
-                  <span>{current.flag}</span><span className="font-medium">{current.label}</span>
-                  <svg className={`w-3 h-3 transition-transform ${langOpen ? "rotate-180" : ""}`} fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" /></svg>
-                </button>
-                {langOpen && (
-                  <div className="absolute right-0 mt-2 w-32 bg-card text-foreground border border-card-border rounded-xl shadow-xl overflow-hidden z-50">
-                    {languages.map((lang) => (
-                      <button key={lang.code} onClick={() => { setLocale(lang.code); setLangOpen(false); }}
-                        className={`w-full flex items-center gap-3 px-3 py-2.5 text-sm transition-colors ${locale === lang.code ? "bg-input-bg text-foreground" : "hover:bg-input-bg text-foreground"}`}>
-                        <span>{lang.flag}</span><span className="font-medium">{lang.label}</span>
-                      </button>
-                    ))}
-                  </div>
-                )}
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-
       {/* ── Bazar zolağı — Kataloq, axtarış, seçilmişlər və səbət YALNIZ Bazar səhifələrində görünür.
           Əsas səhifə sorğu panelidir, ona görə bu elementlər əsas başlıqda yoxdur. ── */}
       {bazar && (
@@ -916,11 +915,41 @@ export default function Navbar() {
                   <span className="text-[13px] font-bold hidden sm:inline">{t("cart")}</span>
                 </Link>
               )}
+              {/* Elan yerləşdir — Bazara aiddir (əvvəl telefonda aşağı paneldə «+» idi) */}
+              <div className="relative">
+                <button type="button" onClick={() => setAddOpen((v) => !v)} aria-expanded={addOpen} title="Elan yerləşdir"
+                  className="nav-glass h-10 px-2.5 sm:px-3.5 rounded-xl inline-flex items-center gap-1.5 text-sm font-bold text-white">
+                  <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" /></svg>
+                  <span className="hidden lg:inline">Elan yerləşdir</span>
+                </button>
+                {addOpen && (
+                  <>
+                    <div className="fixed inset-0 z-40" onClick={() => setAddOpen(false)} />
+                    <div className="absolute right-0 mt-2 w-60 bg-card text-foreground border border-card-border rounded-2xl shadow-2xl overflow-hidden z-50">
+                      {[
+                        { href: "/account?new=1&mode=voen", t: "Sahibkar", d: "Kartla ödəniş" },
+                        { href: "/account?new=1&mode=novoen", t: "Fərdi", d: "Birbaşa əlaqə" },
+                        { href: "/reklam?new=1", t: "Reklam ver", d: "Bazarın ana səhifəsində göstər" },
+                      ].map((x) => (
+                        <Link key={x.href} href={isLoggedIn ? x.href : "/"} onClick={() => setAddOpen(false)} className="block px-4 py-3 text-sm hover:bg-input-bg border-b border-card-border last:border-b-0">
+                          <span className="font-semibold block">{x.t}</span>
+                          <span className="text-xs text-muted">{x.d}</span>
+                        </Link>
+                      ))}
+                    </div>
+                  </>
+                )}
+              </div>
             </div>
+          </div>
+          <div className="flex items-center gap-1 -ml-2.5 pb-1.5 text-[13px]">
+            <Link href="/locations" className="nav-pill text-white/85">Xəritə üzrə axtarış</Link>
+            <Link href="/elanlar?type=GROUP_BUY" className="nav-pill text-white/85">Birgə alış</Link>
           </div>
         </div>
       </div>
       )}
+
       {receiptOpen && <ReceiptScanner onClose={() => setReceiptOpen(false)} />}
       {/* Sosial profilə mesaj — admin panelə düşür, admin əl ilə çatdırır */}
     </header>
