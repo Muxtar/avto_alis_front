@@ -1,5 +1,6 @@
 "use client";
 import { useState, useEffect, useRef, useCallback } from "react";
+import AIAssistant from "@/app/ai/page";
 import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
@@ -107,6 +108,8 @@ export default function MessagesPage() {
   const router = useRouter();
   const [directConvs, setDirectConvs] = useState<any[]>([]);
   const [groups, setGroups] = useState<any[]>([]);
+  // AI köməkçi siyahıda adi söhbət kimi durur; seçiləndə sağda AI söhbəti açılır.
+  const [aiOpen, setAiOpen] = useState(false);
   const [active, setActive] = useState<any>(null); // { type:'direct'|'group', id, name, phone?, partnerType?, memberCount? }
   const [messages, setMessages] = useState<any[]>([]);
   const [newMsg, setNewMsg] = useState("");
@@ -627,12 +630,33 @@ export default function MessagesPage() {
       .catch(() => { toast(t('error'), 'error'); });
   };
 
+  // Sol menyu zolağı (AppSidebar) ilə əlaqə: «AI köməkçi» / «Söhbətlər» basılanda səhifə yenidən yüklənmir.
+  useEffect(() => {
+    const on = (e: Event) => {
+      const d = (e as CustomEvent).detail;
+      if (d === "ai") { setActive(null); setAiOpen(true); }
+      else if (d === "list") setAiOpen(false);
+    };
+    window.addEventListener("chat-open", on);
+    return () => window.removeEventListener("chat-open", on);
+  }, []);
+  useEffect(() => {
+    window.dispatchEvent(new CustomEvent("chat-ai-open", { detail: aiOpen && !active }));
+    return () => { window.dispatchEvent(new CustomEvent("chat-ai-open", { detail: false })); };
+  }, [aiOpen, active]);
+
   // Deep-link: /messages?chat=<userId>&name=<ad> → birbaşa həmin söhbəti aç
   // (məs. sifariş səhifəsindən "Satıcıya mesaj" düyməsi).
   const deepLinkedRef = useRef(false);
   useEffect(() => {
     if (!isLoggedIn || deepLinkedRef.current) return;
     const sp = new URLSearchParams(window.location.search);
+    if (sp.get("chat") === "ai") {
+      deepLinkedRef.current = true;
+      setTimeout(() => setAiOpen(true), 0);
+      window.history.replaceState({}, "", window.location.pathname);
+      return;
+    }
     const chatId = parseInt(sp.get("chat") || "");
     if (chatId > 0) {
       deepLinkedRef.current = true;
@@ -640,7 +664,7 @@ export default function MessagesPage() {
       // BUSINESS verir; verilməsə birləşik görünüş açılır (köhnə linklər).
       const seg = sp.get("seg") === "BUSINESS" ? "BUSINESS" as Seg : undefined;
       openChat({ type: "direct", id: chatId, name: sp.get("name") || "", segment: seg, key: `${chatId}:${seg || "ALL"}` });
-      window.history.replaceState({}, "", "/messages"); // geri qayıdanda təkrar açılmasın
+      window.history.replaceState({}, "", window.location.pathname); // geri qayıdanda təkrar açılmasın
     }
     // eslint-disable-next-line
   }, [isLoggedIn]);
@@ -990,7 +1014,7 @@ export default function MessagesPage() {
     const cid = parseInt(sp.get("consult") || "");
     if (!(cid > 0)) return;
     const paid = sp.get("paid");
-    window.history.replaceState({}, "", "/messages");
+    window.history.replaceState({}, "", window.location.pathname);
     setSegTab("PAID");
     if (paid === "success") toast("Ödəniş qəbul edildi ✓", "success");
     else if (paid) toast("Ödəniş tamamlanmadı — təklif göndərilmədi", "error");
@@ -1304,7 +1328,7 @@ export default function MessagesPage() {
         {/* Sol panel */}
         {/* Sol panel — masaüstündə daha geniş: söhbət sətrində məhsul adı,
             son mesaj və satıcı adı sığsın deyə 320px azlıq edirdi. */}
-        <div className={`${active ? 'hidden sm:flex' : 'flex'} flex-col w-full sm:w-80 lg:w-96 xl:w-[26rem] border-r border-card-border shrink-0`}>
+        <div className={`${active || aiOpen ? 'hidden sm:flex' : 'flex'} flex-col w-full sm:w-80 lg:w-96 xl:w-[23rem] border-r border-card-border shrink-0`}>
           <div className={`p-2 border-b border-card-border ${searchFill ? "flex-1 min-h-0 flex flex-col" : ""}`}>
             {/* Başlıq sətri — WhatsApp üslubu: solda bölmənin adı, sağda "+".
                 Əvvəl burada "Mesajlar / Kontaktlar" adlı iki tab vardı; söz
@@ -1477,6 +1501,15 @@ export default function MessagesPage() {
             </div>
           ) : (
           <div className={searchFill ? "hidden" : "flex-1 overflow-y-auto"}>
+            {/* AI köməkçi — siyahının başında adi söhbət kimi */}
+            <button type="button" onClick={() => { setActive(null); setAiOpen(true); }}
+              className={`w-full flex items-center gap-3 px-3 py-2.5 border-b border-card-border/30 text-left transition-colors ${aiOpen && !active ? "bg-[var(--brand-soft)]" : "hover:bg-input-bg/50"}`}>
+              <span className="w-11 h-11 shrink-0 rounded-xl brand-gradient text-white flex items-center justify-center text-lg" aria-hidden>✨</span>
+              <span className="min-w-0 flex-1">
+                <span className="block font-semibold text-sm truncate">AI köməkçi</span>
+                <span className="block text-xs text-muted truncate">Sualınızı yazın — kömək edim</span>
+              </span>
+            </button>
             {/* ── Peşə qrupları: qoşulma / çıxma təklifləri ── */}
             {segTab !== "PAID" && proInfo && (proInfo.leaveSuggestions?.length > 0 || proInfo.joinable?.some((j: any) => !j.optedOut)) && (
               <div className="m-2 rounded-2xl overflow-hidden border border-[var(--brand-to)]/25">
@@ -1594,7 +1627,7 @@ export default function MessagesPage() {
         </div>
 
         {/* Chat sahəsi */}
-        <div className={`${active ? 'flex' : 'hidden sm:flex'} flex-col flex-1 min-w-0 min-h-0`}>
+        <div className={`${active || aiOpen ? 'flex' : 'hidden sm:flex'} flex-col flex-1 min-w-0 min-h-0`}>
           {active ? (
             <>
               {/* Seçim rejimi — başlığın yerinə «N seçildi» paneli (WhatsApp kimi). */}
@@ -1844,6 +1877,20 @@ export default function MessagesPage() {
                 )}
                 {uploadingMedia && <p className="text-[11px] text-muted mt-1">📤 Yüklənir…</p>}
               </div>
+            </>
+          ) : aiOpen ? (
+            <>
+              <div className="flex items-center gap-3 px-3 h-14 border-b border-card-border shrink-0">
+                <button onClick={() => setAiOpen(false)} title="Geri" className="sm:hidden w-9 h-9 -ml-1 rounded-lg text-muted hover:bg-input-bg flex items-center justify-center">
+                  <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24"><path d="M15 19l-7-7 7-7" /></svg>
+                </button>
+                <span className="w-10 h-10 rounded-xl brand-gradient text-white flex items-center justify-center text-lg" aria-hidden>✨</span>
+                <div className="min-w-0">
+                  <p className="font-bold text-sm leading-tight">AI köməkçi</p>
+                  <p className="text-xs text-muted">həmişə onlayn</p>
+                </div>
+              </div>
+              <div className="flex-1 min-h-0 overflow-y-auto"><AIAssistant /></div>
             </>
           ) : (
             // Söhbət seçilməyib — boş ekran əvəzinə izahlı vəziyyət.

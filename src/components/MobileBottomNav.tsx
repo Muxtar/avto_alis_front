@@ -6,9 +6,9 @@ import { useLanguage } from "@/lib/LanguageContext";
 
 /**
  * Bottom navigation bar shown only on mobile (< md):
- * Bazar · Mesajlar · Sorğu (mərkəzi böyük, ana səhifə) · AI · Profil.
+ * Söhbətlər (ana səhifə) · Sorğu · Bazar · AI · Profil.
  *  - «Elan əlavə et» burada yoxdur: Bazara aiddir, Bazar zolağındadır (Navbar).
- *  - AI düyməsi qlobal InquiryChatbot-u açır.
+ *  - AI çatda adi söhbət kimi açılır (/?chat=ai).
  * Hidden on desktop (md+) so the existing top navbar remains primary.
  */
 // Bazar (alış-veriş) səhifələri — Navbar-dakı siyahı ilə eynidir.
@@ -54,19 +54,16 @@ export default function MobileBottomNav() {
     </svg>
   );
   const SearchIcon = (
-    <svg className="w-6 h-6" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
+    <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
   );
+  const chat = pathname === "/" || !!pathname?.startsWith("/messages");
   const bazar = BAZAR.some((p) => pathname === p || pathname?.startsWith(`${p}/`));
 
   return (
     <>
       <nav className="bottom-nav md:hidden" aria-label="bottom-nav">
-        <Link href="/elanlar" className={bazar ? "active" : ""}>
-          <span className="relative">{BagIcon}</span>
-          <span>Bazar</span>
-        </Link>
-
-        <Link href={isLoggedIn ? "/messages" : "/giris"} className={isActive("/messages") ? "active" : ""}>
+        {/* Söhbətlər — ana səhifə */}
+        <Link href={isLoggedIn ? "/" : "/giris"} className={chat ? "active" : ""} onClick={() => window.dispatchEvent(new CustomEvent("chat-open", { detail: "list" }))}>
           <span className="relative">
             {MsgIcon}
             {isLoggedIn && unreadMessages > 0 && (
@@ -75,19 +72,23 @@ export default function MobileBottomNav() {
               </span>
             )}
           </span>
-          <span>Mesajlar</span>
+          <span>Söhbətlər</span>
         </Link>
 
-        {/* Sorğu — ana səhifə, mərkəzdə iri */}
-        <Link href="/sorgu" className="flex flex-col items-center justify-center" aria-label="Sorğu" aria-current={isActive("/sorgu") ? "page" : undefined}>
-          <span className="-mt-5 w-12 h-12 brand-gradient rounded-full flex items-center justify-center text-white shadow-lg shadow-orange-500/30">{SearchIcon}</span>
-          <span className={`text-[10px] mt-0.5 ${isActive("/sorgu") ? "font-bold" : "text-muted"}`}>Sorğu</span>
+        <Link href="/sorgu" className={isActive("/sorgu") ? "active" : ""}>
+          <span className="relative">{SearchIcon}</span>
+          <span>Sorğu</span>
         </Link>
 
-        <button type="button" onClick={() => window.dispatchEvent(new Event("toggle-inquiry-chat"))} aria-label={t("aiChatNav") || "AI Söhbət"}>
+        <Link href="/elanlar" className={bazar ? "active" : ""}>
+          <span className="relative">{BagIcon}</span>
+          <span>Bazar</span>
+        </Link>
+
+        <Link href={isLoggedIn ? "/?chat=ai" : "/giris"} aria-label={t("aiChatNav") || "AI Söhbət"} onClick={() => window.dispatchEvent(new CustomEvent("chat-open", { detail: "ai" }))}>
           <span className="relative">{ChatIcon}</span>
           <span>AI</span>
-        </button>
+        </Link>
 
         <Link href={isLoggedIn ? "/profile" : "/giris"} className={isActive("/profile") ? "active" : ""}>
           <span className="relative">{ProfileIcon}</span>

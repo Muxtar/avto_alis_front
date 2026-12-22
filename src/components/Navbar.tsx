@@ -72,7 +72,7 @@ export default function Navbar() {
   // Bazar (alış-veriş) səhifələri — Kataloq, axtarış, seçilmişlər və səbət yalnız bunlarda görünür.
   const pathname = usePathname() || "";
   const bazar = BAZAR_PATHS.some((p) => pathname === p || pathname.startsWith(`${p}/`));
-  const section = bazar ? "bazar" : pathname.startsWith("/messages") ? "messages" : pathname.startsWith("/sorgu") ? "sorgu" : "";
+  const section = bazar ? "bazar" : pathname === "/" || pathname.startsWith("/messages") ? "messages" : pathname.startsWith("/sorgu") ? "sorgu" : "";
   const [addOpen, setAddOpen] = useState(false);   // Bazar zolağında «Elan yerləşdir» menyusu
   const [langOpen, setLangOpen] = useState(false);
   const [mobLangOpen, setMobLangOpen] = useState(false);
@@ -391,11 +391,11 @@ export default function Navbar() {
 
             {/* Ümumi keçidlər — hər səhifədə eyni: Sorğu (ana səhifə), Bazar, AI köməkçi, Mesajlar.
                 Telefonda bunlar aşağı paneldədir (MobileBottomNav). */}
-            <nav className="hidden md:flex order-2 items-center gap-1 text-sm" aria-label="Əsas bölmələr">
+            <nav className={`hidden md:flex ${isLoggedIn ? "xl:hidden" : ""} order-2 items-center gap-1 text-sm`} aria-label="Əsas bölmələr">
               <Link href="/sorgu" aria-current={section === "sorgu" ? "page" : undefined} className={`nav-pill font-semibold ${section === "sorgu" ? "text-white bg-white/10" : "text-white/85"}`}>Sorğu</Link>
               <Link href="/elanlar" aria-current={bazar ? "page" : undefined} className={`nav-pill font-semibold ${bazar ? "text-white bg-white/10" : "text-white/85"}`}>Bazar</Link>
-              <button type="button" onClick={() => window.dispatchEvent(new Event("toggle-inquiry-chat"))} className="nav-pill font-semibold text-white/85">AI köməkçi</button>
-              <Link href={isLoggedIn ? "/messages" : "/giris"} aria-current={section === "messages" ? "page" : undefined} className={`nav-pill font-semibold inline-flex items-center gap-1.5 ${section === "messages" ? "text-white bg-white/10" : "text-white/85"}`}>
+              <Link href={isLoggedIn ? "/?chat=ai" : "/giris"} className="nav-pill font-semibold text-white/85">AI köməkçi</Link>
+              <Link href={isLoggedIn ? "/" : "/giris"} aria-current={section === "messages" ? "page" : undefined} className={`nav-pill font-semibold inline-flex items-center gap-1.5 ${section === "messages" ? "text-white bg-white/10" : "text-white/85"}`}>
                 Mesajlar
                 {isLoggedIn && unreadMessages > 0 && <span className="min-w-[18px] h-[18px] px-1 rounded-full bg-red-500 text-white text-[11px] font-bold inline-flex items-center justify-center">{unreadMessages > 99 ? "99+" : unreadMessages}</span>}
               </Link>
