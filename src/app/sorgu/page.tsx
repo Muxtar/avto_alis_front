@@ -163,12 +163,13 @@ function Hub() {
         <div className="mt-6 mx-auto max-w-7xl grid grid-cols-[minmax(0,1fr)] gap-6 items-start">
           {/* SOL: sorğu pəncərəsi */}
           <div className="rounded-3xl border border-card-border bg-card/60 p-4 sm:p-6">
-            <h1 className="text-xl sm:text-2xl font-extrabold tracking-tight">Sorğunuzu yazın</h1>
-            <p className="mt-1 mb-5 text-sm text-muted">Yeri seçin, obyektləri xəritədə işarələyin və sorğunu göndərin — cavablar aşağıdakı «Cavablar» panelində görünür.</p>
+            <h1 className="mb-3 text-xl sm:text-2xl font-extrabold tracking-tight">Axtarın, seçin, sorğu göndərin</h1>
             <TenderComposer onCreated={(id) => { setPicked(id); load(); }} />
           </div>
           {/* SAĞ: gələn cavablar */}
-          <RepliesPanel tenders={isLoggedIn ? outRows : []} selected={selected} onSelect={setPicked} onChanged={load} />
+          <div id="cavablar" className="scroll-mt-36">
+            <RepliesPanel tenders={isLoggedIn ? outRows : []} selected={selected} onSelect={setPicked} onChanged={load} />
+          </div>
         </div>
       ) : (
         <section className="mt-6 mx-auto max-w-7xl rounded-3xl border border-card-border bg-card/60 shadow-sm overflow-hidden">

@@ -46,9 +46,21 @@ function Fit({ points, me }: { points: MapPoint[]; me?: { latitude: number; long
   return null;
 }
 
-/** Obyektlərin xəritəsi: nöqtəyə toxunanda obyekt işarələnir / işarəsi götürülür. */
-export default function ObjectPickMap({ points, picked, onToggle, me, radiusKm }: {
-  points: MapPoint[]; picked: string[]; onToggle: (key: string) => void;
+/** Qab ölçüsü dəyişəndə (telefonda Xəritə/Siyahı keçidi, forma açılanda) xəritə özünü yenidən ölçür. */
+function Resize() {
+  const map = useMap();
+  useEffect(() => {
+    const el = map.getContainer();
+    const ro = new ResizeObserver(() => map.invalidateSize());
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [map]);
+  return null;
+}
+
+/** Yerlərin xəritəsi: nöqtəyə toxunanda həmin yerin kartı açılır (seçim kartdakı düymə ilədir). */
+export default function ObjectPickMap({ points, picked, onOpen, active, me, radiusKm }: {
+  points: MapPoint[]; picked: string[]; onOpen: (key: string) => void; active?: string | null;
   /** «Mənə yaxın» rejimində istifadəçinin yeri və axtarış radiusu. */
   me?: { latitude: number; longitude: number } | null; radiusKm?: number;
 }) {
@@ -59,12 +71,13 @@ export default function ObjectPickMap({ points, picked, onToggle, me, radiusKm }
         <AttributionControl prefix={false} />
         <TileLayer attribution="&copy; OpenStreetMap contributors" url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" />
         <Fit points={points} me={me} />
+        <Resize />
         {me && radiusKm ? <Circle center={[me.latitude, me.longitude]} radius={radiusKm * 1000} pathOptions={{ color: PIN_COLORS.me, weight: 1, fillOpacity: 0.05 }} /> : null}
         {me && <Marker position={[me.latitude, me.longitude]} icon={ME} interactive={false} />}
         {points.map((p) => (
-          <Marker key={p.key} position={[p.latitude, p.longitude]} zIndexOffset={on.has(p.key) ? 1000 : p.google ? 0 : 500}
-            icon={p.google ? (on.has(p.key) ? ICON?.googlePicked : ICON?.google) : (on.has(p.key) ? ICON?.sitePicked : ICON?.site)} eventHandlers={{ click: () => onToggle(p.key) }}>
-            <Tooltip direction="top" offset={[0, -14]}>{p.name}{p.google ? " · Google — saytda yoxdur" : " · saytda qeydiyyatlı, sorğu birbaşa gedir"}</Tooltip>
+          <Marker key={p.key} position={[p.latitude, p.longitude]} zIndexOffset={p.key === active ? 2000 : on.has(p.key) ? 1000 : p.google ? 0 : 500}
+            icon={p.google ? (on.has(p.key) ? ICON?.googlePicked : ICON?.google) : (on.has(p.key) ? ICON?.sitePicked : ICON?.site)} eventHandlers={{ click: () => onOpen(p.key) }}>
+            <Tooltip direction="top" offset={[0, -14]}>{p.name}</Tooltip>
           </Marker>
         ))}
       </MapContainer>
