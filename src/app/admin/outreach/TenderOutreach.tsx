@@ -18,7 +18,8 @@ const STATUS: Record<string, { label: string; cls: string }> = {
   SENT: { label: "Xəbər verildi", cls: "bg-green-500/10 text-green-600" },
   REJECTED: { label: "Bağlandı", cls: "bg-red-500/10 text-red-500" },
 };
-const VIA: Record<string, string> = { sms: "SMS", site: "nömrə saytdadır — bildiriş getdi" };
+const VIA: Record<string, string> = { sms: "SMS", site: "nömrə saytdadır — bildiriş getdi", manual: "əl ilə xəbər verildi" };
+interface Info { name: string | null; address: string | null; phone: string | null; website: string | null; mapsUrl: string | null; mobile: boolean; optedOut: boolean; }
 const when = (s: string | null) => (s ? new Date(s).toLocaleString("az-AZ", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }) : "");
 
 export default function TenderOutreach() {
@@ -28,6 +29,9 @@ export default function TenderOutreach() {
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState<number | null>(null);
   const [cfg, setCfg] = useState<{ sms: boolean; places: boolean } | null>(null);
+  // Mağazanın Google-dakı məlumatı — «Məlumatı göstər» basılanda soruşulur, bazaya yazılmır.
+  const [info, setInfo] = useState<Record<number, Info>>({});
+  const [infoBusy, setInfoBusy] = useState<number | null>(null);
 
   const H = () => ({ Authorization: `Bearer ${typeof window !== "undefined" ? localStorage.getItem("adminToken") : ""}`, "Content-Type": "application/json" });
   const load = useCallback(async (silent?: unknown) => {
@@ -42,7 +46,16 @@ export default function TenderOutreach() {
   useEffect(() => { const id = setTimeout(() => { load(); }, 0); return () => clearTimeout(id); }, [load]);
   useAdminLive(["outreach"], () => { load(true); });
 
-  const act = async (id: number, action: "send" | "reject") => {
+  const showInfo = async (id: number) => {
+    setInfoBusy(id);
+    try {
+      const r = await fetch(`${API}/admin/tender-outreach/${id}/info`, { headers: H() }).then((x) => x.json());
+      if (r.success && r.info) setInfo((m) => ({ ...m, [id]: r.info }));
+      else toast(r.message || "Məlumat alınmadı", "error");
+    } catch { toast("Xəta", "error"); } finally { setInfoBusy(null); }
+  };
+
+  const act = async (id: number, action: "send" | "reject" | "manual") => {
     setBusy(id);
     try {
       const r = await fetch(`${API}/admin/tender-outreach/${id}/${action}`, { method: "POST", headers: H(), body: "{}" }).then((x) => x.json());
@@ -54,8 +67,8 @@ export default function TenderOutreach() {
   return (
     <div className="space-y-3">
       <div className="rounded-xl border border-card-border bg-card px-4 py-3 text-[13px] leading-relaxed">
-        Alıcı sorğu göndərərkən <b>saytda qeydiyyatı olmayan</b> mağazanı seçib. «SMS göndər» basanda mağazanın nömrəsi Google-dan soruşulur və ona bir SMS gedir —
-        nömrə sizə də, alıcıya da göstərilmir. Bir mağazaya <b>7 gündə ən çox 1, ümumilikdə 2</b> SMS gedir; şəhər nömrəsi və imtina etmiş nömrələrə yazılmır.
+        Alıcı sorğu göndərərkən <b>saytda qeydiyyatı olmayan</b> mağazanı seçib. «Məlumatı göstər» mağazanın Google-dakı nömrəsini, ünvanını və saytını gətirir (yalnız sizə görünür, alıcıya yox).
+        «SMS göndər» həmin nömrəyə bir SMS göndərir. Bir mağazaya <b>7 gündə ən çox 1, ümumilikdə 2</b> SMS gedir; şəhər nömrəsi və imtina etmiş nömrələrə yazılmır.
         {cfg && (!cfg.sms || !cfg.places) && (
           <span className="block mt-1 font-semibold text-amber-600">
             {!cfg.places ? "Google açarı qoşulmayıb (GOOGLE_PLACES_API_KEY). " : ""}{!cfg.sms ? "SMS xidməti qoşulmayıb." : ""} Göndərmək hələ mümkün deyil.
@@ -86,6 +99,22 @@ export default function TenderOutreach() {
               <span className="text-muted"> · {it.tender.city} · {it.tender.categories.slice(0, 2).join(", ")}{it.tender.owner ? ` · alıcı: ${it.tender.owner.name}` : ""}</span>
               {!it.tender.open && <span className="ml-1 font-semibold text-red-500">· sorğu bağlanıb</span>}
             </p>
+            {info[it.id] ? (
+              <div className="mt-2 rounded-lg border border-card-border px-3 py-2 text-sm">
+                <p>
+                  <span className="text-muted">Nömrə: </span>
+                  {info[it.id].phone ? <a href={`tel:${info[it.id].phone!.replace(/[^\d+]/g, "")}`} className="font-bold hover:underline">{info[it.id].phone}</a> : <b>Google-da nömrə yoxdur</b>}
+                  {info[it.id].phone && !info[it.id].mobile && <span className="ml-2 text-xs font-semibold text-amber-600">mobil deyil — SMS getmir, zəng etmək olar</span>}
+                  {info[it.id].optedOut && <span className="ml-2 text-xs font-semibold text-red-500">imtina siyahısındadır</span>}
+                </p>
+                {info[it.id].address && <p><span className="text-muted">Ünvan: </span>{info[it.id].address}</p>}
+                {info[it.id].website && <p className="truncate"><span className="text-muted">Sayt: </span><a href={info[it.id].website!} target="_blank" rel="noopener noreferrer" className="font-semibold text-[var(--brand-to)] hover:underline">{info[it.id].website}</a></p>}
+              </div>
+            ) : (
+              <button onClick={() => showInfo(it.id)} disabled={infoBusy === it.id} className="mt-2 text-sm font-bold text-[var(--brand-to)] hover:underline disabled:opacity-60">
+                {infoBusy === it.id ? "Soruşulur…" : "Məlumatı göstər (nömrə, ünvan)"}
+              </button>
+            )}
             <pre className="mt-2 whitespace-pre-wrap break-words rounded-lg bg-input-bg px-3 py-2 text-xs font-sans">{it.text}</pre>
             {it.status === "PENDING" ? (
               <div className="mt-3 flex flex-wrap gap-2">
@@ -95,6 +124,8 @@ export default function TenderOutreach() {
                 </button>
                 <button onClick={() => act(it.id, "reject")} disabled={busy === it.id}
                   className="h-9 px-4 rounded-lg border border-card-border text-sm font-semibold hover:bg-input-bg disabled:opacity-60">Göndərmə</button>
+                <button onClick={() => act(it.id, "manual")} disabled={busy === it.id}
+                  className="h-9 px-4 rounded-lg border border-card-border text-sm font-semibold hover:bg-input-bg disabled:opacity-60">Özüm xəbər verdim</button>
               </div>
             ) : (
               <p className="mt-2 text-xs text-muted">

@@ -20,7 +20,7 @@ interface SiteObject {
   key: string; name: string; city: string; address: string | null;
   latitude: number | null; longitude: number | null; areas: string[]; personal: boolean;
 }
-interface GooglePlace { placeId: string; name: string; address: string | null; type: string | null; mapsUrl: string | null; }
+interface GooglePlace { placeId: string; name: string; address: string | null; type: string | null; mapsUrl: string | null; latitude: number | null; longitude: number | null; }
 
 const fold = (s: string) => s.toLowerCase().replace(/[əıöüşçğ]/g, (c) => ({ ə: "e", ı: "i", ö: "o", ü: "u", ş: "s", ç: "c", ğ: "g" })[c] || c).replace(/[^a-z0-9]+/g, " ").trim();
 
@@ -83,12 +83,19 @@ export default function TenderObjectPicker({ kind, catKey, city, onCity, allCoun
     if (pickedPlaces.length >= MAX_PLACES) return;
     onPlaces([...pickedPlaces, { placeId: p.placeId, name: p.name }]);
   };
-  const points: MapPoint[] = useMemo(
-    () => objects.filter((o) => o.latitude != null && o.longitude != null).map((o) => ({ key: o.key, name: o.name, latitude: o.latitude!, longitude: o.longitude! })),
-    [objects],
-  );
   // Saytda artıq olan obyekt Google siyahısında təkrar görünməsin.
   const extra = useMemo(() => { const names = new Set(objects.map((o) => fold(o.name))); return places.filter((p) => !names.has(fold(p.name))); }, [objects, places]);
+  // Xəritə: saytdakı obyektlər + saytda olmayanlar (narıncı). Nöqtəyə toxunmaq siyahıdakı işarə ilə eynidir.
+  const points: MapPoint[] = useMemo(() => [
+    ...objects.filter((o) => o.latitude != null && o.longitude != null).map((o) => ({ key: o.key, name: o.name, latitude: o.latitude!, longitude: o.longitude! })),
+    ...extra.filter((p) => p.latitude != null && p.longitude != null).map((p) => ({ key: `g:${p.placeId}`, name: p.name, latitude: p.latitude!, longitude: p.longitude!, google: true })),
+  ], [objects, extra]);
+  const mapPicked = useMemo(() => [...value, ...pickedPlaces.map((p) => `g:${p.placeId}`)], [value, pickedPlaces]);
+  const mapToggle = (key: string) => {
+    if (!key.startsWith("g:")) { toggle(key); return; }
+    const place = extra.find((p) => p.placeId === key.slice(2));
+    if (place && canInvite) togglePlace(place);
+  };
   const visiblePicked = objects.filter((o) => on.has(o.key)).length;
   const where = allCountry ? "Bütün ölkədə" : `${city} şəhərində`;
 
@@ -127,9 +134,9 @@ export default function TenderObjectPicker({ kind, catKey, city, onCity, allCoun
             {value.length > 0 && <button type="button" onClick={() => onChange([])} className="font-bold text-muted hover:text-foreground hover:underline">Seçimi təmizlə</button>}
           </div>
 
-          <div className="mt-2 grid grid-cols-[minmax(0,1fr)] @xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-2">
+          <div className="mt-2 grid grid-cols-[minmax(0,1fr)] @xl:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] gap-2">
             {/* Solda: siyahı */}
-            <div className="max-h-[22rem] overflow-y-auto rounded-xl border border-card-border">
+            <div className="max-h-[22rem] @xl:max-h-[32rem] overflow-y-auto rounded-xl border border-card-border">
               {objects.map((o) => (
                 <label key={o.key} className={`flex items-start gap-2.5 px-3 py-2.5 border-b border-card-border last:border-b-0 cursor-pointer transition ${on.has(o.key) ? "bg-[var(--brand-from)]/10" : "hover:bg-input-bg"}`}>
                   <input type="checkbox" checked={on.has(o.key)} onChange={() => toggle(o.key)} disabled={!on.has(o.key) && value.length >= MAX_PICKED} className="mt-0.5 w-4 h-4 shrink-0 accent-[var(--brand-from)]" />
@@ -168,11 +175,16 @@ export default function TenderObjectPicker({ kind, catKey, city, onCity, allCoun
               )}
             </div>
 
-            {/* Sağda: xəritə (yalnız saytdakı obyektlər) */}
-            <div className="h-56 @xl:h-[22rem]">
-              <ObjectPickMap points={points} picked={value} onToggle={toggle} />
+            {/* Sağda: xəritə — bənövşəyi: işarələnmiş, boz: saytdakı, narıncı: saytda olmayan */}
+            <div className="h-80 @xl:h-[32rem]">
+              <ObjectPickMap points={points} picked={mapPicked} onToggle={mapToggle} />
             </div>
           </div>
+          <p className="mt-1.5 flex flex-wrap gap-x-3 gap-y-0.5 text-[11px] text-muted">
+            <span><i className="inline-block w-2.5 h-2.5 rounded-full align-middle bg-[#7c3aed]" /> işarələnib</span>
+            <span><i className="inline-block w-2.5 h-2.5 rounded-full align-middle bg-[#64748b]" /> saytdakı obyekt</span>
+            {extra.length > 0 && <span><i className="inline-block w-2.5 h-2.5 rounded-full align-middle bg-[#f59e0b]" /> saytda qeydiyyatı yoxdur</span>}
+          </p>
         </>
       )}
     </div>
