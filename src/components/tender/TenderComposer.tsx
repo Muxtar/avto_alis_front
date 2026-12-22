@@ -181,7 +181,9 @@ export default function TenderComposer({ onCreated }: { onCreated?: (id: number)
   };
 
   return (
-    <form onSubmit={submit} className="w-full">
+    <form onSubmit={submit} className="w-full grid grid-cols-[minmax(0,1fr)] lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:grid-rows-[auto_1fr] gap-x-5 gap-y-4 items-start">
+      {/* SOL (yuxarı): növ, yer, tip */}
+      <div className="lg:col-start-1 lg:row-start-1">
       {/* Sorğunun növü */}
       <div className="tx-seg inline-grid grid-cols-4 gap-1 p-1 bg-input-bg border border-card-border max-w-full" role="tablist" aria-label="Sorğunun növü">
         {MODES.map((m) => (
@@ -224,13 +226,19 @@ export default function TenderComposer({ onCreated }: { onCreated?: (id: number)
         <StoreTypePicker value={categories} onChange={setCategories} max={TENDER_MAX_CATEGORIES} label="Mağaza tipləri" />
       </div>
 
-      {/* 3 · Xəritə: obyektləri işarələ */}
-      <p className={`${STEP} mt-4`}><span className={NUM}>3</span>Obyektləri işarələyin — tək-tək və ya hamısını</p>
-      <TenderObjectPicker kind={kind} catKey={catKey} city={city} allCountry={countrywide} near={near}
-        token={token} value={picked} onChange={setPicked} places={places} onPlaces={setPlaces} invite={buy} />
+      </div>
 
+      {/* SAĞ: xəritə — həmişə görünür (kompüterdə səhifə sürüşəndə yerində qalır); telefonda tipdən sonra gəlir */}
+      <div className="lg:col-start-2 lg:row-start-1 lg:row-span-2 lg:sticky lg:top-32">
+        <p className={`${STEP} mb-2`}><span className={NUM}>3</span>Obyektləri işarələyin — tək-tək və ya hamısını</p>
+        <TenderObjectPicker kind={kind} catKey={catKey} city={city} allCountry={countrywide} near={near}
+          token={token} value={picked} onChange={setPicked} places={places} onPlaces={setPlaces} invite={buy} />
+      </div>
+
+      {/* SOL (aşağı): sorğunun özü */}
+      <div className="lg:col-start-1 lg:row-start-2">
       {/* 4 · Sorğunun özü */}
-      <p className={`${STEP} mt-4`}><span className={NUM}>4</span>Sorğunuzu yazın</p>
+      <p className={STEP}><span className={NUM}>4</span>Sorğunuzu yazın</p>
       <div className="mt-2 flex items-center gap-2 h-14 px-4 rounded-2xl border border-card-border bg-card shadow-lg shadow-black/5 transition focus-within:border-[var(--brand-from)] focus-within:ring-4 focus-within:ring-[var(--brand-from)]/15">
         <input value={title} onChange={(e) => setTitle(e.target.value)} maxLength={140} autoComplete="off" aria-label="Sorğunun adı"
           onKeyDown={(e) => { if (e.key === "Enter") e.preventDefault(); }} placeholder={info.ask}
@@ -344,6 +352,7 @@ export default function TenderComposer({ onCreated }: { onCreated?: (id: number)
           : "Alıcılar qiymət verir. Vaxt bitəndə ən yaxşı 3 təklifdən birini özünüz seçirsiniz; seçməsəniz ən yüksək təklif qazanır."}
         {" "}Telefon nömrəniz göstərilmir.
       </p>
+      </div>
     </form>
   );
 }

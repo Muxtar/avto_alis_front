@@ -145,7 +145,7 @@ export default function TenderObjectPicker({ kind, catKey, city, allCountry, nea
   );
 
   return (
-    <div className="mt-3 rounded-2xl border border-card-border bg-card p-3">
+    <div className="rounded-2xl border border-card-border bg-card p-3">
       {/* Xəritənin üstündəki sətir: axtarış · Xəritə / Siyahı · hamısını işarələ */}
       <div className="flex flex-wrap items-center gap-2">
         <div className="flex flex-1 min-w-[12rem] items-center gap-2 h-10 px-3 rounded-xl border border-card-border bg-input-bg focus-within:border-[var(--brand-from)]">
@@ -166,14 +166,19 @@ export default function TenderObjectPicker({ kind, catKey, city, allCountry, nea
         )}
       </div>
 
-      {!ready ? (
-        <p className="mt-3 rounded-xl bg-input-bg px-3 py-6 text-center text-sm text-muted">Yuxarıda mağaza tipi seçin və ya burada obyekt adı yazın (məs. «aptek») — uyğun obyektlər xəritədə görünəcək.</p>
-      ) : view === "map" ? (
-        <div className="mt-2 h-[26rem] sm:h-[34rem] lg:h-[70vh] lg:min-h-[32rem]">
-          <ObjectPickMap points={points} picked={mapPicked} onToggle={mapToggle} me={near} radiusKm={near?.radiusKm} />
+      {view === "map" ? (
+        <div className="relative mt-2 h-[26rem] sm:h-[34rem] lg:h-[calc(100vh-24rem)] lg:min-h-[22rem]">
+          <ObjectPickMap points={ready ? points : []} picked={mapPicked} onToggle={mapToggle} me={near} radiusKm={near?.radiusKm} />
+          {!ready && (
+            <p className="pointer-events-none absolute inset-x-3 top-3 z-[500] mx-auto w-fit max-w-full rounded-xl bg-card/95 px-3 py-2 text-center text-xs font-semibold shadow-lg">
+              Mağaza tipi seçin və ya yuxarıda axtarın (məs. «aptek») — obyektlər xəritədə görünəcək
+            </p>
+          )}
         </div>
+      ) : !ready ? (
+        <p className="mt-2 rounded-xl bg-input-bg px-3 py-6 text-center text-sm text-muted">Mağaza tipi seçin və ya yuxarıda axtarın (məs. «aptek») — nəticələr burada görünəcək.</p>
       ) : (
-        <div className="mt-2 max-h-[70vh] overflow-y-auto rounded-2xl border border-card-border">
+        <div className="mt-2 max-h-[26rem] lg:max-h-[calc(100vh-24rem)] overflow-y-auto rounded-2xl border border-card-border">
           {site.map((o) => (
             <label key={o.key} className={`flex items-start gap-2.5 px-3 py-2.5 border-b border-card-border last:border-b-0 cursor-pointer transition ${on.has(o.key) ? "bg-[var(--brand-from)]/10" : "hover:bg-input-bg"}`}>
               <input type="checkbox" checked={on.has(o.key)} onChange={() => toggle(o.key)} disabled={!on.has(o.key) && value.length >= MAX_PICKED} className="mt-0.5 w-4 h-4 shrink-0 accent-[var(--brand-from)]" />
