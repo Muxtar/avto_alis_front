@@ -1353,46 +1353,10 @@ export default function ChatApp({ side = false }: { side?: boolean }) {
         {/* Sol panel — masaüstündə daha geniş: söhbət sətrində məhsul adı,
             son mesaj və satıcı adı sığsın deyə 320px azlıq edirdi. */}
         <div className={side ? "flex flex-col w-full min-w-0" : `${active || aiOpen ? 'hidden sm:flex' : 'flex'} flex-col w-full sm:w-80 lg:w-96 xl:w-[21rem] border-r border-card-border shrink-0`}>
-          <div className={`p-2 border-b border-card-border ${searchFill ? "flex-1 min-h-0 flex flex-col" : ""}`}>
-            {/* Başlıq sətri — WhatsApp üslubu: solda bölmənin adı, sağda "+".
-                Əvvəl burada "Mesajlar / Kontaktlar" adlı iki tab vardı; söz
-                yerinə "+" düyməsi qoyuldu, kontaktlar həmin menyudan açılır. */}
-            <div className="flex items-center gap-2 px-1 py-1">
-              <p className="font-extrabold text-xl tracking-tight flex-1 truncate">{sideTab === "contacts" ? "Kontaktlar" : sideTab === "calls" ? "Zənglər" : sideTab === "status" ? "Status" : "Söhbətlər"}</p>
-              <div className="relative">
-                {/* Kontaktlar bölməsində «+» birbaşa yeni kontakt formasını açır; digərlərində menyu. */}
-                <button onClick={() => (sideTab === "contacts" ? setContactAdd((v) => !v) : setNewMenuOpen((v) => !v))}
-                  title={sideTab === "contacts" ? (contactAdd ? "Bağla" : "Yeni kontakt") : "Yeni"}
-                  aria-expanded={sideTab === "contacts" ? contactAdd : newMenuOpen}
-                  className="w-9 h-9 rounded-full text-white cta-gradient flex items-center justify-center hover:brightness-110 active:scale-95 transition shadow-sm">
-                  <Ico.Plus className={`w-5 h-5 transition-transform ${sideTab === "contacts" && contactAdd ? "rotate-45" : ""}`} />
-                </button>
-                {newMenuOpen && (
-                  <>
-                    <div className="fixed inset-0 z-40" onClick={() => setNewMenuOpen(false)} />
-                    <div className="absolute right-0 mt-2 w-52 bg-card border border-card-border rounded-xl shadow-xl overflow-hidden z-50">
-                      <button onClick={() => { setNewMenuOpen(false); setSideTab("contacts"); }}
-                        className="w-full flex items-center gap-2.5 px-3 py-2.5 text-sm hover:bg-input-bg text-left">
-                        <Ico.Users className="w-4 h-4 text-muted" />Kontaktlar
-                      </button>
-                      <button onClick={() => { setNewMenuOpen(false); openGroupModal(); }}
-                        className="w-full flex items-center gap-2.5 px-3 py-2.5 text-sm hover:bg-input-bg text-left border-t border-card-border">
-                        <Ico.Plus className="w-4 h-4 text-muted" />Yeni qrup
-                      </button>
-                      {/* Toplu silmə — əvvəl söhbətləri yalnız bir-bir silmək olurdu. */}
-                      <button onClick={() => { setNewMenuOpen(false); deleteAllThreads(); }} disabled={wipeBusy}
-                        className="w-full flex items-center gap-2.5 px-3 py-2.5 text-sm hover:bg-red-500/10 text-red-500 text-left border-t border-card-border disabled:opacity-50">
-                        <Ico.Trash className="w-4 h-4" />
-                        {wipeBusy ? "silinir…" : segTab === "PAID" ? "Ödənişli söhbətləri sil" : "Ödənişsiz söhbətləri sil"}
-                      </button>
-                    </div>
-                  </>
-                )}
-              </div>
-            </div>
+          <div className={`px-2 pb-2 pt-1 border-b border-card-border ${searchFill ? "flex-1 min-h-0 flex flex-col" : ""}`}>
             {/* ── ƏSAS BÖLMƏLƏR: Söhbətlər / Zənglər (WhatsApp üslubu) ── */}
             {(
-              <div className="chat-sections mt-1" role="tablist" aria-label="Çat bölmələri">
+              <div className="chat-sections" role="tablist" aria-label="Çat bölmələri">
                 <button onClick={() => { if (sideTab === "calls") markCallsSeen(); setSideTab("chats"); }} role="tab" aria-selected={sideTab === "chats"}
                   className={`chat-section ${sideTab === "chats" ? "is-active" : ""}`}>
                   <Ico.Chat className="w-[18px] h-[18px]" />Söhbətlər
@@ -1468,6 +1432,30 @@ export default function ChatApp({ side = false }: { side?: boolean }) {
                       {s.label}{s.n > 0 ? ` · ${s.n > 99 ? "99+" : s.n}` : ""}
                     </button>
                   ))}
+                  {/* Başlıq sətri və «+» ləğv olundu — yeni qrup və toplu silmə bu menyudadır. */}
+                  <div className="relative ml-auto">
+                    <button onClick={() => setNewMenuOpen((v) => !v)} title="Daha çox" aria-label="Daha çox" aria-expanded={newMenuOpen}
+                      className="w-8 h-8 rounded-full text-muted hover:text-foreground hover:bg-input-bg flex items-center justify-center">
+                      <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24" aria-hidden><circle cx="5" cy="12" r="1.7" /><circle cx="12" cy="12" r="1.7" /><circle cx="19" cy="12" r="1.7" /></svg>
+                    </button>
+                {newMenuOpen && (
+                  <>
+                    <div className="fixed inset-0 z-40" onClick={() => setNewMenuOpen(false)} />
+                    <div className="absolute right-0 mt-2 w-52 bg-card border border-card-border rounded-xl shadow-xl overflow-hidden z-50">
+                      <button onClick={() => { setNewMenuOpen(false); openGroupModal(); }}
+                        className="w-full flex items-center gap-2.5 px-3 py-2.5 text-sm hover:bg-input-bg text-left">
+                        <Ico.Plus className="w-4 h-4 text-muted" />Yeni qrup
+                      </button>
+                      {/* Toplu silmə — əvvəl söhbətləri yalnız bir-bir silmək olurdu. */}
+                      <button onClick={() => { setNewMenuOpen(false); deleteAllThreads(); }} disabled={wipeBusy}
+                        className="w-full flex items-center gap-2.5 px-3 py-2.5 text-sm hover:bg-red-500/10 text-red-500 text-left border-t border-card-border disabled:opacity-50">
+                        <Ico.Trash className="w-4 h-4" />
+                        {wipeBusy ? "silinir…" : segTab === "PAID" ? "Ödənişli söhbətləri sil" : "Ödənişsiz söhbətləri sil"}
+                      </button>
+                    </div>
+                  </>
+                )}
+                  </div>
                 </div>}
               </>
             )}

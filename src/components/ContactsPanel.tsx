@@ -122,8 +122,9 @@ export default function ContactsPanel({ onMessage, onPending, showAdd, onShowAdd
           </div>
         )}
 
-        {/* Axtarış */}
-        <div className="relative">
+        {/* Axtarış + yeni kontakt */}
+        <div className="flex items-center gap-2">
+        <div className="relative flex-1 min-w-0">
           <Ico.Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-muted pointer-events-none" />
           <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Ad və ya nömrə axtar…"
             className="w-full pl-9 pr-8 py-2.5 bg-input-bg border border-input-border rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[var(--brand-to)]/30" />
@@ -132,6 +133,11 @@ export default function ContactsPanel({ onMessage, onPending, showAdd, onShowAdd
               <Ico.Close className="w-3.5 h-3.5" />
             </button>
           )}
+        </div>
+          <button onClick={() => onShowAdd(!showAdd)} title={showAdd ? "Bağla" : "Yeni kontakt"} aria-label={showAdd ? "Bağla" : "Yeni kontakt"} aria-expanded={showAdd}
+            className="shrink-0 w-10 h-10 rounded-full text-white cta-gradient flex items-center justify-center hover:brightness-110 active:scale-95 transition">
+            <Ico.Plus className={`w-5 h-5 transition-transform ${showAdd ? "rotate-45" : ""}`} />
+          </button>
         </div>
 
         {/* Süzgəc */}
@@ -152,7 +158,7 @@ export default function ContactsPanel({ onMessage, onPending, showAdd, onShowAdd
           <div className="px-6 py-10 text-center">
             <span className="mx-auto mb-3 w-14 h-14 rounded-2xl bg-[var(--brand-soft)] text-[var(--brand-to)] flex items-center justify-center"><Ico.Users className="w-7 h-7" /></span>
             <p className="text-sm font-semibold">{contacts.length === 0 ? "Hələ kontakt yoxdur" : "Uyğun kontakt tapılmadı"}</p>
-            <p className="text-xs text-muted mt-1">{contacts.length === 0 ? "Yuxarıdakı «+» ilə nömrə əlavə edin." : "Axtarışı və ya süzgəci dəyişin."}</p>
+            <p className="text-xs text-muted mt-1">{contacts.length === 0 ? "«+» ilə nömrə əlavə edin." : "Axtarışı və ya süzgəci dəyişin."}</p>
           </div>
         ) : (
           groups.map(([letter, list]) => (
