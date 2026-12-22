@@ -260,12 +260,14 @@ export default function ChatApp({ side = false }: { side?: boolean }) {
   }, 60);
 
   // Chat açıqkən səhifə sürüşməsini kilidlə — mesaj sahəsi sabit qalsın, oynamasın.
+  // Yan siyahı rejimində (Sorğu / Bazar səhifələri) kilid YOXDUR — sağdakı səhifə sürüşməlidir.
   useEffect(() => {
+    if (side) return;
     const b = document.body, h = document.documentElement;
     const pb = b.style.overflow, ph = h.style.overflow, pob = (b.style as any).overscrollBehavior;
     b.style.overflow = "hidden"; h.style.overflow = "hidden"; (b.style as any).overscrollBehavior = "none";
     return () => { b.style.overflow = pb; h.style.overflow = ph; (b.style as any).overscrollBehavior = pob; };
-  }, []);
+  }, [side]);
 
   // Görünən viewport-u CSS dəyişənlərinə köçür (--vvh/--vvt). Mobil aktiv chat bu
   // dəyərlərlə tam ekran overlay kimi yerləşir — bütün telefonlarda eyni davranış,
