@@ -637,8 +637,36 @@ a:focus-visible {
   width: calc(100% - 0.75rem); margin: 2px 0.375rem; padding: 0.55rem 0.6rem;
   border-radius: 1rem; transition: background .15s;
 }
+.chat-row[hidden] { display: none; }
 .chat-row:hover { background: var(--input-bg); }
 .chat-row.is-active { background: var(--brand-soft); }
+
+/* Sətirdəki ox: gizli (en 0) → sətrin üzərinə gələndə açılır və vaxtı sola itələyir. */
+.chat-row-more {
+  display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+  width: 0; height: 1.25rem; margin-left: 0; opacity: 0; overflow: hidden;
+  border-radius: 9999px; color: var(--muted); transform: translateX(6px);
+  transition: width .18s ease, margin .18s ease, opacity .18s ease, transform .18s ease, color .15s, background .15s;
+}
+.chat-row:hover .chat-row-more, .chat-row:focus-within .chat-row-more, .chat-row-more.is-open {
+  width: 1.25rem; margin-left: 0.25rem; opacity: 1; transform: none;
+}
+.chat-row-more:hover, .chat-row-more.is-open { color: var(--brand-to); background: color-mix(in srgb, var(--brand-to) 12%, transparent); }
+@media (hover: none) { .chat-row-more { width: 1.25rem; margin-left: 0.25rem; opacity: 1; transform: none; } }
+.chat-row-menu {
+  position: fixed; width: 13rem; padding: 0.375rem; border-radius: 1rem;
+  background: var(--card); border: 1px solid var(--card-border);
+  box-shadow: 0 18px 40px -12px rgba(15, 23, 42, .28);
+  animation: chatRowMenu .14s ease-out;
+}
+.chat-row-menu button {
+  display: flex; align-items: center; gap: 0.625rem; width: 100%; text-align: left;
+  padding: 0.55rem 0.7rem; border-radius: 0.7rem; font-size: 0.875rem; font-weight: 500;
+}
+.chat-row-menu button:hover { background: var(--input-bg); }
+.chat-row-menu button.is-danger { color: #ef4444; }
+.chat-row-menu button.is-danger:hover { background: rgba(239, 68, 68, .1); }
+@keyframes chatRowMenu { from { opacity: 0; transform: translateY(-4px) scale(.97); } to { opacity: 1; transform: none; } }
 
 /* Mərkəzdəki əsas düymə (Söhbətlər) — böyük, dairəvi, zolaqdan bir az yuxarı çıxır. */
 .bottom-nav a.center,

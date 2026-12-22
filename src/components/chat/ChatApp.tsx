@@ -109,6 +109,14 @@ function PendingSocialChip({ platform }: { platform: string }) {
  *   · side = true  → yalnız EYNİ siyahı (Sorğu / Bazar pəncərəsi sağda açıq olanda).
  * Komponent səhifələr arasında sökülmür, ona görə siyahı, axtarış və açıq söhbət dəyişmir.
  */
+function ArchiveIcon({ className }: { className?: string }) {
+  return (
+    <svg className={className} fill="none" stroke="currentColor" strokeWidth={1.8} viewBox="0 0 24 24" aria-hidden>
+      <path strokeLinecap="round" strokeLinejoin="round" d="M20.25 7.5l-.625 10.632a2.25 2.25 0 01-2.247 2.118H6.622a2.25 2.25 0 01-2.247-2.118L3.75 7.5M10 11.25h4M3.375 7.5h17.25c.621 0 1.125-.504 1.125-1.125v-1.5c0-.621-.504-1.125-1.125-1.125H3.375c-.621 0-1.125.504-1.125 1.125v1.5c0 .621.504 1.125 1.125 1.125z" />
+    </svg>
+  );
+}
+
 export default function ChatApp({ side = false }: { side?: boolean }) {
   const search = useSearchParams();
   const chatParam = search.get("chat");
@@ -131,6 +139,11 @@ export default function ChatApp({ side = false }: { side?: boolean }) {
   const [sideTab, setSideTab] = useState<"chats" | "contacts" | "calls" | "status">("chats");
   const [profileId, setProfileId] = useState<number | null>(null);   // sağda açıq profil paneli
   const [contactAdd, setContactAdd] = useState(false);   // «Yeni kontakt» forması (Kontaktlar bölməsi)
+  // ARXİV — söhbəti yalnız özündə əsas siyahıdan gizlədir (serverdə saxlanır, cihazlar arasında eynidir).
+  const [archived, setArchived] = useState<Set<string>>(new Set());
+  const [showArchived, setShowArchived] = useState(false);
+  // Sətirdəki ox → kiçik menyu (arxiv / qrupdan çıx / sil). Siyahı scroll olduğuna görə ekrana görə yerləşir.
+  const [rowMenu, setRowMenu] = useState<{ chat: any; x: number; y: number } | null>(null);
   const [statusUnseen, setStatusUnseen] = useState(0);   // baxılmamış statusu olan şəxslərin sayı
   // ── ZƏNGLƏR sekməsi (WhatsApp üslubu): 1:1 zəng tarixçəsi.
   const [calls, setCalls] = useState<any[]>([]);
@@ -455,6 +468,19 @@ export default function ChatApp({ side = false }: { side?: boolean }) {
   }, [isLoggedIn, token]);
 
   const fetchDirect = () => fetch(`${API}/messages/conversations`, { headers }).then((r) => r.json()).then((d) => setDirectConvs(d.conversations || [])).catch(() => {});
+  useEffect(() => {
+    if (!isLoggedIn || !token) return;
+    fetch(`${API}/me/chat-archive`, { headers: { Authorization: `Bearer ${token}` } }).then((r) => r.json())
+      .then((d) => { if (Array.isArray(d?.keys)) setArchived(new Set(d.keys)); }).catch(() => {});
+  }, [isLoggedIn, token]);
+  useEffect(() => {
+    if (!rowMenu) return;
+    const close = () => setRowMenu(null);
+    const key = (e: KeyboardEvent) => { if (e.key === "Escape") close(); };
+    window.addEventListener("resize", close); window.addEventListener("keydown", key);
+    return () => { window.removeEventListener("resize", close); window.removeEventListener("keydown", key); };
+  }, [rowMenu]);
+
   const fetchGroups = () => {
     fetchProGroups();
     return fetch(`${API}/groups`, { headers }).then((r) => r.json()).then((d) => setGroups(d.groups || [])).catch(() => {});
@@ -525,7 +551,13 @@ export default function ChatApp({ side = false }: { side?: boolean }) {
 
   // Seqment üzrə oxunmamış saylar — tab başlığındakı nişanlar.
   const segUnread = (s: "FREE" | "PAID") => chatList.filter((c) => (c.segment === "PAID") === (s === "PAID")).reduce((n, c) => n + (c.unreadCount || 0), 0);
-  const visibleChats = chatList.filter((c) => (c.segment === "PAID") === (segTab === "PAID"));
+  const archKey = (c: any) => `${c.type}-${c.key}`;
+  const canArchive = (c: any) => c.type === "direct" || c.type === "group";
+  const isArchived = (c: any) => canArchive(c) && archived.has(archKey(c));
+  const segChats = chatList.filter((c) => (c.segment === "PAID") === (segTab === "PAID"));
+  const archivedCount = segChats.filter(isArchived).length;
+  const inArchive = showArchived && archivedCount > 0;
+  const visibleChats = segChats.filter((c) => isArchived(c) === inArchive);
 
   // İki söhbət eyni sətir sayılırmı. İd kifayət etmir — seqment də uyğun olmalıdır.
   // Açar bəzi girişlərdə (qrup yaradılması, kontaktdan açma) verilmir, ona görə
@@ -929,6 +961,23 @@ export default function ChatApp({ side = false }: { side?: boolean }) {
     } catch { toast(t('error'), 'error'); }
   };
   // Söhbəti sil (məndə) — şəxs/qrup siyahıdan çıxır, bütün mesajlar məndə gizlənir.
+  const toggleArchive = async (chat: any) => {
+    const key = archKey(chat); const on = !archived.has(key);
+    const apply = (v: boolean) => setArchived((prev) => { const n = new Set(prev); if (v) n.add(key); else n.delete(key); return n; });
+    apply(on);
+    const r = await fetch(`${API}/me/chat-archive`, { method: "PUT", headers, body: JSON.stringify({ key, archived: on }) }).then((x) => x.json()).catch(() => null);
+    if (!r?.success) { apply(!on); toast(r?.message || t("error"), "error"); }
+    else toast(on ? "Söhbət arxivə atıldı" : "Söhbət arxivdən çıxarıldı");
+  };
+  const leaveGroupRow = async (chat: any) => {
+    if (!user || !confirm(`«${chat.name}» qrupundan çıxmaq istəyirsiniz?`)) return;
+    const res = await (chat.kind === "PRO_CITY"
+      ? fetch(`${API}/me/pro-groups/${chat.id}/leave`, { method: "POST", headers })
+      : fetch(`${API}/groups/${chat.id}/members/${user.id}`, { method: "DELETE", headers })).catch(() => null);
+    if (res?.ok) { if (sameChat(active, chat)) { setActive(null); setMessages([]); } fetchGroups(); toast("Qrupdan çıxdınız"); }
+    else toast(t("error"), "error");
+  };
+
   const deleteThread = async (chat: any) => {
     if (chat.type === "pending") {
       if (!confirm(`"${chat.name}" ilə söhbət silinsin? Hələ çatdırılmamış mesajlar da geri götürüləcək.`)) return;
@@ -1521,7 +1570,7 @@ export default function ChatApp({ side = false }: { side?: boolean }) {
           ) : (
           <div className={searchFill ? "hidden" : "flex-1 overflow-y-auto"}>
             {/* AI köməkçi — siyahının başında adi söhbət kimi */}
-            <button type="button" onClick={() => { setActive(null); setAiOpen(true); if (side) router.push("/"); }}
+            <button type="button" hidden={inArchive} onClick={() => { setActive(null); setAiOpen(true); if (side) router.push("/"); }}
               className={`chat-row ${aiOpen && !active && !side ? "is-active" : ""}`}>
               <span className="w-12 h-12 shrink-0 rounded-full brand-gradient text-white flex items-center justify-center text-xl" aria-hidden>✨</span>
               <span className="min-w-0 flex-1">
@@ -1565,6 +1614,19 @@ export default function ChatApp({ side = false }: { side?: boolean }) {
                   ))}
                 </div>
               </div>
+            )}
+            {inArchive ? (
+              <button type="button" onClick={() => setShowArchived(false)} className="chat-row text-sm font-semibold">
+                <svg className="w-5 h-5 text-muted" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" /></svg>
+                <span className="flex-1">Arxiv</span>
+                <span className="text-xs font-normal text-muted">{archivedCount} söhbət</span>
+              </button>
+            ) : archivedCount > 0 && (
+              <button type="button" onClick={() => setShowArchived(true)} className="chat-row text-sm text-muted hover:text-foreground">
+                <span className="w-12 flex justify-center shrink-0"><ArchiveIcon className="w-5 h-5" /></span>
+                <span className="flex-1 font-semibold">Arxiv</span>
+                <span className="text-xs tabular-nums">{archivedCount}</span>
+              </button>
             )}
             {loading ? (
               <div className="flex justify-center py-10"><div className="w-6 h-6 border-2 border-orange-500 border-t-transparent rounded-full animate-spin" /></div>
@@ -1615,7 +1677,15 @@ export default function ChatApp({ side = false }: { side?: boolean }) {
                         {chat.kind === "PRO_CITY" && <span className="shrink-0 px-1.5 py-0.5 rounded-md bg-[var(--brand-soft)] text-[var(--brand-to)] text-[9.5px] font-bold" title="Şəhər + ixtisas üzrə peşə qrupu">🎓 Peşə</span>}
                       </span>
                       {/* Vaxt — sağ yuxarıda; oxunmamış varsa brend rəngində. */}
-                      {chat.lastAt && <span className={`shrink-0 text-[11px] tabular-nums ${chat.unreadCount > 0 ? "text-[var(--brand-to)] font-semibold" : "text-muted"}`}>{rowDate(chat.lastAt)}</span>}
+                      <span className="shrink-0 flex items-center">
+                        {chat.lastAt && <span className={`text-[11px] tabular-nums ${chat.unreadCount > 0 ? "text-[var(--brand-to)] font-semibold" : "text-muted"}`}>{rowDate(chat.lastAt)}</span>}
+                        {/* Ox — sətrin üzərinə gələndə vaxtı sola itələyərək açılır; telefonda həmişə görünür. */}
+                        <button type="button" aria-label="Söhbət seçimləri" aria-haspopup="menu"
+                          onClick={(e) => { e.stopPropagation(); const b = e.currentTarget.getBoundingClientRect(); setRowMenu({ chat, x: b.right, y: b.bottom }); }}
+                          className={`chat-row-more ${rowMenu && sameChat(rowMenu.chat, chat) ? "is-open" : ""}`}>
+                          <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M6 9l6 6 6-6" /></svg>
+                        </button>
+                      </span>
                     </div>
                     <div className="flex items-center gap-2 mt-0.5">
                       <p className={`flex-1 min-w-0 text-[13px] truncate ${chat.unreadCount > 0 ? "text-foreground" : "text-muted"}`}>
@@ -1637,16 +1707,34 @@ export default function ChatApp({ side = false }: { side?: boolean }) {
                       </p>
                     )}
                   </div>
-                  {/* Söhbəti sil (məndə) */}
-                  {<button onClick={(e) => { e.stopPropagation(); deleteThread(chat); }} title="Söhbəti sil" className="shrink-0 w-8 h-8 rounded-full text-muted hover:text-red-500 flex items-center justify-center opacity-70 sm:opacity-100 sm:absolute sm:right-2 sm:top-1/2 sm:-translate-y-1/2 sm:bg-card sm:shadow-md sm:hidden sm:group-hover:flex">
-                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.7} d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0" /></svg>
-                  </button>}
                 </div>
               ))
             )}
           </div>
           )}
         </div>
+
+        {rowMenu && createPortal(
+          <div className="fixed inset-0 z-[120]" onClick={() => setRowMenu(null)} onContextMenu={(e) => { e.preventDefault(); setRowMenu(null); }}>
+            <div role="menu" onClick={(e) => e.stopPropagation()} className="chat-row-menu"
+              style={{ left: Math.max(8, Math.min(rowMenu.x - 208, window.innerWidth - 216)), top: Math.min(rowMenu.y + 6, window.innerHeight - 170) }}>
+              {canArchive(rowMenu.chat) && (
+                <button role="menuitem" onClick={() => { const c = rowMenu.chat; setRowMenu(null); toggleArchive(c); }}>
+                  <ArchiveIcon className="w-[18px] h-[18px]" />{isArchived(rowMenu.chat) ? "Arxivdən çıxar" : "Arxivə at"}
+                </button>
+              )}
+              {rowMenu.chat.type === "group" && (
+                <button role="menuitem" onClick={() => { const c = rowMenu.chat; setRowMenu(null); leaveGroupRow(c); }}>
+                  <svg className="w-[18px] h-[18px]" fill="none" stroke="currentColor" strokeWidth={1.8} viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15M12 9l-3 3m0 0l3 3m-3-3h12.75" /></svg>
+                  Qrupdan çıx
+                </button>
+              )}
+              <button role="menuitem" className="is-danger" onClick={() => { const c = rowMenu.chat; setRowMenu(null); deleteThread(c); }}>
+                <svg className="w-[18px] h-[18px]" fill="none" stroke="currentColor" strokeWidth={1.8} viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0" /></svg>
+                Söhbəti sil
+              </button>
+            </div>
+          </div>, document.body)}
 
         {/* Chat sahəsi */}
         <div className={side ? "hidden" : `${active || aiOpen ? 'flex' : 'hidden sm:flex'} flex-col flex-1 min-w-0 min-h-0`}>
