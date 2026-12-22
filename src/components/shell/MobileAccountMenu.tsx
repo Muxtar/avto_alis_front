@@ -54,6 +54,11 @@ export default function MobileAccountMenu() {
           ))}
         </span>
       </div>
+      {/* Footer daxil olmuş istifadəçidə gizlidir — şirkət, əlaqə və hüquqi sənədlər buradan açılır. */}
+      <Link href="/about" className="flex items-center justify-between px-4 h-12 border-b border-card-border text-sm font-bold hover:bg-input-bg">
+        <span>Haqqında</span>
+        <span className="text-xs font-normal text-muted">şirkət · əlaqə · qaydalar</span>
+      </Link>
       <button type="button" onClick={() => logout()} className="w-full flex items-center px-4 h-12 text-sm font-bold text-red-500 hover:bg-red-500/10">Çıxış</button>
     </section>
   );

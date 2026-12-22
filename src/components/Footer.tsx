@@ -3,10 +3,12 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useLanguage } from '@/lib/LanguageContext';
 import { COMPANY } from '@/lib/company';
+import { useAuth } from '@/lib/AuthContext';
 
 export default function Footer() {
   const pathname = usePathname();
   const { t, locale } = useLanguage();
+  const { isLoggedIn } = useAuth();
   const year = new Date().getFullYear();
   // Admin paneli tam ekran işləyir — footer səhifəni uzadıb sidebar-ın
   // yapışıq qalmasına mane olurdu.
@@ -21,6 +23,9 @@ export default function Footer() {
   const pick = (k: string) => (lbl[k]?.[locale] || lbl[k]?.az);
 
   if (isAdmin) return null;
+  // Daxil olmuş istifadəçidə sayt tətbiq kimi işləyir — footer səhifələrin altında görünmür.
+  // Onun bütün məzmunu (şirkət, əlaqə, hüquqi sənədlər) «Haqqında» səhifəsindədir (Profil → Haqqında).
+  if (isLoggedIn && pathname !== '/about') return null;
 
   return (
     <footer className="border-t border-card-border bg-card mt-auto">
