@@ -486,7 +486,7 @@ export default function MessagesPage() {
       type: "direct", id: c.partner.id, key: c.key || `${c.partner.id}:PERSONAL`,
       segment: (c.segment || "PERSONAL") as Seg,
       businessObject: c.businessObject || null, listing: c.listing || null,
-      name: c.partner.name, partnerType: c.partner.type, avatar: c.partner.avatar, phone: c.partner.phone,
+      name: c.partner.name, partnerType: c.partner.type, avatar: c.partner.avatar,
       lastMessage: c.lastMessage, unreadCount: c.unreadCount, lastAt: c.lastMessage?.createdAt,
       consultation: c.consultation || null,
     })),
@@ -617,7 +617,7 @@ export default function MessagesPage() {
       .then((d) => {
         setMessages(d.messages || []);
         setHasMore(d.hasMore || false);
-        if (chat.type === "direct" && d.partner) setActive((a: any) => a && sameChat(a, chat) ? { ...a, name: a.name || d.partner.name, partnerType: a.partnerType || d.partner.type, phone: d.partner.phone, avatar: a.avatar ?? d.partner.avatar } : a);
+        if (chat.type === "direct" && d.partner) setActive((a: any) => a && sameChat(a, chat) ? { ...a, name: a.name || d.partner.name, partnerType: a.partnerType || d.partner.type, avatar: a.avatar ?? d.partner.avatar } : a);
         scrollToEnd(false);
         // Oxunmuşu YALNIZ açılan seqmentdə sıfırla — "şəxsi"yə baxmaq "iş"
         // sətrindəki oxunmamış nişanı söndürməməlidir.
