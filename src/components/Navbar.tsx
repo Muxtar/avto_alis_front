@@ -61,7 +61,7 @@ function addRecentSearch(q: string) {
 // Vahid brend rəngi (globals.css orange-* remap ilə eyni — logo mavisi (#2f6bff)).
 const PINK = "#4348f8";           // əsas vurğu (istifadəçi seçimi)
 
-const BAZAR_PATHS = ["/elanlar", "/marketplace", "/cart", "/favorites", "/locations", "/seller", "/object", "/p", "/orders", "/offers", "/iadeler", "/account", "/shared", "/g"];
+const BAZAR_PATHS = ["/elanlar", "/marketplace", "/cart", "/favorites", "/locations", "/object", "/p", "/orders", "/offers", "/iadeler", "/account", "/shared", "/g"];
 
 export default function Navbar() {
   const { locale, setLocale, t } = useLanguage();

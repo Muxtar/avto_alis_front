@@ -133,8 +133,9 @@ export default function InquiryChatbot() {
 
   return (
     <>
-      {/* Üzən düymə — yalnız desktop (md+). Mobil-də footer mərkəzi düymədən açılır. */}
-      <button
+      {/* Üzən düymə daimi görünmür — AI sol menyudan / alt naviqasiyadan açılır.
+          Yalnız pəncərə açıq olanda «bağla» düyməsi kimi qalır. */}
+      {open && <button
         onClick={() => setOpen((o) => !o)}
         aria-label="AI Köməkçi"
         className="hidden md:flex fixed md:bottom-24 md:right-6 z-50 w-14 h-14 rounded-full bg-gradient-to-r from-orange-500 to-orange-600 text-white shadow-lg hover:scale-110 transition-transform items-center justify-center"
@@ -148,7 +149,7 @@ export default function InquiryChatbot() {
             <path d="M15 13a4.5 4.5 0 0 1-3-4 4.5 4.5 0 0 1-3 4" />
           </svg>
         )}
-      </button>
+      </button>}
 
       {/* Chat paneli — desktopda sağ altda; mobil-də görünən viewport-a sığır (klaviatura təhlükəsiz) */}
       {open && (

@@ -2,6 +2,7 @@
 import { useState, useEffect, useRef, useCallback } from "react";
 import AIChat from "./AIChat";
 import StatusPanel from "./StatusPanel";
+import ProfilePanel from "./ProfilePanel";
 import { createPortal } from "react-dom";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
@@ -127,6 +128,7 @@ export default function ChatApp({ side = false }: { side?: boolean }) {
   const [hasMore, setHasMore] = useState(false);
   const [loadingMore, setLoadingMore] = useState(false);
   const [sideTab, setSideTab] = useState<"chats" | "contacts" | "calls" | "status">("chats");
+  const [profileId, setProfileId] = useState<number | null>(null);   // sağda açıq profil paneli
   const [contactAdd, setContactAdd] = useState(false);   // «Yeni kontakt» forması (Kontaktlar bölməsi)
   const [statusUnseen, setStatusUnseen] = useState(0);   // baxılmamış statusu olan şəxslərin sayı
   // ── ZƏNGLƏR sekməsi (WhatsApp üslubu): 1:1 zəng tarixçəsi.
@@ -1690,7 +1692,7 @@ export default function ChatApp({ side = false }: { side?: boolean }) {
                     <><span className="flex items-center gap-1.5 min-w-0">
                       {active.type === "pending" || active.type === "offer"
                         ? <span className="font-medium text-sm truncate">{active.name}</span>
-                        : <Link href={`/seller/${active.id}`} className="font-medium text-sm hover:text-orange-500 transition-colors truncate">{active.name}</Link>}
+                        : <button type="button" onClick={() => setProfileId((v) => (v === active.id ? null : active.id))} title="Profilə bax" className="font-medium text-sm hover:text-orange-500 transition-colors truncate text-left">{active.name}</button>}
                       {/* Açıq söhbətin hansı axın olduğu başlıqda görünsün —
                           eyni şəxslə iki söhbət var, hansında yazdığın bilinməlidir. */}
                       {active.segment === "BUSINESS" && (
@@ -1932,7 +1934,10 @@ export default function ChatApp({ side = false }: { side?: boolean }) {
             Söhbətin nə haqqında olduğunu göstərir: məhsul şəkli, adı, qiyməti
             və elana keçid. Yalnız İŞ söhbətlərində və geniş ekranda görünür —
             şəxsi yazışmada göstərəcək məhsul yoxdur. */}
-        {!side && active?.type === "direct" && infoOpenRight && activeListing && (
+        {!side && active?.type === "direct" && profileId === active.id && (
+          <ProfilePanel userId={active.id} fallbackName={active.name} fallbackAvatar={active.avatar} onClose={() => setProfileId(null)} />
+        )}
+        {!side && active?.type === "direct" && profileId !== active.id && infoOpenRight && activeListing && (
           <aside className="hidden lg:flex flex-col w-72 xl:w-80 border-l border-card-border shrink-0">
             <div className="flex items-center gap-2 px-4 py-3 border-b border-card-border">
               <p className="font-semibold text-sm flex-1">Təsvir</p>
