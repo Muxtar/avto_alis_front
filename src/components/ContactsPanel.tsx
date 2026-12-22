@@ -199,7 +199,7 @@ export default function ContactsPanel({ onMessage, onPending }: {
                           {!c.user && <span className="shrink-0 px-1.5 py-px rounded-md bg-amber-500/15 text-amber-700 text-[9.5px] font-bold" title="Qeydiyyatsız — yazdıqlarınız qoşulanda çatacaq">⏳</span>}
                         </p>
                       )}
-                      <p className="text-[11.5px] text-muted truncate font-mono">{c.phone}</p>
+                      <p className="text-[11.5px] text-muted truncate font-mono">{c.phone || "nömrə gizlidir"}</p>
                     </div>
 
                     <div className="flex items-center gap-1 shrink-0">
