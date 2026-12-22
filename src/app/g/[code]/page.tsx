@@ -43,7 +43,7 @@ export default function GroupBuyPage() {
   useEffect(() => { const iv = setInterval(() => setNowTs(Date.now()), 1000); return () => clearInterval(iv); }, []);
 
   const join = async () => {
-    if (!isLoggedIn) { toast("Qoşulmaq üçün daxil olun", "error"); router.push("/"); return; }
+    if (!isLoggedIn) { toast("Qoşulmaq üçün daxil olun", "error"); router.push("/giris"); return; }
     setBusy(true);
     const r = await addToCart(g.listing.id, qty);
     setBusy(false);

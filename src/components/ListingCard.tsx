@@ -99,7 +99,7 @@ export default function ListingCard({ listing }: { listing: Listing }) {
   const toggleFavorite = async (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
-    if (!isLoggedIn) { window.location.href = "/"; return; }
+    if (!isLoggedIn) { window.location.href = "/giris"; return; }
     const newState = !isFavorited;
     setIsFavorited(newState);
     try {
@@ -125,7 +125,7 @@ export default function ListingCard({ listing }: { listing: Listing }) {
     e.preventDefault();
     e.stopPropagation();
     if (!isLoggedIn) {
-      window.location.href = "/";
+      window.location.href = "/giris";
       return;
     }
     setAdding(true);
@@ -141,7 +141,7 @@ export default function ListingCard({ listing }: { listing: Listing }) {
   const buyNow = async (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
-    if (!isLoggedIn) { window.location.href = "/"; return; }
+    if (!isLoggedIn) { window.location.href = "/giris"; return; }
     setAdding(true);
     const result = await addToCart(listing.id, 1);
     setAdding(false);

@@ -20,7 +20,7 @@ export default function MobileBottomNav() {
   const { t } = useLanguage();
 
   // Hide on auth screens to avoid clutter while typing.
-  if (pathname === "/" || pathname === "/verify" || pathname?.startsWith("/admin/login")) return null;
+  if (pathname === "/giris" || pathname === "/verify" || pathname?.startsWith("/admin/login")) return null;
 
   const isActive = (href: string) => pathname === href || (href !== "/" && pathname?.startsWith(href));
 
@@ -66,7 +66,7 @@ export default function MobileBottomNav() {
           <span>Bazar</span>
         </Link>
 
-        <Link href={isLoggedIn ? "/messages" : "/"} className={isActive("/messages") ? "active" : ""}>
+        <Link href={isLoggedIn ? "/messages" : "/giris"} className={isActive("/messages") ? "active" : ""}>
           <span className="relative">
             {MsgIcon}
             {isLoggedIn && unreadMessages > 0 && (
@@ -89,7 +89,7 @@ export default function MobileBottomNav() {
           <span>AI</span>
         </button>
 
-        <Link href={isLoggedIn ? "/profile" : "/"} className={isActive("/profile") ? "active" : ""}>
+        <Link href={isLoggedIn ? "/profile" : "/giris"} className={isActive("/profile") ? "active" : ""}>
           <span className="relative">{ProfileIcon}</span>
           <span>{t("profile") || "Profil"}</span>
         </Link>

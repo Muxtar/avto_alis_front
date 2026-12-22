@@ -53,7 +53,7 @@ export default function Footer() {
           <div>
             <h3 className="text-sm font-semibold mb-4 text-foreground">{t('footerAccount')}</h3>
             <div className="flex flex-col gap-2.5">
-              <Link href="/" className="text-muted text-sm hover:text-orange-500 transition-colors">{t('register')}</Link>
+              <Link href="/giris" className="text-muted text-sm hover:text-orange-500 transition-colors">{t('register')}</Link>
               <Link href="/profile" className="text-muted text-sm hover:text-orange-500 transition-colors">{t('profile')}</Link>
               <Link href="/account" className="text-muted text-sm hover:text-orange-500 transition-colors">{t('myListings')}</Link>
               <Link href="/cart" className="text-muted text-sm hover:text-orange-500 transition-colors">{t('cart')}</Link>

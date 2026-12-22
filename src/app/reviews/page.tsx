@@ -42,7 +42,7 @@ function ReviewsInner() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    if (!authLoading && !isLoggedIn) router.replace("/");
+    if (!authLoading && !isLoggedIn) router.replace("/giris");
   }, [authLoading, isLoggedIn, router]);
 
   const load = useCallback(async (silent = false) => {

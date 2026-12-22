@@ -89,6 +89,18 @@ export default function TenderComposer({ onCreated, lead }: {
   // Sorğu haqqı (yalnız alış sorğusu; tarif admin paneldə, 0 = pulsuz) və oxşar açıq sorğular (pulsuz qoşulmaq üçün).
   const [fee, setFee] = useState<{ amount: number; required: boolean; paid: boolean } | null>(null);
   const [similar, setSimilar] = useState<TenderCardData[]>([]);
+  // Ana səhifədən gələn söz və növ: /sorgu?q=aptek&mode=BOOKING
+  useEffect(() => {
+    const sp = new URLSearchParams(window.location.search);
+    const q0 = (sp.get("q") || "").trim().slice(0, 80);
+    const m0 = sp.get("mode");
+    if (!q0 && !m0) return;
+    const id = setTimeout(() => {
+      if (m0 && MODES.some((m) => m.id === m0)) setMode(m0 as Mode);
+      if (q0) setTerm(q0);
+    }, 0);
+    return () => clearTimeout(id);
+  }, []);
   // Axtarış sözünə uyğun hazır elanların sayı — «Bazar»a keçid üçün.
   const [ready, setReady] = useState<{ q: string; total: number } | null>(null);
   useEffect(() => {
@@ -165,7 +177,7 @@ export default function TenderComposer({ onCreated, lead }: {
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!isLoggedIn || !token) { toast("Sorğu göndərmək üçün daxil olun", "error"); router.push("/"); return; }
+    if (!isLoggedIn || !token) { toast("Sorğu göndərmək üçün daxil olun", "error"); router.push("/giris"); return; }
     if (title.trim().length < 3) { toast("Nə istədiyinizi yazın", "error"); return; }
     if (!buy && !(Number(askPrice) > 0)) { toast("Satış qiymətini yazın", "error"); return; }
     if (!cats.length) { toast("Sorğunun sahəsini seçin", "error"); return; }
@@ -417,7 +429,7 @@ export default function TenderComposer({ onCreated, lead }: {
         <TenderObjectPicker kind={kind} catKey={catKey} term={q} city={city} allCountry={countrywide} near={near}
           token={token} value={picked} onChange={setPicked} places={places} onPlaces={setPlaces} invite={buy}
           onCompose={(areas) => {
-            if (!isLoggedIn) { toast("Sorğu göndərmək üçün daxil olun", "error"); router.push("/"); return; }
+            if (!isLoggedIn) { toast("Sorğu göndərmək üçün daxil olun", "error"); router.push("/giris"); return; }
             setDerived(areas); setStage("form");
           }}>
           {panel}

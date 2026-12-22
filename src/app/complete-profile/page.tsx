@@ -45,10 +45,10 @@ export default function CompleteProfilePage() {
 
   useEffect(() => {
     if (authLoading) return;
-    if (!token) { router.push("/"); return; }
+    if (!token) { router.push("/giris"); return; }
     // Yalnız kimlik artıq göndərilibsə geri at — yoxsa istifadəçi kimliyi tamamlamalıdır.
     // (profileComplete ad/tip üçündür; biznes üçün isə kimlik təsdiqi lazımdır.)
-    if ((user as { idVerifyStatus?: string } | null)?.idVerifyStatus) { router.push("/sorgu"); return; }
+    if ((user as { idVerifyStatus?: string } | null)?.idVerifyStatus) { router.push("/"); return; }
     if (user?.name) {
       const parts = user.name.trim().split(/\s+/);
       setFirstName(parts[0] || "");
@@ -172,7 +172,7 @@ export default function CompleteProfilePage() {
       const data = await res.json();
       if (res.ok && data.success) {
         login(token!, data.user);
-        router.push("/sorgu");
+        router.push("/");
       } else {
         toast(data.message || t("error"), "error");
       }

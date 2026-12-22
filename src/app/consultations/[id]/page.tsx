@@ -53,7 +53,7 @@ export default function ConsultationDetailPage() {
 
   useEffect(() => {
     if (authLoading) return;
-    if (!isLoggedIn) { router.push("/"); return; }
+    if (!isLoggedIn) { router.push("/giris"); return; }
     Promise.all([loadSession(), loadMessages()]).finally(() => setLoading(false));
     const iv = setInterval(() => { loadSession(); loadMessages(); }, 4000);
     return () => clearInterval(iv);

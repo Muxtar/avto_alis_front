@@ -30,7 +30,7 @@ export default function SellerApplyPage() {
 
   useEffect(() => {
     if (authLoading) return;
-    if (!token) { router.push("/"); return; }
+    if (!token) { router.push("/giris"); return; }
     if (!user?.profileComplete) { router.push("/complete-profile"); return; }
     if (user.type !== "MECHANIC" && user.type !== "PARTS_SELLER") {
       toast("Yalnız usta və hissə satıcıları KYC üçün müraciət edə bilər", "error");

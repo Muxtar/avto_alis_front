@@ -131,7 +131,7 @@ export default function ProfilePage() {
 
   useEffect(() => {
     if (authLoading) return;
-    if (!isLoggedIn) { router.push("/"); return; }
+    if (!isLoggedIn) { router.push("/giris"); return; }
     Promise.all([
       fetch(`${API}/me`, { headers }).then((r) => r.json()),
       fetch(`${API}/me/listings`, { headers }).then((r) => r.json()),

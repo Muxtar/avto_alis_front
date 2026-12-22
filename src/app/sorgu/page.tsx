@@ -302,7 +302,7 @@ function Hub() {
             {!isLoggedIn && !authLoading && scope === "mine" ? (
               <div className="py-14 text-center">
                 <p className="font-semibold">Bu bölmə üçün hesabınıza daxil olun</p>
-                <Link href="/" className="inline-block mt-3 px-5 py-2.5 rounded-xl text-white text-sm font-bold bg-gradient-to-r from-[var(--brand-from)] to-[var(--brand-to)]">Daxil ol</Link>
+                <Link href="/giris" className="inline-block mt-3 px-5 py-2.5 rounded-xl text-white text-sm font-bold bg-gradient-to-r from-[var(--brand-from)] to-[var(--brand-to)]">Daxil ol</Link>
               </div>
             ) : loading ? (
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">

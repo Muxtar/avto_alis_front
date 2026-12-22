@@ -66,7 +66,7 @@ export default function GlobalSearchBar() {
     if (!isLoggedIn || !token) {
       toast(t("loginRequired") || "Login required", "error");
       e.target.value = "";
-      router.push("/");
+      router.push("/giris");
       return;
     }
     if (file.size > 5 * 1024 * 1024) {

@@ -1500,5 +1500,7 @@ header .nav-lang { width: 2.75rem; padding: 0; }
 .tx button:not([class*="rounded-full"]) { border-radius: 12px; }
 .tx .tx-seg { border-radius: 14px; }
 .tx .tx-seg > button { border-radius: 11px; }
+/* Ana səhifənin axtarış sahəsi: çərçivə ağ xanadadır. */
+.tx .home-search, .tx .home-search:focus { border: 0; box-shadow: none; outline: none; background: transparent; }
 /* Çərçivəsi valideyn xanada olan sahələr — öz fokus halqası təkrarlanmasın. */
 .tx .tx-bare:focus-visible { outline: none; }

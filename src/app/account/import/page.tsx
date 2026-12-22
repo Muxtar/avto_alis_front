@@ -64,7 +64,7 @@ function ExcelImportInner() {
   }, [token, isVoen]);
 
   if (!authLoading && !token) {
-    router.push("/");
+    router.push("/giris");
     return null;
   }
 

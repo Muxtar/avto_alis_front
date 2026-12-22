@@ -111,7 +111,7 @@ export default function OffersPage() {
 
   useEffect(() => {
     if (authLoading) return;
-    if (!isLoggedIn) { router.push("/"); return; }
+    if (!isLoggedIn) { router.push("/giris"); return; }
     fetchAll();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isLoggedIn, authLoading, token]);

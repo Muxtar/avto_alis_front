@@ -42,7 +42,7 @@ export default function ReferralLinkPage() {
   const goLogin = () => {
     // Daxil olduqdan sonra bu linkə qayıtmaq üçün (verify səhifəsi oxuyur).
     try { localStorage.setItem("afterLogin", `/r/${linkToken}`); } catch { /* storage bağlı */ }
-    router.push("/");
+    router.push("/giris");
   };
 
   const addToCart = async () => {

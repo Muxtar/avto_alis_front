@@ -376,7 +376,7 @@ export default function Navbar() {
                 enində Kataloq düyməsi qrupdan daşıb axtarış qutusunun ALTINDA qalırdı. */}
             <div className="contents sm:flex sm:shrink-0 sm:items-center sm:gap-4">
             {/* Logo */}
-            <Link href="/sorgu" className="order-1 flex items-center gap-2 shrink-0 group">
+            <Link href="/" className="order-1 flex items-center gap-2 shrink-0 group">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src="/tradixai-icon.svg" alt="tradixai" className="nav-logo w-10 h-10 sm:w-11 sm:h-11 rounded-xl shrink-0" />
               {/* Telefon və planşet ölçüsündə yalnız ikon — ana səhifəyə qayıtmaq üçün
@@ -395,7 +395,7 @@ export default function Navbar() {
               <Link href="/sorgu" aria-current={section === "sorgu" ? "page" : undefined} className={`nav-pill font-semibold ${section === "sorgu" ? "text-white bg-white/10" : "text-white/85"}`}>Sorğu</Link>
               <Link href="/elanlar" aria-current={bazar ? "page" : undefined} className={`nav-pill font-semibold ${bazar ? "text-white bg-white/10" : "text-white/85"}`}>Bazar</Link>
               <button type="button" onClick={() => window.dispatchEvent(new Event("toggle-inquiry-chat"))} className="nav-pill font-semibold text-white/85">AI köməkçi</button>
-              <Link href={isLoggedIn ? "/messages" : "/"} aria-current={section === "messages" ? "page" : undefined} className={`nav-pill font-semibold inline-flex items-center gap-1.5 ${section === "messages" ? "text-white bg-white/10" : "text-white/85"}`}>
+              <Link href={isLoggedIn ? "/messages" : "/giris"} aria-current={section === "messages" ? "page" : undefined} className={`nav-pill font-semibold inline-flex items-center gap-1.5 ${section === "messages" ? "text-white bg-white/10" : "text-white/85"}`}>
                 Mesajlar
                 {isLoggedIn && unreadMessages > 0 && <span className="min-w-[18px] h-[18px] px-1 rounded-full bg-red-500 text-white text-[11px] font-bold inline-flex items-center justify-center">{unreadMessages > 99 ? "99+" : unreadMessages}</span>}
               </Link>
@@ -680,7 +680,7 @@ export default function Navbar() {
                   )}
                 </div>
               ) : (
-                <Link href="/" className="px-3 sm:px-4 py-2 rounded-xl text-white text-xs sm:text-sm font-medium hover:opacity-90 transition-opacity whitespace-nowrap" style={{ background: PINK }}>
+                <Link href="/giris" className="px-3 sm:px-4 py-2 rounded-xl text-white text-xs sm:text-sm font-medium hover:opacity-90 transition-opacity whitespace-nowrap" style={{ background: PINK }}>
                   {t("loginRequired")}
                 </Link>
               )}
@@ -768,7 +768,7 @@ export default function Navbar() {
                 )}
               </button>
               {/* QR — e-kassa çekini oxut: məhsullar saytda axtarılır. */}
-              <button type="button" onClick={() => { if (!isLoggedIn) { router.push("/"); return; } setReceiptOpen(true); }}
+              <button type="button" onClick={() => { if (!isLoggedIn) { router.push("/giris"); return; } setReceiptOpen(true); }}
                 title="Çekin QR kodunu oxut" aria-label="Çekin QR kodunu oxut"
                 className="px-2.5 flex items-center justify-center rounded-xl bg-white text-[#64748b] hover:text-[var(--brand-to)] hover:bg-[#f1f3fb] transition-colors">
                 <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 14h2M14 18h2M18 18h2v2M18 16v2" /></svg>
@@ -931,7 +931,7 @@ export default function Navbar() {
                         { href: "/account?new=1&mode=novoen", t: "Fərdi", d: "Birbaşa əlaqə" },
                         { href: "/reklam?new=1", t: "Reklam ver", d: "Bazarın ana səhifəsində göstər" },
                       ].map((x) => (
-                        <Link key={x.href} href={isLoggedIn ? x.href : "/"} onClick={() => setAddOpen(false)} className="block px-4 py-3 text-sm hover:bg-input-bg border-b border-card-border last:border-b-0">
+                        <Link key={x.href} href={isLoggedIn ? x.href : "/giris"} onClick={() => setAddOpen(false)} className="block px-4 py-3 text-sm hover:bg-input-bg border-b border-card-border last:border-b-0">
                           <span className="font-semibold block">{x.t}</span>
                           <span className="text-xs text-muted">{x.d}</span>
                         </Link>

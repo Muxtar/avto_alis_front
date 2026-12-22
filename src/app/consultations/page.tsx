@@ -60,7 +60,7 @@ export default function ConsultationsPage() {
 
   useEffect(() => {
     if (authLoading) return;
-    if (!isLoggedIn) { router.push("/"); return; }
+    if (!isLoggedIn) { router.push("/giris"); return; }
     load();
     // eslint-disable-next-line
   }, [isLoggedIn, authLoading]);

@@ -47,7 +47,7 @@ export default function SellerProfilePage() {
   // «Rəy al» — əvvəl ödəniş, sonra qəbul (OfferModal). Paket və ya öz təklifin.
   const [offerTarget, setOfferTarget] = useState<OfferTarget | null>(null);
   const requestConsultation = (offerId: number) => {
-    if (!isLoggedIn) { router.push("/"); return; }
+    if (!isLoggedIn) { router.push("/giris"); return; }
     const o = data?.user?.consultationOffers?.find((x: any) => x.id === offerId);
     if (!o) return;
     setOfferTarget({ kind: "package", offerId, name: data.user.name, title: o.title, price: o.price, minutes: o.durationMinutes, quantity: getQty(offerId) });
@@ -249,7 +249,7 @@ export default function SellerProfilePage() {
                     </div>
                   ))}
                 </div>
-                <button onClick={() => { if (!isLoggedIn) { router.push("/"); return; } setOfferTarget({ kind: "user", id: user.id, name: user.name, avatar: user.avatar }); }}
+                <button onClick={() => { if (!isLoggedIn) { router.push("/giris"); return; } setOfferTarget({ kind: "user", id: user.id, name: user.name, avatar: user.avatar }); }}
                   className="mt-2.5 w-full py-2.5 rounded-xl border border-dashed border-orange-500/50 text-orange-600 text-sm font-semibold hover:bg-orange-500/5">
                   ✍️ Öz təklifini yaz (müddət + qiymət)
                 </button>

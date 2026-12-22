@@ -72,7 +72,7 @@ export default function BusinessSalesPage() {
 
   useEffect(() => {
     if (authLoading) return;
-    if (!isLoggedIn) { router.push("/"); return; }
+    if (!isLoggedIn) { router.push("/giris"); return; }
     loadScopes();
   }, [authLoading, isLoggedIn, loadScopes, router]);
 

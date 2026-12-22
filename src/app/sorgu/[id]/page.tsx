@@ -99,7 +99,7 @@ export default function TenderPage() {
   }, [mine]);
 
   const call = async (path: string, init: RequestInit, ok: string) => {
-    if (!token) { toast("Əvvəlcə daxil olun", "error"); router.push("/"); return null; }
+    if (!token) { toast("Əvvəlcə daxil olun", "error"); router.push("/giris"); return null; }
     setBusy(true);
     try {
       const form = init.body instanceof FormData;
@@ -143,7 +143,7 @@ export default function TenderPage() {
     if (confirm(question)) call("/deal", { method: "POST", body: JSON.stringify({ result }) }, ok);
   };
   const join = async () => {
-    if (!token) { toast("Qoşulmaq üçün daxil olun", "error"); router.push("/"); return; }
+    if (!token) { toast("Qoşulmaq üçün daxil olun", "error"); router.push("/giris"); return; }
     await call("/join", { method: "POST", body: JSON.stringify({ quantity: Number(joinQty) || 1 }) }, joined ? "Say dəyişdirildi" : "Sorğuya qoşuldunuz — haqq ödəmədən");
   };
   const leave = () => { if (confirm("Birgə alışdan çıxırsınız?")) call("/join", { method: "DELETE" }, "Sorğudan çıxdınız"); };
@@ -402,7 +402,7 @@ export default function TenderPage() {
           {canBid && !token && (
             <div className="rounded-3xl border border-card-border bg-card p-5 text-center">
               <p className="font-bold">Təklif vermək üçün daxil olun</p>
-              <Link href="/" className={`mt-3 block py-3 rounded-2xl ${BTN}`}>Daxil ol</Link>
+              <Link href="/giris" className={`mt-3 block py-3 rounded-2xl ${BTN}`}>Daxil ol</Link>
             </div>
           )}
           {canBid && !!token && !t.canOffer && (

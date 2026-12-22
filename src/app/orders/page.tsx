@@ -93,7 +93,7 @@ export default function OrdersPage() {
 
   useEffect(() => {
     if (authLoading) return;
-    if (!isLoggedIn) { router.push("/"); return; }
+    if (!isLoggedIn) { router.push("/giris"); return; }
     fetchOrders();
   }, [isLoggedIn, authLoading]);
 

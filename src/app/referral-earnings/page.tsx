@@ -49,7 +49,7 @@ export default function ReferralEarningsPage() {
 
   useEffect(() => {
     if (authLoading) return;
-    if (!isLoggedIn) { router.push("/"); return; }
+    if (!isLoggedIn) { router.push("/giris"); return; }
     load();
   }, [isLoggedIn, authLoading, load, router]);
 

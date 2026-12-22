@@ -306,7 +306,7 @@ export default function MessagesPage() {
 
   useEffect(() => {
     if (authLoading) return;
-    if (!isLoggedIn) { router.push("/"); return; }
+    if (!isLoggedIn) { router.push("/giris"); return; }
     fetchAll();
     // Öz kontaktlarımın nömrələrini yüklə — chat-də "kontakta əlavə et" düyməsini
     // yalnız kontaktda OLMAYAN şəxsdə göstərmək üçün.

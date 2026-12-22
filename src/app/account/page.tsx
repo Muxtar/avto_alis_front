@@ -128,7 +128,7 @@ function AccountPageInner() {
 
   useEffect(() => {
     if (authLoading) return;
-    if (!isLoggedIn) { router.push("/"); return; }
+    if (!isLoggedIn) { router.push("/giris"); return; }
     fetchListings();
     loadBusinesses();
     fetch(`${API}/me/referral/programs`, { headers: { Authorization: `Bearer ${token}` } })

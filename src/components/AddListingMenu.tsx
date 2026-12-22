@@ -70,7 +70,7 @@ export default function AddListingMenu() {
       </div>
       <div className="p-2 space-y-1.5">
         {/* Sahibkar */}
-        <Link href={isLoggedIn ? "/account?new=1&mode=voen" : "/"} onClick={close} className="wiz-opt-sm group">
+        <Link href={isLoggedIn ? "/account?new=1&mode=voen" : "/giris"} onClick={close} className="wiz-opt-sm group">
           <span className="wiz-ico !mb-0 !w-10 !h-10 !text-lg">🏢</span>
           <span className="flex-1 min-w-0">
             <span className="font-bold text-sm block">Sahibkar</span>
@@ -79,7 +79,7 @@ export default function AddListingMenu() {
           <span className="text-muted group-hover:text-[var(--brand-to)]">›</span>
         </Link>
         {/* Fərdi */}
-        <Link href={isLoggedIn ? "/account?new=1&mode=novoen" : "/"} onClick={close} className="wiz-opt-sm group">
+        <Link href={isLoggedIn ? "/account?new=1&mode=novoen" : "/giris"} onClick={close} className="wiz-opt-sm group">
           <span className="wiz-ico !mb-0 !w-10 !h-10 !text-lg">👤</span>
           <span className="flex-1 min-w-0">
             <span className="font-bold text-sm block">Fərdi</span>
@@ -88,7 +88,7 @@ export default function AddListingMenu() {
           <span className="text-muted group-hover:text-[var(--brand-to)]">›</span>
         </Link>
         {/* Ana səhifədə ödənişli reklam */}
-        <Link href={isLoggedIn ? "/reklam?new=1" : "/"} onClick={close} className="wiz-opt-sm group">
+        <Link href={isLoggedIn ? "/reklam?new=1" : "/giris"} onClick={close} className="wiz-opt-sm group">
           <span className="wiz-ico !mb-0 !w-10 !h-10 !text-lg">📣</span>
           <span className="flex-1 min-w-0">
             <span className="font-bold text-sm block">Reklam ver</span>

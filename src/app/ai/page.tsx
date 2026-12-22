@@ -142,7 +142,7 @@ export default function AIAssistantPage() {
 
       {/* Giriş */}
       {!isLoggedIn ? (
-        <button onClick={() => router.push("/")} className="w-full py-3 surface rounded-xl text-sm text-muted">AI köməkçidən istifadə üçün daxil olun</button>
+        <button onClick={() => router.push("/giris")} className="w-full py-3 surface rounded-xl text-sm text-muted">AI köməkçidən istifadə üçün daxil olun</button>
       ) : (
         <form onSubmit={(e) => { e.preventDefault(); send(input); }} className="flex gap-2 sticky bottom-3">
           <input

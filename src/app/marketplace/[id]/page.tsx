@@ -81,7 +81,7 @@ export default function ListingDetailPage() {
   const [bk, setBk] = useState({ date: "", time: "", checkIn: "", checkOut: "", guests: "1", rooms: "1", note: "", contactName: "", contactPhone: "" });
 
   const submitBooking = async () => {
-    if (!isLoggedIn) { router.push("/"); return; }
+    if (!isLoggedIn) { router.push("/giris"); return; }
     if (!bk.contactPhone.trim()) { toast("Əlaqə nömrəsi tələb olunur", "error"); return; }
     const isStay = listing.bookingType === "STAY";
     if (isStay) {
@@ -254,7 +254,7 @@ export default function ListingDetailPage() {
   // Qiymət təklifi pəncərəsi — daxil olmayana giriş təklif olunur.
   const [offerOpen, setOfferOpen] = useState(false);
   const openOffer = () => {
-    if (!isLoggedIn) { toast(t("loginRequired"), "error"); router.push("/"); return; }
+    if (!isLoggedIn) { toast(t("loginRequired"), "error"); router.push("/giris"); return; }
     setOfferOpen(true);
   };
 
@@ -743,7 +743,7 @@ export default function ListingDetailPage() {
 
             {!isLoggedIn ? (
               <div className="mb-4 text-center py-3 bg-input-bg border border-input-border rounded-xl text-muted text-sm">
-                <Link href="/" className="text-[var(--brand-to)] hover:opacity-80">{t("loginToComment")}</Link>
+                <Link href="/giris" className="text-[var(--brand-to)] hover:opacity-80">{t("loginToComment")}</Link>
               </div>
             ) : (listing.comments || []).some((c: any) => c.user?.id === user?.id) ? (
               <div className="mb-4 text-center py-2.5 bg-input-bg border border-input-border rounded-xl text-muted text-xs">Bu məhsula rəyinizi yazmısınız — aşağıdan dəyişə/silə bilərsiniz</div>
@@ -1019,7 +1019,7 @@ export default function ListingDetailPage() {
 
             {/* Bron / rezervasiya — sahib olmayanlar üçün */}
             {listing.bookable && user?.id !== listing.user.id && (
-              <button onClick={() => { if (!isLoggedIn) { router.push("/"); return; } setBk((p) => ({ ...p, contactPhone: p.contactPhone || (user?.phone || "") })); setBookingOpen(true); }}
+              <button onClick={() => { if (!isLoggedIn) { router.push("/giris"); return; } setBk((p) => ({ ...p, contactPhone: p.contactPhone || (user?.phone || "") })); setBookingOpen(true); }}
                 className="w-full flex items-center justify-center gap-2 py-3 bg-gradient-to-r from-[var(--brand-from)] to-[var(--brand-to)] rounded-xl font-semibold text-white hover:brightness-110 transition-all shadow-lg shadow-[var(--brand-to)]/20 mb-3">
                 <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" /></svg>
                 {listing.bookingType === "STAY" ? "Otağı bron et" : "Bron et / Rezervasiya"}
@@ -1380,7 +1380,7 @@ export default function ListingDetailPage() {
                 </button>
               </>
             ) : !isLoggedIn ? (
-              <Link href="/" className="block text-center py-3 bg-input-bg border border-input-border rounded-xl text-sm text-muted hover:text-foreground transition-colors">
+              <Link href="/giris" className="block text-center py-3 bg-input-bg border border-input-border rounded-xl text-sm text-muted hover:text-foreground transition-colors">
                 {t("loginToMessage")}
               </Link>
             ) : null}

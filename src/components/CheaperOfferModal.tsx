@@ -95,7 +95,7 @@ export default function CheaperOfferModal({ listing, onClose, initialTab = "offe
           {!token ? (
             <div className="text-center py-6">
               <p className="text-sm text-muted mb-3">Təklif göndərmək üçün daxil olun.</p>
-              <button onClick={() => { onClose(); router.push("/"); }} className="px-5 py-2.5 rounded-xl text-white text-sm font-semibold bg-gradient-to-r from-[var(--brand-from)] to-[var(--brand-to)]">Daxil ol</button>
+              <button onClick={() => { onClose(); router.push("/giris"); }} className="px-5 py-2.5 rounded-xl text-white text-sm font-semibold bg-gradient-to-r from-[var(--brand-from)] to-[var(--brand-to)]">Daxil ol</button>
             </div>
           ) : tab === "offer" ? (
             mine ? (

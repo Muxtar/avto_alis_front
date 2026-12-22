@@ -133,7 +133,7 @@ export default function BusinessPage() {
 
   useEffect(() => {
     if (authLoading) return;
-    if (!isLoggedIn) { router.push("/"); return; }
+    if (!isLoggedIn) { router.push("/giris"); return; }
     load();
   }, [authLoading, isLoggedIn, load, router]);
 

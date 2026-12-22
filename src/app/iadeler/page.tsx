@@ -575,7 +575,7 @@ function IadelerInner() {
 
   useEffect(() => {
     if (authLoading) return;
-    if (!isLoggedIn) router.push("/");
+    if (!isLoggedIn) router.push("/giris");
   }, [authLoading, isLoggedIn, router]);
 
   const loadDetail = useCallback(async (id: number) => {

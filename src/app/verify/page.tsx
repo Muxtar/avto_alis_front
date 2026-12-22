@@ -47,7 +47,7 @@ function VerifyContent() {
         try { after = localStorage.getItem("afterLogin"); } catch { /* storage bağlı */ }
         if (data.user?.profileComplete ?? data.profileComplete) {
           try { localStorage.removeItem("afterLogin"); } catch { /* */ }
-          router.push(after && /^\/r\/[A-Za-z0-9]+$/.test(after) ? after : "/sorgu");
+          router.push(after && /^\/r\/[A-Za-z0-9]+$/.test(after) ? after : "/");
         } else {
           router.push("/complete-profile");
         }
