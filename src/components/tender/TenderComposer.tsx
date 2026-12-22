@@ -39,7 +39,11 @@ const INPUT = "mt-1 w-full h-11 rounded-xl border border-card-border bg-input-bg
  * Sorğu pəncərəsi — üç addım, ekranda həmişə biri: axtar (yuxarıdakı sətir) → xəritədə / siyahıda yer seç →
  * qısa sorğu yaz. Sorğunun kateqoriyası axtarış sözündən və ya seçilmiş yerlərdən tapılır; tapılmasa formada soruşulur.
  */
-export default function TenderComposer({ onCreated }: { onCreated?: (id: number) => void }) {
+export default function TenderComposer({ onCreated, lead }: {
+  onCreated?: (id: number) => void;
+  /** İlk sətrin solunda göstərilən element (səhifənin «Gedən / Gələn» keçidi). */
+  lead?: React.ReactNode;
+}) {
   const { isLoggedIn, token, user } = useAuth();
   const { toast } = useToast();
   const router = useRouter();
@@ -326,11 +330,14 @@ export default function TenderComposer({ onCreated }: { onCreated?: (id: number)
   return (
     <div className="w-full">
       {/* Sorğunun növü — «Almaq» əsasdır, qalanları sakit görünür */}
-      <div className="flex flex-wrap items-center gap-1" role="tablist" aria-label="Sorğunun növü">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+        {lead}
+      <div className="ml-auto flex flex-wrap items-center gap-1" role="tablist" aria-label="Sorğunun növü">
         {MODES.map((m) => (
           <button key={m.id} type="button" role="tab" aria-selected={mode === m.id} onClick={() => switchMode(m.id)}
             className={`h-8 px-3 rounded-full text-sm transition ${mode === m.id ? "font-bold border border-card-border bg-card shadow-sm" : "text-muted hover:text-foreground"}`}>{m.label}</button>
         ))}
+      </div>
       </div>
 
       {/* Axtarış sətri: nə · harada */}

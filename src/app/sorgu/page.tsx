@@ -151,26 +151,28 @@ function Hub() {
 
   const head = (id: Tab, label: string, badge?: number) => (
     <button onClick={() => setTab(id)} role="tab" aria-selected={tab === id}
-      className={`relative rounded-full h-11 px-5 sm:px-7 text-sm sm:text-base font-extrabold tracking-tight transition ${tab === id ? "bg-foreground text-background shadow" : "text-muted hover:text-foreground"}`}>
+      className={`relative rounded-full h-8 px-3.5 text-sm font-bold whitespace-nowrap transition ${tab === id ? "bg-foreground text-background" : "text-muted hover:text-foreground"}`}>
       {label}
       {!!badge && <span className="absolute -top-1 -right-1 rounded-full min-w-5 h-5 px-1.5 bg-red-500 text-white text-[10px] font-bold flex items-center justify-center">{badge}</span>}
     </button>
   );
 
-  return (
-    <div className="tx w-full px-3 sm:px-5 lg:px-8 py-5 sm:py-8">
-      {/* ── İKİ BAŞLIQ ── */}
-      <div role="tablist" className="mx-auto w-fit flex gap-1 p-1 rounded-full border border-card-border bg-card">
-        {head("outgoing", "Gedən sorğular")}
-        {head("incoming", "Gələn sorğular", newCount)}
-      </div>
+  // Yığcam keçid: «Gedən / Gələn». Gedən tabında sorğu pəncərəsinin ilk sətrində durur ki, xəritəni aşağı salmasın.
+  const tabs = (
+    <div role="tablist" className="w-fit flex gap-0.5 p-0.5 rounded-full border border-card-border bg-card">
+      {head("outgoing", "Gedən")}
+      {head("incoming", "Gələn", newCount)}
+    </div>
+  );
 
+  return (
+    <div className="tx w-full px-3 sm:px-5 lg:px-8 py-3 sm:py-4">
       {tab === "outgoing" ? (
-        <div className="mt-6 mx-auto max-w-7xl grid grid-cols-[minmax(0,1fr)] gap-6 items-start">
-          {/* SOL: sorğu pəncərəsi */}
-          <div className="rounded-3xl border border-card-border bg-card/60 p-4 sm:p-6">
-            <h1 className="mb-3 text-xl sm:text-2xl font-extrabold tracking-tight">Axtarın, seçin, sorğu göndərin</h1>
-            <TenderComposer onCreated={(id) => { setPicked(id); load(); }} />
+        <div className="mx-auto max-w-7xl grid grid-cols-[minmax(0,1fr)] gap-6 items-start">
+          {/* Sorğu pəncərəsi */}
+          <div className="rounded-3xl border border-card-border bg-card/60 p-3 sm:p-4">
+            <h1 className="sr-only">Sorğu göndər</h1>
+            <TenderComposer lead={tabs} onCreated={(id) => { setPicked(id); load(); }} />
           </div>
           {/* SAĞ: gələn cavablar */}
           <div id="cavablar" className="scroll-mt-36">
@@ -178,7 +180,8 @@ function Hub() {
           </div>
         </div>
       ) : (
-        <section className="mt-6 mx-auto max-w-7xl rounded-3xl border border-card-border bg-card/60 shadow-sm overflow-hidden">
+        <><div className="mx-auto max-w-7xl">{tabs}</div>
+        <section className="mt-3 mx-auto max-w-7xl rounded-3xl border border-card-border bg-card/60 shadow-sm overflow-hidden">
           {/* Panel başlığı */}
           <header className="flex flex-wrap items-center gap-x-4 gap-y-3 px-4 sm:px-6 pt-4 sm:pt-6">
             <div className="min-w-0 flex-1">
@@ -316,7 +319,7 @@ function Hub() {
               </div>
             )}
           </div>
-        </section>
+        </section></>
       )}
     </div>
   );

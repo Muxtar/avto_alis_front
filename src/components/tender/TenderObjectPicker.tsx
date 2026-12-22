@@ -197,7 +197,7 @@ export default function TenderObjectPicker({ kind, catKey, term, city, allCountr
                 <p className="min-w-0 flex-1 text-sm font-bold">{loading && !total ? "Axtarılır…" : `${total} yer tapıldı`} <span className="font-normal text-muted">· {where}</span></p>
                 {total > 0 && <button type="button" onClick={allOn ? clear : pickAll} className="shrink-0 text-sm font-bold text-[var(--brand-to)] hover:underline">{allOn ? "Seçimi sil" : "Hamısını seç"}</button>}
               </div>
-              <div className="max-h-[60vh] lg:max-h-[calc(100vh-22rem)] overflow-y-auto">
+              <div className="max-h-[60vh] lg:max-h-[calc(100vh-26rem)] lg:min-h-[18rem] overflow-y-auto">
                 {site.map((o) => {
                   const d = dist(o.latitude, o.longitude);
                   return (
@@ -242,7 +242,7 @@ export default function TenderObjectPicker({ kind, catKey, term, city, allCountr
 
         {/* SAĞ: xəritə — kompüterdə həmişə görünür və səhifə sürüşəndə yerində qalır */}
         <div className={`lg:sticky lg:top-32 ${form ? "hidden lg:block" : view === "map" ? "" : "hidden lg:block"}`}>
-          <div className="relative h-[calc(100vh-17rem)] min-h-[20rem] lg:h-[calc(100vh-13rem)]">
+          <div className="relative h-[calc(100vh-17rem)] min-h-[20rem] lg:h-[calc(100vh-20rem)] lg:min-h-[24rem]">
             <ObjectPickMap points={ready ? points : []} picked={mapPicked} onOpen={setActive} active={active} me={near} radiusKm={near?.radiusKm} />
             {!ready && (
               <p className="pointer-events-none absolute inset-x-3 top-3 z-[500] mx-auto w-fit max-w-full rounded-xl bg-card/95 px-3 py-2 text-center text-sm font-semibold shadow-lg">Axtarın — yerlər xəritədə görünəcək</p>
