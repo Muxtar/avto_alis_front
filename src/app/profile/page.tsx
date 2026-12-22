@@ -2,6 +2,7 @@
 import { useState, useEffect, useRef, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import MobileAccountMenu from "@/components/shell/MobileAccountMenu";
 import { useLanguage } from "@/lib/LanguageContext";
 import { useAuth } from "@/lib/AuthContext";
 import { useToast } from "@/components/Toast";
@@ -1159,6 +1160,9 @@ export default function ProfilePage() {
         </div>
         </div>
       </section>
+
+      {/* Telefonda yuxarı başlıq yoxdur — hesab menyusu, görünüş, dil və çıxış buradadır. */}
+      <MobileAccountMenu />
 
       {choiceOpen && (
         <IdentityChoiceModal

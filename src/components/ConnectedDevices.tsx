@@ -50,7 +50,7 @@ export default function ConnectedDevices({ embedded = false }: { embedded?: bool
     if (!token) return;
     fetch(`${API}/me/sessions`, { headers: { Authorization: `Bearer ${token}` } })
       .then((r) => r.json())
-      .then((d) => { if (d.success) setSessions(d.sessions); })
+      .then((d) => { if (d.success) setSessions(Array.isArray(d.sessions) ? d.sessions : []); })
       .catch(() => {})
       .finally(() => setLoading(false));
   };

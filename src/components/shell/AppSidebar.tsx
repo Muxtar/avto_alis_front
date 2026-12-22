@@ -12,10 +12,10 @@ import { useLanguage } from "@/lib/LanguageContext";
 import type { Locale } from "@/lib/translations";
 import { useTheme } from "@/lib/ThemeContext";
 
-const LANGS: { code: Locale; label: string }[] = [{ code: "az", label: "AZ" }, { code: "ru", label: "RU" }, { code: "en", label: "EN" }];
+export const LANGS: { code: Locale; label: string }[] = [{ code: "az", label: "AZ" }, { code: "ru", label: "RU" }, { code: "en", label: "EN" }];
 
 // Profil menyusu — üç qrup. Üst başlıq geniş ekranda yoxdur, hər şey buradadır.
-const GROUPS: { title: string; items: { href: string; label: string }[] }[] = [
+export const GROUPS: { title: string; items: { href: string; label: string }[] }[] = [
   { title: "Sorğularım", items: [
     { href: "/sorgu", label: "Göndərdiyim sorğular" },
     { href: "/sorgu?tab=incoming", label: "Gələn sorğular" },
