@@ -71,6 +71,7 @@ function Hub() {
   const [objBusy, setObjBusy] = useState(false);
   const [idFile, setIdFile] = useState<File | null>(null);
   const idRef = useRef<HTMLInputElement>(null);
+  const routed = useRef(false);
 
   const load = useCallback(async () => {
     const h: HeadersInit = token ? { Authorization: `Bearer ${token}` } : {};
@@ -80,7 +81,12 @@ function Hub() {
     if (i?.tenders) setIncoming(i.tenders);
     if (o?.tenders) setOutgoing(o.tenders);
     setLoading(false);
-  }, [token]);
+    // Ana səhifə kimi açılanda: yalnız gələn sorğusu olan (satıcı) üçün «Gələn sorğular» tabı açılır.
+    if (token && !routed.current) {
+      routed.current = true;
+      if (!new URLSearchParams(window.location.search).get("tab") && i?.tenders?.length && !o?.tenders?.length) router.replace("/sorgu?tab=incoming", { scroll: false });
+    }
+  }, [token, router]);
 
   // İlk yükləmə növbəti tikdə — effekt gövdəsində birbaşa setState olmasın.
   useEffect(() => { if (authLoading) return; const id = setTimeout(load, 0); return () => clearTimeout(id); }, [load, authLoading]);

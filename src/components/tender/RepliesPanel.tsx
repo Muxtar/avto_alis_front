@@ -8,6 +8,7 @@ import { useToast } from "@/components/Toast";
 import { API } from "@/lib/api";
 import { getSocket } from "@/lib/callSocket";
 import Countdown from "@/components/tender/Countdown";
+import MiniChat from "@/components/tender/MiniChat";
 import { STATUS_AZ, bidTerms, money, trustText, type TenderBidView, type TenderCardData } from "@/lib/tender";
 
 function Bids({ t, onChanged }: { t: TenderCardData; onChanged: () => void }) {
@@ -15,6 +16,7 @@ function Bids({ t, onChanged }: { t: TenderCardData; onChanged: () => void }) {
   const { toast } = useToast();
   const [bids, setBids] = useState<TenderBidView[] | null>(null);
   const [busy, setBusy] = useState(false);
+  const [chat, setChat] = useState<number | null>(null);   // hansı cavab verənlə yazışma açıqdır
   const buy = t.kind === "BUY";
   const open = t.status === "OPEN";
   const selecting = t.status === "SELECTING";
@@ -58,7 +60,8 @@ function Bids({ t, onChanged }: { t: TenderCardData; onChanged: () => void }) {
         {selecting && <p className="mb-2 rounded-lg border border-amber-400/60 bg-amber-500/10 px-2.5 py-2 text-xs font-semibold">Vaxt bitdi — ilk 3 təklifdən birini seçin. Seçməsəniz {buy ? "ən ucuz" : "ən yüksək"} təklif qazanacaq.</p>}
         <ol className="flex flex-col gap-1.5">
           {bids.map((b) => (
-            <li key={b.id} className={`flex items-center gap-2.5 rounded-xl border p-2.5 ${b.status === "WON" ? "border-emerald-500/60 bg-emerald-500/5" : "border-card-border bg-background"}`}>
+            <li key={b.id}>
+            <div className={`flex items-center gap-2.5 rounded-xl border p-2.5 ${b.status === "WON" ? "border-emerald-500/60 bg-emerald-500/5" : "border-card-border bg-background"}`}>
               <span className={`shrink-0 w-7 h-7 rounded-lg flex items-center justify-center text-xs font-extrabold ${b.rank === 1 ? "text-white bg-gradient-to-br from-[var(--brand-from)] to-[var(--brand-to)]" : "bg-input-bg text-muted"}`}>{b.status === "WON" ? "✓" : b.rank}</span>
               <div className="min-w-0 flex-1">
                 <p className="text-sm font-semibold truncate">
@@ -74,7 +77,15 @@ function Bids({ t, onChanged }: { t: TenderCardData; onChanged: () => void }) {
                 {b.selectable && (
                   <button disabled={busy} onClick={() => accept(b)} className="mt-1 h-7 px-2.5 text-[11px] font-bold text-white bg-gradient-to-r from-[var(--brand-from)] to-[var(--brand-to)] hover:brightness-110 disabled:opacity-60">{selecting ? "Bunu seç" : "Qəbul et"}</button>
                 )}
+                {b.bidder?.id && token ? (
+                  <button type="button" onClick={() => setChat(chat === b.bidder!.id ? null : b.bidder!.id)} aria-expanded={chat === b.bidder.id}
+                    className="mt-1 ml-1 h-7 px-2.5 rounded-lg border border-card-border text-[11px] font-bold hover:border-[var(--brand-from)]">Yaz</button>
+                ) : null}
               </div>
+            </div>
+            {b.bidder?.id && token && chat === b.bidder.id && (
+              <MiniChat partnerId={b.bidder.id} name={b.bidder.name || `${buy ? "Satıcı" : "Alıcı"} #${b.rank}`} topic={t.title} token={token} onClose={() => setChat(null)} />
+            )}
             </li>
           ))}
         </ol>

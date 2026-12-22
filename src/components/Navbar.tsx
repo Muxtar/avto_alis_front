@@ -369,7 +369,7 @@ export default function Navbar() {
                 enində Kataloq düyməsi qrupdan daşıb axtarış qutusunun ALTINDA qalırdı. */}
             <div className="contents sm:flex sm:shrink-0 sm:items-center sm:gap-4">
             {/* Logo */}
-            <Link href="/elanlar" className="order-1 flex items-center gap-2 shrink-0 group">
+            <Link href="/sorgu" className="order-1 flex items-center gap-2 shrink-0 group">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src="/tradixai-icon.svg" alt="tradixai" className="nav-logo w-10 h-10 sm:w-11 sm:h-11 rounded-xl shrink-0" />
               {/* Telefon və planşet ölçüsündə yalnız ikon — ana səhifəyə qayıtmaq üçün
@@ -866,6 +866,8 @@ export default function Navbar() {
         <div className="page-wrap">
           <div className="flex items-center justify-between h-10 text-[13px]">
             <div className="flex items-center gap-1 -ml-2.5">
+              <Link href="/sorgu" className="nav-pill text-white font-semibold">Sorğu</Link>
+              <Link href="/elanlar" className="nav-pill text-white font-semibold">Bazar</Link>
               <Link href="/locations" className="nav-pill text-white/85">📍 {t("browseByLocation")}</Link>
               <Link href="/elanlar?type=GROUP_BUY" className="nav-pill text-white/85">👥 Birgə alış</Link>
               {isLoggedIn && <Link href="/consultations" className="nav-pill text-white/85">🗣️ Konsultasiya</Link>}

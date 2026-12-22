@@ -172,7 +172,7 @@ export default function TenderObjectPicker({ kind, catKey, term, city, allCountr
   const ROW = "flex items-start gap-3 px-3 py-3 border-b border-card-border last:border-b-0 transition";
 
   return (
-    <div className={!form && ready && total > 0 ? "pb-20 lg:pb-0" : ""}>
+    <div className={!form && pickedCount > 0 ? "pb-20 lg:pb-0" : ""}>
       {/* Telefonda: Xəritə / Siyahı (kompüterdə ikisi də görünür) */}
       {!form && (
         <div className="tx-seg mb-2 grid grid-cols-2 gap-1 p-1 bg-input-bg border border-card-border lg:hidden" role="tablist" aria-label="Görünüş">
@@ -272,12 +272,12 @@ export default function TenderObjectPicker({ kind, catKey, term, city, allCountr
       </div>
 
       {/* Seçim zolağı — ekranın aşağısında */}
-      {!form && ready && total > 0 && (
+      {!form && pickedCount > 0 && (
         <div className="pointer-events-none fixed inset-x-0 bottom-4 z-[900] flex justify-center px-3">
           <div className="pointer-events-auto flex w-full max-w-lg items-center gap-3 rounded-2xl border border-card-border bg-card px-4 py-2.5 shadow-2xl">
-            <p className="min-w-0 flex-1 text-sm font-bold">{pickedCount ? `${pickedCount} yer seçildi` : "Yer seçin"}</p>
-            {!pickedCount && <button type="button" onClick={pickAll} className="shrink-0 h-10 px-3 text-sm font-bold text-[var(--brand-to)] hover:underline">Hamısını seç</button>}
-            <button type="button" onClick={compose} disabled={!pickedCount}
+            <p className="min-w-0 flex-1 text-sm font-bold">{pickedCount} yer seçildi</p>
+            <button type="button" onClick={clear} className="shrink-0 h-10 px-3 text-sm font-bold text-muted hover:text-foreground">Sil</button>
+            <button type="button" onClick={compose}
               className="shrink-0 h-10 px-5 rounded-xl text-sm font-bold text-white bg-gradient-to-r from-[var(--brand-from)] to-[var(--brand-to)] hover:brightness-110 disabled:opacity-40 transition">Sorğu yaz →</button>
           </div>
         </div>

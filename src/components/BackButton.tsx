@@ -4,7 +4,7 @@ import { usePathname, useRouter } from "next/navigation";
 // Qlobal "Geri" düyməsi — dərin səhifələrdə (elan → obyekt → profil ...) bir
 // addım geri qayıtmağa imkan verir. Tarixçə yoxdursa ana bazara yönləndirir.
 // Yalnız üst səviyyə səhifələrdə gizlədilir.
-const HIDDEN_PATHS = new Set(["/", "/elanlar", "/verify", "/messages"]);
+const HIDDEN_PATHS = new Set(["/", "/sorgu", "/elanlar", "/verify", "/messages"]);
 
 // Səhifənin ÖZ geri naviqasiyası olan yerlərdə qlobal düymə göstərilmir —
 // əks halda ekranda iki "Geri" olurdu:
@@ -24,7 +24,7 @@ export default function BackButton() {
   const goBack = () => {
     // Tarixçə varsa bir addım geri; birbaşa link ilə gəlinibsə ana bazara.
     if (typeof window !== "undefined" && window.history.length > 1) router.back();
-    else router.push("/elanlar");
+    else router.push("/sorgu");
   };
 
   // Axını tutan zolaq — məzmunun üstündə, SAĞDA və kiçik (VÖEN ilə elan

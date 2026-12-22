@@ -85,6 +85,17 @@ export default function TenderComposer({ onCreated }: { onCreated?: (id: number)
   // Sorğu haqqı (yalnız alış sorğusu; tarif admin paneldə, 0 = pulsuz) və oxşar açıq sorğular (pulsuz qoşulmaq üçün).
   const [fee, setFee] = useState<{ amount: number; required: boolean; paid: boolean } | null>(null);
   const [similar, setSimilar] = useState<TenderCardData[]>([]);
+  // Axtarış sözünə uyğun hazır elanların sayı — «Bazar»a keçid üçün.
+  const [ready, setReady] = useState<{ q: string; total: number } | null>(null);
+  useEffect(() => {
+    const ctl = new AbortController();
+    const id = setTimeout(() => {
+      if (q.length < 2) { setReady(null); return; }
+      fetch(`${API}/listings?search=${encodeURIComponent(q)}&limit=1`, { signal: ctl.signal }).then((x) => x.json())
+        .then((r) => setReady({ q, total: Number(r?.total) || 0 })).catch(() => {});
+    }, 700);
+    return () => { clearTimeout(id); ctl.abort(); };
+  }, [q]);
 
   useEffect(() => {
     if (!token) return;
@@ -361,6 +372,9 @@ export default function TenderComposer({ onCreated }: { onCreated?: (id: number)
         <button type="button" onClick={() => setShowCats((v) => !v)} aria-expanded={showCats} className="h-8 px-2 text-sm font-bold text-[var(--brand-to)] hover:underline">
           {showCats ? "Kateqoriyaları gizlət" : "Kateqoriya ilə seç"}
         </button>
+        <Link href={ready?.total && ready.q === q ? `/elanlar?search=${encodeURIComponent(q)}` : "/elanlar"} className="ml-auto h-8 inline-flex items-center px-2 text-sm font-bold text-[var(--brand-to)] hover:underline">
+          {ready?.total && ready.q === q ? `Bazarda ${ready.total} hazır elan var →` : "Bazara keç →"}
+        </Link>
       </div>
       {showCats && stage !== "form" && (
         <div className="mt-2 rounded-2xl border border-card-border bg-card p-3">
@@ -371,7 +385,10 @@ export default function TenderComposer({ onCreated }: { onCreated?: (id: number)
       <div className="mt-4">
         <TenderObjectPicker kind={kind} catKey={catKey} term={q} city={city} allCountry={countrywide} near={near}
           token={token} value={picked} onChange={setPicked} places={places} onPlaces={setPlaces} invite={buy}
-          onCompose={(areas) => { setDerived(areas); setStage("form"); }}>
+          onCompose={(areas) => {
+            if (!isLoggedIn) { toast("Sorğu göndərmək üçün daxil olun", "error"); router.push("/"); return; }
+            setDerived(areas); setStage("form");
+          }}>
           {panel}
         </TenderObjectPicker>
       </div>

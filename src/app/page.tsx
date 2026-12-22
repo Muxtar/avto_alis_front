@@ -17,7 +17,7 @@ export default function Home() {
 
   useEffect(() => {
     if (!authLoading && isLoggedIn) {
-      router.replace("/elanlar");
+      router.replace("/sorgu");
     }
   }, [authLoading, isLoggedIn, router]);
 
@@ -114,6 +114,9 @@ export default function Home() {
 
           {/* Qeydiyyatsız bax — desktopda hero altında */}
           <div className="hidden lg:flex items-center gap-4 mt-8 text-sm">
+            <Link href="/sorgu" className="inline-flex items-center gap-1.5 font-semibold text-[var(--brand-to)] hover:opacity-80 transition-opacity">
+              Xəritədə axtar və sorğu göndər →
+            </Link>
             <Link href="/elanlar" className="inline-flex items-center gap-1.5 font-semibold text-[var(--brand-to)] hover:opacity-80 transition-opacity">
               🛍️ {t("marketplace")} →
             </Link>
@@ -173,6 +176,8 @@ export default function Home() {
 
               <p className="text-center text-xs text-muted pt-1">
                 {t("browseWithoutLogin")}{" "}
+                <Link href="/sorgu" className="text-[var(--brand-to)] hover:opacity-80 font-semibold">Sorğu</Link>
+                {" · "}
                 <Link href="/elanlar" className="text-[var(--brand-to)] hover:opacity-80 font-semibold">
                   {t("marketplace")}
                 </Link>
