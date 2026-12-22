@@ -1,20 +1,16 @@
 "use client";
 // SOL PANEL (geniş ekran, daxil olmuş istifadəçi) — WhatsApp düzəni:
 //   · dar menyu zolağı: Söhbətlər (ana səhifə), Sorğu, Bazar, AI köməkçi, Profil;
-//   · söhbət siyahısı — Sorğu və Bazar pəncərələri sağda açılanda da solda qalır.
-// Çat səhifəsinin öz siyahısı var, ona görə orada yalnız menyu zolağı göstərilir (list = false).
+// Söhbət siyahısı bunun yanında ChatApp-dır (qabıqda daimi durur) — hər səhifədə eyni siyahı.
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useAuth } from "@/lib/AuthContext";
-import { API } from "@/lib/api";
 import Avatar from "@/components/Avatar";
 import NotificationBell from "@/components/NotificationBell";
 import { useLanguage } from "@/lib/LanguageContext";
 import type { Locale } from "@/lib/translations";
 import { useTheme } from "@/lib/ThemeContext";
-
-type Row = { key: string; href: string; name: string; avatar?: string | null; last: string; at: string; unread: number; group?: boolean };
 
 const LANGS: { code: Locale; label: string }[] = [{ code: "az", label: "AZ" }, { code: "ru", label: "RU" }, { code: "en", label: "EN" }];
 
@@ -60,25 +56,14 @@ const Svg = ({ d }: { d: React.ReactNode }) => (
   <svg className="w-6 h-6" fill="none" stroke="currentColor" strokeWidth={1.7} strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24" aria-hidden>{d}</svg>
 );
 
-const when = (iso?: string) => {
-  if (!iso) return "";
-  const d = new Date(iso), n = new Date();
-  return d.toDateString() === n.toDateString()
-    ? d.toLocaleTimeString("az", { hour: "2-digit", minute: "2-digit" })
-    : d.toLocaleDateString("az", { day: "2-digit", month: "2-digit" });
-};
-const preview = (m?: { content?: string | null; type?: string | null } | null) =>
-  (m?.content || "").trim() || (m?.type && m.type !== "TEXT" ? "📎 Fayl" : "");
-
-export default function AppSidebar({ list }: { list: boolean }) {
+export default function AppSidebar() {
   const pathname = usePathname() || "/";
-  const { token, unreadMessages, user, logout } = useAuth();
+  const { unreadMessages, user, logout } = useAuth();
   const { locale, setLocale } = useLanguage();
   const { theme, toggleTheme } = useTheme();
   const [menuOpen, setMenuOpen] = useState(false);
   const [admin, setAdmin] = useState(false);
   useEffect(() => { const id = setTimeout(() => { try { setAdmin(!!localStorage.getItem("adminToken")); } catch { /* storage bağlı */ } }, 0); return () => clearTimeout(id); }, []);
-  const [rows, setRows] = useState<Row[]>([]);
   const [aiTab, setAiTab] = useState(false);   // çat səhifəsində AI söhbəti açıqdır (?chat=ai ilə gəlinib)
 
   useEffect(() => {
@@ -86,33 +71,6 @@ export default function AppSidebar({ list }: { list: boolean }) {
     window.addEventListener("chat-ai-open", on);
     return () => window.removeEventListener("chat-ai-open", on);
   }, []);
-
-  useEffect(() => {
-    if (!token || !list) return;
-    let off = false;
-    const h = { Authorization: `Bearer ${token}` };
-    const get = (p: string) => fetch(`${API}${p}`, { headers: h }).then((r) => r.json()).catch(() => null);
-    const load = async () => {
-      const [c, g] = await Promise.all([get("/messages/conversations"), get("/groups")]);
-      if (off) return;
-      /* eslint-disable @typescript-eslint/no-explicit-any */
-      const direct: Row[] = (c?.conversations || []).filter((x: any) => x?.partner?.id).map((x: any) => ({
-        key: x.key || `${x.partner.id}:${x.segment || "PERSONAL"}`,
-        href: `/?chat=${x.partner.id}${x.segment === "BUSINESS" ? "&seg=BUSINESS" : ""}&name=${encodeURIComponent(x.partner.name || "")}`,
-        name: x.partner.name || "İstifadəçi", avatar: x.partner.avatar,
-        last: preview(x.lastMessage), at: x.lastMessage?.createdAt || "", unread: x.unreadCount || 0,
-      }));
-      const groups: Row[] = (g?.groups || []).map((x: any) => ({
-        key: `g${x.id}`, href: "/", name: x.name || "Qrup", avatar: x.avatar,
-        last: preview(x.lastMessage), at: x.lastMessage?.createdAt || "", unread: x.unreadCount || 0, group: true,
-      }));
-      /* eslint-enable @typescript-eslint/no-explicit-any */
-      setRows([...direct, ...groups].sort((a, b) => new Date(b.at || 0).getTime() - new Date(a.at || 0).getTime()));
-    };
-    const first = setTimeout(load, 0);
-    const id = setInterval(load, 20000);
-    return () => { off = true; clearTimeout(first); clearInterval(id); };
-  }, [token, list]);
 
   const chatPage = pathname === "/" || pathname.startsWith("/messages");
   const bazar = BAZAR.some((p) => pathname === p || pathname.startsWith(`${p}/`));
@@ -191,40 +149,6 @@ export default function AppSidebar({ list }: { list: boolean }) {
         )}
       </nav>
 
-      {/* Söhbət siyahısı — Sorğu / Bazar pəncərəsi sağda açıq olanda */}
-      {list && (
-        <div className="w-[18.5rem] flex flex-col min-h-0">
-          <div className="flex items-center justify-between px-4 h-12 border-b border-card-border shrink-0">
-            <p className="font-bold">Söhbətlər</p>
-            <Link href="/" className="text-xs font-bold text-[var(--brand-to)] hover:underline">Hamısı →</Link>
-          </div>
-          <div className="flex-1 min-h-0 overflow-y-auto">
-            <Link href="/?chat=ai" className="flex items-center gap-3 px-3 py-2.5 border-b border-card-border/40 hover:bg-input-bg/60 transition-colors">
-              <span className="w-11 h-11 shrink-0 rounded-xl brand-gradient text-white flex items-center justify-center"><Svg d={I.ai} /></span>
-              <span className="min-w-0 flex-1">
-                <span className="block font-semibold text-sm truncate">AI köməkçi</span>
-                <span className="block text-xs text-muted truncate">Sualınızı yazın — kömək edim</span>
-              </span>
-            </Link>
-            {rows.map((r) => (
-              <Link key={r.key} href={r.href} className="flex items-center gap-3 px-3 py-2.5 border-b border-card-border/40 hover:bg-input-bg/60 transition-colors">
-                <Avatar name={r.name} src={r.avatar} className="w-11 h-11 shrink-0" />
-                <span className="min-w-0 flex-1">
-                  <span className="flex items-baseline gap-2">
-                    <span className="font-semibold text-sm truncate flex-1">{r.name}</span>
-                    <span className="text-[11px] text-muted shrink-0">{when(r.at)}</span>
-                  </span>
-                  <span className="flex items-center gap-2">
-                    <span className="text-xs text-muted truncate flex-1">{r.last || (r.group ? "Qrup" : "\u00a0")}</span>
-                    {r.unread > 0 && <span className="min-w-[18px] h-[18px] px-1 rounded-full bg-[var(--brand-to)] text-white text-[10.5px] font-bold flex items-center justify-center shrink-0">{r.unread > 99 ? "99+" : r.unread}</span>}
-                  </span>
-                </span>
-              </Link>
-            ))}
-            {rows.length === 0 && <p className="px-4 py-6 text-sm text-muted">Hələ söhbət yoxdur. Sorğu göndərəndə və ya satıcıya yazanda söhbətlər burada görünəcək.</p>}
-          </div>
-        </div>
-      )}
     </aside>
   );
 }

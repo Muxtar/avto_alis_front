@@ -1,4 +1,7 @@
 "use client";
-// ANA SƏHİFƏ — çat (WhatsApp düzəni): solda söhbətlər, sağda seçilmiş söhbət.
-// Sorğu və Bazar ayrıca səhifələrdir; onlar açılanda söhbət siyahısı solda qalır (AppSidebar).
-export { default } from "./messages/page";
+// ANA SƏHİFƏ — çat (WhatsApp düzəni). Sorğu və Bazar onun üstündə, sağda açılır.
+import ChatRoute from "@/components/chat/ChatRoute";
+
+export default function Page() {
+  return <ChatRoute />;
+}
