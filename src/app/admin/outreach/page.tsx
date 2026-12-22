@@ -4,6 +4,7 @@ import { useToast } from "@/components/Toast";
 import { API, imgUrl } from "@/lib/api";
 import SocialInvites from "./SocialInvites";
 import ExternalOffers from "./ExternalOffers";
+import TenderOutreach from "./TenderOutreach";
 import { useAdminLive } from "@/lib/live";
 
 interface Item {
@@ -179,7 +180,8 @@ function RequestsTab() {
 //  • Profillərə yazılanlar: çatda internetdə tapılan profilə yazılmış bütün mesajlar (profil üzrə).
 //  • Xüsusi müraciətlər: istifadəçinin «Adminlər xəbər versin» ilə göndərdiyi mətn.
 export default function AdminOutreachPage() {
-  const [tab, setTab] = useState<"INVITES" | "REQUESTS" | "OFFERS">("INVITES");
+  const [tab, setTab] = useState<"INVITES" | "REQUESTS" | "OFFERS" | "TENDERS">("INVITES");
+  const [tendersPending, setTendersPending] = useState(0);
   // Gözləyən elan təkliflərinin sayı — taba klik etmədən görünsün (admin rahat tapsın).
   const [offersPending, setOffersPending] = useState(0);
   const loadOffersPending = useCallback(() => {
@@ -187,6 +189,10 @@ export default function AdminOutreachPage() {
     fetch(`${API}/admin/external-offers?status=PENDING`, { headers: { Authorization: `Bearer ${token}` } })
       .then((r) => r.json())
       .then((d) => { if (d?.success) setOffersPending(Number(d.pending) || 0); })
+      .catch(() => {});
+    fetch(`${API}/admin/tender-outreach?status=PENDING`, { headers: { Authorization: `Bearer ${token}` } })
+      .then((r) => r.json())
+      .then((d) => { if (d?.success) setTendersPending(Number(d.pending) || 0); })
       .catch(() => {});
   }, []);
   useEffect(() => {
@@ -207,15 +213,19 @@ export default function AdminOutreachPage() {
           profili açın → hazır mətni göndərin → «Xəbər verildi» basın.
         </p>
       </div>
-      <div className="seg-tabs max-w-2xl" role="tablist">
+      <div className="seg-tabs max-w-3xl" role="tablist">
         <button onClick={() => setTab("INVITES")} role="tab" aria-selected={tab === "INVITES"} className={`seg-tab ${tab === "INVITES" ? "is-active" : ""}`}>Profillərə yazılanlar</button>
         <button onClick={() => setTab("REQUESTS")} role="tab" aria-selected={tab === "REQUESTS"} className={`seg-tab ${tab === "REQUESTS" ? "is-active" : ""}`}>Xüsusi müraciətlər</button>
         <button onClick={() => setTab("OFFERS")} role="tab" aria-selected={tab === "OFFERS"} className={`seg-tab ${tab === "OFFERS" ? "is-active" : ""}`}>
           Elan təklifləri
           {offersPending > 0 && <span className="seg-badge" aria-label={`${offersPending} gözləyən təklif`}>{offersPending > 99 ? "99+" : offersPending}</span>}
         </button>
+        <button onClick={() => setTab("TENDERS")} role="tab" aria-selected={tab === "TENDERS"} className={`seg-tab ${tab === "TENDERS" ? "is-active" : ""}`}>
+          Sorğu xəbərləri
+          {tendersPending > 0 && <span className="seg-badge" aria-label={`${tendersPending} gözləyən xəbər`}>{tendersPending > 99 ? "99+" : tendersPending}</span>}
+        </button>
       </div>
-      {tab === "INVITES" ? <SocialInvites /> : tab === "REQUESTS" ? <RequestsTab /> : <ExternalOffers />}
+      {tab === "INVITES" ? <SocialInvites /> : tab === "REQUESTS" ? <RequestsTab /> : tab === "OFFERS" ? <ExternalOffers /> : <TenderOutreach />}
     </div>
   );
 }

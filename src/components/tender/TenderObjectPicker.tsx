@@ -12,6 +12,9 @@ const ObjectPickMap = dynamic(() => import("./ObjectPickMap"), {
 });
 
 export const MAX_PICKED = 50;
+/** Saytda olmayan (Google) obyektlərdən bir sorğuda ən çox neçəsinə xəbər verilə bilər. */
+export const MAX_PLACES = 3;
+export interface PickedPlace { placeId: string; name: string; }
 
 interface SiteObject {
   key: string; name: string; city: string; address: string | null;
@@ -24,12 +27,14 @@ const fold = (s: string) => s.toLowerCase().replace(/[əıöüşçğ]/g, (c) => 
 /**
  * «Sorğu kimə getsin?» — seçilmiş mağaza tiplərinə (və ya axtarışa, məs. «aptek») uyğun obyektlər:
  * solda siyahı, sağda xəritə. İşarələnənlərə göndərilir; heç biri işarələnməsə — hamısına.
- * Saytda qeydiyyatı olmayan obyektlər Google-dan ayrıca siyahıda çıxır (onlara sorğu getmir).
+ * Saytda qeydiyyatı olmayan obyektlər Google-dan ayrıca siyahıda çıxır: alış sorğusunda ən çox 3-ü
+ * işarələnə bilər — onlara sorğu birbaşa getmir, admin təsdiqindən sonra SMS ilə xəbər verilir.
  */
-export default function TenderObjectPicker({ kind, catKey, city, onCity, allCountry, token, value, onChange }: {
+export default function TenderObjectPicker({ kind, catKey, city, onCity, allCountry, token, value, onChange, places: pickedPlaces, onPlaces }: {
   kind: "BUY" | "SELL"; catKey: string; city: string; onCity: (c: string) => void;
   /** Şəhər məhdudiyyəti yoxdur (bütün ölkə) — siyahı bütün Azərbaycan üzrədir. */
   allCountry: boolean; token: string | null; value: string[]; onChange: (keys: string[]) => void;
+  places: PickedPlace[]; onPlaces: (p: PickedPlace[]) => void;
 }) {
   const [q, setQ] = useState("");
   const [objects, setObjects] = useState<SiteObject[]>([]);
@@ -70,6 +75,13 @@ export default function TenderObjectPicker({ kind, catKey, city, onCity, allCoun
     if (on.has(key)) { onChange(value.filter((k) => k !== key)); return; }
     if (value.length >= MAX_PICKED) return;
     onChange([...value, key]);
+  };
+  const canInvite = kind === "BUY";
+  const invited = useMemo(() => new Set(pickedPlaces.map((p) => p.placeId)), [pickedPlaces]);
+  const togglePlace = (p: GooglePlace) => {
+    if (invited.has(p.placeId)) { onPlaces(pickedPlaces.filter((x) => x.placeId !== p.placeId)); return; }
+    if (pickedPlaces.length >= MAX_PLACES) return;
+    onPlaces([...pickedPlaces, { placeId: p.placeId, name: p.name }]);
   };
   const points: MapPoint[] = useMemo(
     () => objects.filter((o) => o.latitude != null && o.longitude != null).map((o) => ({ key: o.key, name: o.name, latitude: o.latitude!, longitude: o.longitude! })),
@@ -132,17 +144,25 @@ export default function TenderObjectPicker({ kind, catKey, city, onCity, allCoun
 
               {extra.length > 0 && (
                 <>
-                  <p className="px-3 py-2 text-[11px] font-bold uppercase tracking-wide text-muted bg-input-bg border-y border-card-border">Saytda qeydiyyatı yoxdur — sorğu bunlara getmir</p>
-                  {extra.map((p) => (
-                    <div key={p.placeId} className="flex items-start gap-2.5 px-3 py-2.5 border-b border-card-border last:border-b-0">
-                      <span className="mt-0.5 w-4 h-4 shrink-0 rounded border border-dashed border-input-border" aria-hidden />
-                      <span className="min-w-0 flex-1">
-                        <span className="block text-sm font-semibold truncate">{p.name}</span>
-                        <span className="block text-xs text-muted truncate">{[p.type, p.address].filter(Boolean).join(" · ")}</span>
-                      </span>
-                      {p.mapsUrl && <a href={p.mapsUrl} target="_blank" rel="noopener noreferrer" className="shrink-0 text-xs font-bold text-[var(--brand-to)] hover:underline">Xəritədə ↗</a>}
-                    </div>
-                  ))}
+                  <p className="px-3 py-2 text-[11px] font-bold uppercase tracking-wide text-muted bg-input-bg border-y border-card-border">
+                    {canInvite ? `Saytda qeydiyyatı yoxdur — işarələsəniz, SMS ilə xəbər verilir (ən çox ${MAX_PLACES})` : "Saytda qeydiyyatı yoxdur — bildiriş bunlara getmir"}
+                  </p>
+                  {extra.map((p) => {
+                    const sel = invited.has(p.placeId);
+                    return (
+                      <div key={p.placeId} className={`flex items-start gap-2.5 px-3 py-2.5 border-b border-card-border last:border-b-0 ${sel ? "bg-[var(--brand-from)]/10" : ""}`}>
+                        {canInvite
+                          ? <input type="checkbox" checked={sel} onChange={() => togglePlace(p)} disabled={!sel && pickedPlaces.length >= MAX_PLACES} aria-label={`${p.name} — xəbər ver`} className="mt-0.5 w-4 h-4 shrink-0 accent-[var(--brand-from)]" />
+                          : <span className="mt-0.5 w-4 h-4 shrink-0 rounded border border-dashed border-input-border" aria-hidden />}
+                        <span className="min-w-0 flex-1">
+                          <span className="block text-sm font-semibold truncate">{p.name}</span>
+                          <span className="block text-xs text-muted truncate">{[p.type, p.address].filter(Boolean).join(" · ")}</span>
+                        </span>
+                        {p.mapsUrl && <a href={p.mapsUrl} target="_blank" rel="noopener noreferrer" className="shrink-0 text-xs font-bold text-[var(--brand-to)] hover:underline">Xəritədə ↗</a>}
+                      </div>
+                    );
+                  })}
+                  {canInvite && <p className="px-3 pt-1.5 text-[11px] text-muted">Mağazanın nömrəsi sizə göstərilmir. Xəbər yoxlamadan sonra göndərilir; mağaza cavab verməyə də bilər.</p>}
                   <p className="px-3 py-1.5 text-[10px] text-muted">Powered by Google</p>
                 </>
               )}

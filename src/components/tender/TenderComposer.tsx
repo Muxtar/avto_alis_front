@@ -6,7 +6,7 @@ import { useToast } from "@/components/Toast";
 import { API } from "@/lib/api";
 import { TENDER_MAX_CATEGORIES } from "@/lib/storeCategories";
 import StoreTypePicker from "@/components/StoreTypePicker";
-import TenderObjectPicker from "@/components/tender/TenderObjectPicker";
+import TenderObjectPicker, { type PickedPlace } from "@/components/tender/TenderObjectPicker";
 import Link from "next/link";
 import { DURATION_PRESETS, money, type TenderCardData, type TenderKind } from "@/lib/tender";
 
@@ -40,6 +40,8 @@ export default function TenderComposer({ onCreated }: { onCreated?: (id: number)
   const [countrywide, setCountrywide] = useState(false);
   // İşarələnmiş obyektlər («b12», «p5»). Boşdursa sorğu seçilmiş tiplərdəki bütün obyektlərə gedir.
   const [picked, setPicked] = useState<string[]>([]);
+  // Saytda olmayan (Google) obyektlər — admin yoxlamasından sonra SMS ilə xəbər verilir (ən çox 3).
+  const [places, setPlaces] = useState<PickedPlace[]>([]);
   const [reach, setReach] = useState<{ city: number; country: number } | null>(null);
   const [files, setFiles] = useState<File[]>([]);
   const [busy, setBusy] = useState(false);
@@ -59,7 +61,7 @@ export default function TenderComposer({ onCreated }: { onCreated?: (id: number)
         if (d) {
           sessionStorage.removeItem(DRAFT);
           setTitle(d.title || ""); setCategories(Array.isArray(d.categories) ? d.categories : []); setCity(d.city || "Bakı");
-          setCondition(d.condition || "ANY"); setQuantity(d.quantity || "1"); setAskPrice(d.askPrice || ""); setDetails(d.details || ""); setMinutes(d.minutes || 240); setCountrywide(!!d.countrywide); setPicked(Array.isArray(d.picked) ? d.picked : []);
+          setCondition(d.condition || "ANY"); setQuantity(d.quantity || "1"); setAskPrice(d.askPrice || ""); setDetails(d.details || ""); setMinutes(d.minutes || 240); setCountrywide(!!d.countrywide); setPicked(Array.isArray(d.picked) ? d.picked : []); setPlaces(Array.isArray(d.places) ? d.places : []);
         }
       } catch { /* zədəli qaralama — nəzərə alınmır */ }
     }, 0);
@@ -84,7 +86,7 @@ export default function TenderComposer({ onCreated }: { onCreated?: (id: number)
       const r = await fetch(`${API}/tenders/fee/pay`, { method: "POST", headers: { Authorization: `Bearer ${token}` } }).then((x) => x.json());
       if (r?.code === "ALREADY_PAID") { setFee((f) => (f ? { ...f, paid: true } : f)); toast("Haqq artıq ödənilib — sorğunu göndərə bilərsiniz", "success"); return; }
       if (!r?.success || !r.redirectUrl) { toast(r?.message || "Ödəniş başlamadı", "error"); return; }
-      sessionStorage.setItem(DRAFT, JSON.stringify({ title, categories, city, condition, quantity, askPrice, details, minutes, countrywide, picked }));
+      sessionStorage.setItem(DRAFT, JSON.stringify({ title, categories, city, condition, quantity, askPrice, details, minutes, countrywide, picked, places }));
       window.location.href = r.redirectUrl;
     } catch { toast("Xəta baş verdi", "error"); } finally { setBusy(false); }
   };
@@ -119,13 +121,15 @@ export default function TenderComposer({ onCreated }: { onCreated?: (id: number)
       if (details.trim()) fd.set("details", details.trim());
       if (wide) fd.set("countrywide", "1");
       if (picked.length) fd.set("objects", JSON.stringify(picked));
+      if (buy && places.length) fd.set("places", JSON.stringify(places));
       files.slice(0, 5).forEach((f) => fd.append("images", f));
       const r = await fetch(`${API}/tenders`, { method: "POST", headers: { Authorization: `Bearer ${token}` }, body: fd }).then((x) => x.json());
       if (r.needsFee) { setFee({ amount: r.amount, required: true, paid: false }); toast(r.message, "error"); return; }
       if (!r.success) { toast(r.message || "Xəta baş verdi", "error"); return; }
       if (buy) setFee((f) => (f?.required ? { ...f, paid: false } : f));   // haqq bu sorğuya xərcləndi
       toast(!r.targetCount ? "Sorğu yerləşdirildi, amma bu mağaza tipində hələ obyekt yoxdur — açıq lentdə görünəcək" : buy ? `Sorğu göndərildi — ${r.targetCount} mağazaya çatdırıldı` : `Satışa çıxarıldı — ${r.targetCount} alıcıya çatdırıldı`, "success");
-      setTitle(""); setDetails(""); setAskPrice(""); setFiles([]); setCategories([]); setPicked([]);
+      setTitle(""); setDetails(""); setAskPrice(""); setFiles([]); setCategories([]); setPicked([]); setPlaces([]);
+      if (r.outreachCount) toast(`Saytda olmayan ${r.outreachCount} mağazaya yoxlamadan sonra SMS ilə xəbər veriləcək`, "success");
       onCreated?.(r.tender.id);
     } catch { toast("Xəta baş verdi", "error"); } finally { setBusy(false); }
   };
@@ -136,7 +140,7 @@ export default function TenderComposer({ onCreated }: { onCreated?: (id: number)
       <div className="flex">
         <div className="tx-seg inline-grid grid-cols-2 gap-1 p-1 bg-input-bg border border-card-border">
           {(["BUY", "SELL"] as TenderKind[]).map((k) => (
-            <button key={k} type="button" onClick={() => { if (k !== kind) setPicked([]); setKind(k); if (k === "SELL" && condition === "ANY") setCondition("USED"); }}
+            <button key={k} type="button" onClick={() => { if (k !== kind) { setPicked([]); setPlaces([]); } setKind(k); if (k === "SELL" && condition === "ANY") setCondition("USED"); }}
               className={`h-9 px-6 text-sm font-bold transition ${kind === k ? "bg-card text-foreground shadow-sm" : "text-muted hover:text-foreground"}`}>
               {k === "BUY" ? "Almaq" : "Satmaq"}
             </button>
@@ -185,8 +189,8 @@ export default function TenderComposer({ onCreated }: { onCreated?: (id: number)
       </div>
 
       {/* Uyğun obyektlər: siyahı + xəritə; şəhər burada seçilir */}
-      <TenderObjectPicker kind={kind} catKey={catKey} city={city} onCity={(c) => { setCity(c); setPicked([]); }} allCountry={!buy || wide}
-        token={token} value={picked} onChange={setPicked} />
+      <TenderObjectPicker kind={kind} catKey={catKey} city={city} onCity={(c) => { setCity(c); setPicked([]); setPlaces([]); }} allCountry={!buy || wide}
+        token={token} value={picked} onChange={setPicked} places={places} onPlaces={setPlaces} />
 
       <div className="mt-2 grid grid-cols-2 sm:grid-cols-3 gap-2">
         <label className={CELL}><span className={CAP}>Vəziyyət</span>
@@ -229,6 +233,11 @@ export default function TenderComposer({ onCreated }: { onCreated?: (id: number)
       {reach && picked.length > 0 && (
         <p className="mt-2 rounded-2xl border border-card-border bg-card px-3 py-2.5 text-sm font-semibold">
           {buy ? `Sorğu işarələdiyiniz ${picked.length} obyektə gedəcək` : `Bildiriş işarələdiyiniz ${picked.length} obyektə gedəcək`}
+        </p>
+      )}
+      {buy && places.length > 0 && (
+        <p className="mt-2 rounded-2xl border border-card-border bg-card px-3 py-2.5 text-sm">
+          <b>Saytda olmayan {places.length} mağaza seçilib</b> — onlara yoxlamadan sonra SMS ilə xəbər veriləcək. Cavab verməyə bilərlər.
         </p>
       )}
       {reach && !picked.length && (
