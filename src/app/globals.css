@@ -475,6 +475,18 @@ a:focus-visible {
     height: calc(100dvh - var(--chat-top, 96px) - 12px);
   }
 }
+/* Geniş ekran (sol menyu zolağı ilə): çat ayrıca "kart" deyil — pəncərənin özüdür.
+   Kənar boşluq, çərçivə, kölgə və dəyirmi künc yoxdur; sağ hissə ekranı tam tutur. */
+@media (min-width: 1280px) {
+  .chat-root { padding: 0 !important; }
+  .chat-root > .chat-shell {
+    height: 100dvh;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none !important;
+  }
+  .chat-root.is-side > .chat-shell { border-right: 1px solid var(--card-border); }
+}
 /* Telefonda chat siyahısı görünüşündə (aktiv chat açıq deyil) alt mobil-nav
    (~64px + safe-area) qutunun altını örtürdü — son söhbətlər görünmürdü.
    O hündürlüyü də çıxırıq. Aktiv chat onsuz da ayrıca tam-ekran overlaydir

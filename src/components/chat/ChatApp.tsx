@@ -1341,7 +1341,7 @@ export default function ChatApp({ side = false }: { side?: boolean }) {
     // Chat tam ekranı tutur — sağ/sol boşluq yoxdur, hündürlük ekrana oturur.
     // Əvvəl `max-w-5xl` idi: geniş monitorda söhbət ortada dar zolaq kimi
     // qalırdı, sağ "Təsvir" paneli üçün isə ümumiyyətlə yer yox idi.
-    <div className={side ? "w-[22.5rem] shrink-0 sticky top-0 self-start px-3 py-3" : "w-full min-w-0 px-0 sm:px-3 pt-0 sm:pt-3 pb-0 sm:pb-3"}>
+    <div className={`chat-root ${side ? "is-side w-[21rem] shrink-0 sticky top-0 self-start px-3 py-3" : "w-full min-w-0 px-0 sm:px-3 pt-0 sm:pt-3 pb-0 sm:pb-3"}`}>
       {/* Platformada olmayan şəxsdən Rəy istə — o qoşulanda sorğu «Ödənişli»yə düşür */}
       {offerTarget && <OfferModal target={offerTarget} onClose={() => setOfferTarget(null)} />}
 
