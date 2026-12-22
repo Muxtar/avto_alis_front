@@ -6,6 +6,7 @@ import Link from "next/link";
 import { API, imgUrl } from "@/lib/api";
 import Avatar from "@/components/Avatar";
 import SellerReputation, { type Reputation } from "@/components/SellerReputation";
+import SellerProfile from "@/components/SellerProfile";
 
 type Listing = { id: number; title: string; price: number | null; images?: string[]; type?: string };
 type Profile = {
@@ -31,6 +32,7 @@ export default function ProfilePanel({ userId, fallbackName, fallbackAvatar, onC
 }) {
   const [data, setData] = useState<Profile | null>(null);
   const [state, setState] = useState<"loading" | "ok" | "error">("loading");
+  const [full, setFull] = useState(false);   // «Tam profil» — panel genişlənir, bütün detallar burada
 
   useEffect(() => {
     let alive = true;
@@ -52,15 +54,19 @@ export default function ProfilePanel({ userId, fallbackName, fallbackAvatar, onC
   const verified = !!u && (u.sellerVerified || u.idVerifyStatus === "APPROVED");
 
   return (
-    <aside aria-label="Profil" className="fixed inset-0 z-[80] bg-card flex flex-col lg:static lg:z-auto lg:w-80 xl:w-[22rem] lg:shrink-0 lg:border-l lg:border-card-border">
+    <aside aria-label="Profil" className={`fixed inset-0 z-[80] bg-card flex flex-col lg:static lg:z-auto ${full ? "lg:w-[28rem] xl:w-[34rem]" : "lg:w-80 xl:w-[22rem]"} lg:shrink-0 lg:border-l lg:border-card-border transition-[width] duration-200`}>
       <div className="flex items-center gap-2 p-3 border-b border-card-border">
         <button onClick={onClose} title="Bağla" aria-label="Profili bağla"
           className="w-9 h-9 rounded-xl text-muted hover:text-foreground hover:bg-input-bg flex items-center justify-center">
           <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18" /></svg>
         </button>
-        <p className="font-semibold text-sm">Profil</p>
+        <p className="font-semibold text-sm flex-1">{full ? "Tam profil" : "Profil"}</p>
+        {full && <button onClick={() => setFull(false)} className="h-9 px-3 rounded-xl text-xs font-bold text-muted hover:text-foreground hover:bg-input-bg">Qısa görünüş</button>}
       </div>
 
+      {full ? (
+        <div className="flex-1 min-h-0 overflow-y-auto"><SellerProfile id={userId} embedded /></div>
+      ) : (
       <div className="flex-1 min-h-0 overflow-y-auto">
         <div className="flex flex-col items-center text-center px-5 pt-6 pb-5 border-b border-card-border">
           <Avatar name={name} src={u?.avatar ?? fallbackAvatar} className="w-24 h-24 text-2xl" rounded="rounded-full" />
@@ -146,13 +152,14 @@ export default function ProfilePanel({ userId, fallbackName, fallbackAvatar, onC
             )}
 
             <div className="p-4">
-              <Link href={`/seller/${u.id}`} className="flex items-center justify-center h-11 border border-card-border bg-card text-sm font-bold hover:bg-input-bg">
-                Tam profili aç
-              </Link>
+              <button type="button" onClick={() => setFull(true)} className="w-full flex items-center justify-center h-11 border border-card-border bg-card text-sm font-bold hover:bg-input-bg">
+                Tam profili gör
+              </button>
             </div>
           </>
         )}
       </div>
+      )}
     </aside>
   );
 }
