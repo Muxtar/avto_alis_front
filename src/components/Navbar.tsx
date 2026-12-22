@@ -510,10 +510,10 @@ export default function Navbar() {
                         {/* Tez keçidlər */}
                         <div className="grid grid-cols-4 gap-1.5 mt-3">
                           {([
+                            { href: "/sorgu", l: "Sorğu", i: "🔎", n: 0 },
+                            { href: "/sorgu?tab=incoming", l: "Gələnlər", i: "📥", n: 0 },
                             { href: "/messages", l: "Mesajlar", i: "💬", n: unreadMessages },
-                            { href: "/orders?tab=buying", l: "Alışlar", i: "🛍️", n: 0 },
-                            { href: "/orders?tab=selling", l: "Satışlar", i: "📦", n: 0 },
-                            { href: "/cart", l: "Səbət", i: "🛒", n: cartCount },
+                            { href: "/elanlar", l: "Bazar", i: "🛍️", n: 0 },
                           ]).map((q) => (
                             <Link key={q.href} href={q.href} onClick={() => setUserOpen(false)}
                               className="relative flex flex-col items-center gap-0.5 py-2 rounded-xl bg-white/12 ring-1 ring-white/15 hover:bg-white/22 transition-colors">
@@ -531,18 +531,20 @@ export default function Navbar() {
                           Admin panel
                         </Link>
                       )}
-                      <Link href="/profile" onClick={() => setUserOpen(false)} className="umenu-item">
-                        <svg className="w-4 h-4 text-muted" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" /></svg>
-                        {t("navProfile")}
+                      <p className="umenu-head">Sorğularım</p>
+                      <Link href="/sorgu" onClick={() => setUserOpen(false)} className="umenu-item">
+                        <span className="w-4 h-4 text-muted flex items-center justify-center">📤</span>
+                        Göndərdiyim sorğular
                       </Link>
-                      <Link href="/messages" onClick={() => setUserOpen(false)} className="umenu-item justify-between">
-                        <span className="flex items-center gap-2">
-                          <svg className="w-4 h-4 text-muted" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M21.75 6.75v10.5a2.25 2.25 0 01-2.25 2.25h-15a2.25 2.25 0 01-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25m19.5 0v.243a2.25 2.25 0 01-1.07 1.916l-7.5 4.615a2.25 2.25 0 01-2.36 0L3.32 8.91a2.25 2.25 0 01-1.07-1.916V6.75" /></svg>
-                          {t("messages")}
-                        </span>
-                        {unreadMessages > 0 && <span className="w-5 h-5 rounded-full flex items-center justify-center text-white text-[10px] font-bold" style={{ background: PINK }}>{unreadMessages}</span>}
+                      <Link href="/sorgu?tab=incoming" onClick={() => setUserOpen(false)} className="umenu-item">
+                        <span className="w-4 h-4 text-muted flex items-center justify-center">📥</span>
+                        Gələn sorğular
                       </Link>
-
+                      <Link href="/bookings" onClick={() => setUserOpen(false)} className="umenu-item">
+                        <span className="w-4 h-4 text-muted flex items-center justify-center">📅</span>
+                        {t("navBookings")}
+                      </Link>
+                      <p className="umenu-head">Bazar</p>
                       {/* 📤 Məndən gedənlər (alışlar) */}
                       <button onClick={() => setOutOpen((v) => !v)} className="umenu-item umenu-group w-full justify-between">
                         <span className="flex items-center gap-2">
@@ -571,7 +573,7 @@ export default function Navbar() {
                           <Link href="/inquiries" onClick={() => setUserOpen(false)} className="umenu-item umenu-subitem justify-between">
                             <span className="flex items-center gap-2">
                               <svg className="w-4 h-4 text-muted" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M8.625 12a.375.375 0 11-.75 0 .375.375 0 01.75 0zm0 0H8.25m4.125 0a.375.375 0 11-.75 0 .375.375 0 01.75 0zm0 0H12m4.125 0a.375.375 0 11-.75 0 .375.375 0 01.75 0zm0 0h-.375M21 12c0 4.556-4.03 8.25-9 8.25a9.764 9.764 0 01-2.555-.337A5.972 5.972 0 015.41 20.97a5.969 5.969 0 01-.474-.065 4.48 4.48 0 00.978-2.025c.09-.457-.133-.901-.467-1.226C3.93 16.178 3 14.189 3 12c0-4.556 4.03-8.25 9-8.25s9 3.694 9 8.25z" /></svg>
-                              Göndərdiyim sorğular
+                              Elanlara yazdığım suallar
                             </span>
                             {unreadInquiries > 0 && <span className="w-5 h-5 bg-purple-500 rounded-full flex items-center justify-center text-white text-[10px] font-bold">{unreadInquiries}</span>}
                           </Link>
@@ -620,14 +622,27 @@ export default function Navbar() {
                             <svg className="w-4 h-4 text-muted" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M12 6v12m-3-2.818l.879.659c1.171.879 3.07.879 4.242 0 1.172-.879 1.172-2.303 0-3.182C13.536 12.219 12.768 12 12 12c-.725 0-1.45-.22-2.003-.659-1.106-.879-1.106-2.303 0-3.182s2.9-.879 4.006 0l.415.33M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
                             Qazancım
                           </Link>
-                          <Link href="/support" onClick={() => setUserOpen(false)} className="umenu-item umenu-subitem">
-                            <svg className="w-4 h-4 text-muted" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M8.625 12a.375.375 0 11-.75 0 .375.375 0 01.75 0zm0 0H8.25m4.125 0a.375.375 0 11-.75 0 .375.375 0 01.75 0zm0 0H12m4.125 0a.375.375 0 11-.75 0 .375.375 0 01.75 0zm0 0h-.375M21 12c0 4.556-4.03 8.25-9 8.25a9.764 9.764 0 01-2.555-.337A5.972 5.972 0 015.41 20.97a5.969 5.969 0 01-.474-.065 4.48 4.48 0 00.978-2.025c.09-.457-.133-.901-.467-1.226C3.93 16.178 3 14.189 3 12c0-4.556 4.03-8.25 9-8.25s9 3.694 9 8.25z" /></svg>
-                            Dəstək
-                          </Link>
                         </div>
                       )}
-
-                      <div className="umenu-sep" />
+                      <Link href="/receipts" onClick={() => setUserOpen(false)} className="umenu-item">
+                        <span className="w-4 h-4 text-muted flex items-center justify-center">🧾</span>
+                        Çeklərim (QR)
+                      </Link>
+                      {(user?.type === "MECHANIC" || user?.type === "PARTS_SELLER") && !user?.sellerVerified && (
+                        <Link href="/seller/apply" onClick={() => setUserOpen(false)} className="umenu-item text-amber-600 font-semibold">
+                          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" /></svg>
+                          {t("becomeSeller")}
+                        </Link>
+                      )}
+                      <p className="umenu-head">Hesab</p>
+                      <Link href="/profile" onClick={() => setUserOpen(false)} className="umenu-item">
+                        <svg className="w-4 h-4 text-muted" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" /></svg>
+                        {t("navProfile")}
+                      </Link>
+                      <Link href="/addresses" onClick={() => setUserOpen(false)} className="umenu-item">
+                        <svg className="w-4 h-4 text-muted" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M15 10.5a3 3 0 11-6 0 3 3 0 016 0z M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1115 0z" /></svg>
+                        {t("myAddresses")}
+                      </Link>
                       {/* Müstəqil: Rəy konsultasiyaları + Biznes */}
                       <Link href="/consultations" onClick={() => setUserOpen(false)} className="umenu-item">
                         <span className="w-4 h-4 text-muted flex items-center justify-center">🗣️</span>
@@ -645,25 +660,10 @@ export default function Navbar() {
                         <span className="w-4 h-4 text-muted flex items-center justify-center">💸</span>
                         {t("navReferralEarnings")}
                       </Link>
-                      <Link href="/bookings" onClick={() => setUserOpen(false)} className="umenu-item">
-                        <span className="w-4 h-4 text-muted flex items-center justify-center">📅</span>
-                        {t("navBookings")}
-                      </Link>
-
-                      {(user?.type === "MECHANIC" || user?.type === "PARTS_SELLER") && !user?.sellerVerified && (
-                        <Link href="/seller/apply" onClick={() => setUserOpen(false)} className="umenu-item text-amber-600 font-semibold">
-                          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" /></svg>
-                          {t("becomeSeller")}
+                        <Link href="/support" onClick={() => setUserOpen(false)} className="umenu-item">
+                          <svg className="w-4 h-4 text-muted" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M8.625 12a.375.375 0 11-.75 0 .375.375 0 01.75 0zm0 0H8.25m4.125 0a.375.375 0 11-.75 0 .375.375 0 01.75 0zm0 0H12m4.125 0a.375.375 0 11-.75 0 .375.375 0 01.75 0zm0 0h-.375M21 12c0 4.556-4.03 8.25-9 8.25a9.764 9.764 0 01-2.555-.337A5.972 5.972 0 015.41 20.97a5.969 5.969 0 01-.474-.065 4.48 4.48 0 00.978-2.025c.09-.457-.133-.901-.467-1.226C3.93 16.178 3 14.189 3 12c0-4.556 4.03-8.25 9-8.25s9 3.694 9 8.25z" /></svg>
+                          Dəstək
                         </Link>
-                      )}
-                      <Link href="/receipts" onClick={() => setUserOpen(false)} className="umenu-item">
-                        <span className="w-4 h-4 text-muted flex items-center justify-center">🧾</span>
-                        Çeklərim (QR)
-                      </Link>
-                      <Link href="/addresses" onClick={() => setUserOpen(false)} className="umenu-item">
-                        <svg className="w-4 h-4 text-muted" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M15 10.5a3 3 0 11-6 0 3 3 0 016 0z M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1115 0z" /></svg>
-                        {t("myAddresses")}
-                      </Link>
                       {user?.role === "ADMIN" && (
                         <Link href="/admin" onClick={() => setUserOpen(false)} className="umenu-item font-semibold text-[var(--brand-to)]">
                           <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z" /></svg>
