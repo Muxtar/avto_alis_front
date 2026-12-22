@@ -12,6 +12,8 @@ const ObjectPickMap = dynamic(() => import("./ObjectPickMap"), {
 });
 
 export const MAX_PICKED = 50;
+/** Şəhər seçimində «Bütün şəhərlər» dəyəri. */
+export const ALL_CITIES = "__ALL__";
 /** Saytda olmayan (Google) obyektlərdən bir sorğuda ən çox neçəsinə xəbər verilə bilər. */
 export const MAX_PLACES = 3;
 export interface PickedPlace { placeId: string; name: string; }
@@ -32,7 +34,7 @@ const fold = (s: string) => s.toLowerCase().replace(/[əıöüşçğ]/g, (c) => 
  */
 export default function TenderObjectPicker({ kind, catKey, city, onCity, allCountry, token, value, onChange, places: pickedPlaces, onPlaces }: {
   kind: "BUY" | "SELL"; catKey: string; city: string; onCity: (c: string) => void;
-  /** Şəhər məhdudiyyəti yoxdur (bütün ölkə) — siyahı bütün Azərbaycan üzrədir. */
+  /** «Bütün şəhərlər» seçilib — siyahı bütün Azərbaycan üzrədir. `onCity` bu halda ALL_CITIES alır. */
   allCountry: boolean; token: string | null; value: string[]; onChange: (keys: string[]) => void;
   places: PickedPlace[]; onPlaces: (p: PickedPlace[]) => void;
 }) {
@@ -59,7 +61,7 @@ export default function TenderObjectPicker({ kind, catKey, city, onCity, allCoun
   }, [ready, kind, catKey, city, allCountry, term, token]);
 
   // Saytda olmayan obyektlər (Google). Hər sorğu pulludur — yalnız yazı dayandıqdan sonra bir dəfə soruşulur.
-  const placeQuery = ready && token ? `${term || cats[0]} ${city}` : "";
+  const placeQuery = ready && token ? `${term || cats[0]} ${allCountry ? "Azərbaycan" : city}` : "";
   useEffect(() => {
     const ctl = new AbortController();
     const id = setTimeout(() => {
@@ -104,8 +106,9 @@ export default function TenderObjectPicker({ kind, catKey, city, onCity, allCoun
       <div className="flex flex-wrap items-center gap-2">
         <p className="mr-auto text-sm font-bold">{kind === "BUY" ? "Sorğu kimə getsin?" : "Malınız kimə göstərilsin?"}</p>
         <label className="flex items-center gap-1.5 text-xs font-semibold text-muted">Şəhər
-          <select value={city} onChange={(e) => onCity(e.target.value)} aria-label="Şəhər"
+          <select value={allCountry ? ALL_CITIES : city} onChange={(e) => onCity(e.target.value)} aria-label="Şəhər"
             className="h-9 rounded-xl border border-card-border bg-input-bg px-2 text-sm font-semibold text-foreground outline-none focus:border-[var(--brand-from)]">
+            <option value={ALL_CITIES}>Bütün şəhərlər</option>
             {AZ_CITIES.map((c) => <option key={c} value={c}>{c}</option>)}
           </select>
         </label>
@@ -147,7 +150,7 @@ export default function TenderObjectPicker({ kind, catKey, city, onCity, allCoun
                   </span>
                 </label>
               ))}
-              {!objects.length && !loading && <p className="px-3 py-4 text-xs text-muted">Bu şəhərdə uyğun obyekt yoxdur. Başqa şəhər seçə və ya başqa söz axtara bilərsiniz.</p>}
+              {!objects.length && !loading && <p className="px-3 py-4 text-xs text-muted">{allCountry ? "Saytda uyğun obyekt yoxdur. Başqa söz axtara bilərsiniz." : "Bu şəhərdə uyğun obyekt yoxdur. Başqa şəhər və ya «Bütün şəhərlər» seçə bilərsiniz."}</p>}
 
               {extra.length > 0 && (
                 <>

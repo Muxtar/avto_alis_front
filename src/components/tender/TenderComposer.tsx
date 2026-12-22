@@ -6,7 +6,7 @@ import { useToast } from "@/components/Toast";
 import { API } from "@/lib/api";
 import { TENDER_MAX_CATEGORIES } from "@/lib/storeCategories";
 import StoreTypePicker from "@/components/StoreTypePicker";
-import TenderObjectPicker, { type PickedPlace } from "@/components/tender/TenderObjectPicker";
+import TenderObjectPicker, { ALL_CITIES, type PickedPlace } from "@/components/tender/TenderObjectPicker";
 import Link from "next/link";
 import { DURATION_PRESETS, money, type TenderCardData, type TenderKind } from "@/lib/tender";
 
@@ -140,7 +140,7 @@ export default function TenderComposer({ onCreated }: { onCreated?: (id: number)
       <div className="flex">
         <div className="tx-seg inline-grid grid-cols-2 gap-1 p-1 bg-input-bg border border-card-border">
           {(["BUY", "SELL"] as TenderKind[]).map((k) => (
-            <button key={k} type="button" onClick={() => { if (k !== kind) { setPicked([]); setPlaces([]); } setKind(k); if (k === "SELL" && condition === "ANY") setCondition("USED"); }}
+            <button key={k} type="button" onClick={() => { if (k !== kind) { setPicked([]); setPlaces([]); setCountrywide(k === "SELL"); } setKind(k); if (k === "SELL" && condition === "ANY") setCondition("USED"); }}
               className={`h-9 px-6 text-sm font-bold transition ${kind === k ? "bg-card text-foreground shadow-sm" : "text-muted hover:text-foreground"}`}>
               {k === "BUY" ? "Almaq" : "Satmaq"}
             </button>
@@ -189,7 +189,7 @@ export default function TenderComposer({ onCreated }: { onCreated?: (id: number)
       </div>
 
       {/* Uyğun obyektlər: siyahı + xəritə; şəhər burada seçilir */}
-      <TenderObjectPicker kind={kind} catKey={catKey} city={city} onCity={(c) => { setCity(c); setPicked([]); setPlaces([]); }} allCountry={!buy || wide}
+      <TenderObjectPicker kind={kind} catKey={catKey} city={city} onCity={(c) => { if (c === ALL_CITIES) setCountrywide(true); else { setCity(c); setCountrywide(false); } setPicked([]); setPlaces([]); }} allCountry={countrywide}
         token={token} value={picked} onChange={setPicked} places={places} onPlaces={setPlaces} />
 
       <div className="mt-2 grid grid-cols-2 sm:grid-cols-3 gap-2">
