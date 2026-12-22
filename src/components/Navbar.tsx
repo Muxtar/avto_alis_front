@@ -1,7 +1,7 @@
 "use client";
 import { useState, useRef, useEffect, useCallback } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useLanguage } from "@/lib/LanguageContext";
 import { useTheme } from "@/lib/ThemeContext";
 import { useAuth } from "@/lib/AuthContext";
@@ -60,6 +60,8 @@ function addRecentSearch(q: string) {
 // Vahid brend rəngi (globals.css orange-* remap ilə eyni — logo mavisi (#2f6bff)).
 const PINK = "#4348f8";           // əsas vurğu (istifadəçi seçimi)
 
+const BAZAR_PATHS = ["/elanlar", "/marketplace", "/cart", "/favorites", "/locations", "/seller", "/object", "/p", "/orders", "/offers", "/iadeler", "/account", "/shared", "/g"];
+
 export default function Navbar() {
   const { locale, setLocale, t } = useLanguage();
   const { theme, toggleTheme } = useTheme();
@@ -67,6 +69,9 @@ export default function Navbar() {
   const { cartCount, favCount } = useCart();
   const { toast } = useToast();
   const router = useRouter();
+  // Bazar (alış-veriş) səhifələri — Kataloq, axtarış, seçilmişlər və səbət yalnız bunlarda görünür.
+  const pathname = usePathname() || "";
+  const bazar = BAZAR_PATHS.some((p) => pathname === p || pathname.startsWith(`${p}/`));
   const [langOpen, setLangOpen] = useState(false);
   const [mobLangOpen, setMobLangOpen] = useState(false);
   const [receiptOpen, setReceiptOpen] = useState(false);
@@ -380,206 +385,8 @@ export default function Navbar() {
             {/* Şəhər — yalnız çox geniş ekranda; həm də search-ə minməsin deyə
                 shrink oluna bilər (min-w-0), yer azalanda gizlənir. */}
 
-            {/* Kataloq — kateqoriya menyusu (telefonda da görünür, kompakt) */}
-            <div ref={catRef} className="order-2 relative shrink-0">
-              {/* Amazon üslubu: şəffaf, ağ mətnli — açılanda vurğu rəngi ilə işıqlanır */}
-              <button onClick={(e) => {
-                  const r = (e.currentTarget as HTMLElement).getBoundingClientRect();
-                  setCatTop(r.bottom + 4);
-                  setCatOpen((v) => !v);
-                }}
-                className={`nav-cat nav-glass ${catOpen ? "is-on" : ""} flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 h-11 rounded-xl text-white font-bold text-sm sm:text-[15px]`}>
-                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.2} d="M4 6h16M4 12h16M4 18h16" /></svg>
-                {/* Planşet enində (704px konteyner) yer azdır — yalnız ikon qalır,
-                    mətn masaüstündən (lg) etibarən görünür. */}
-                <span className="hidden lg:inline">{t("navCatalog")}</span>
-                <svg className={`nav-cat-chev w-4 h-4 transition-transform ${catOpen ? "rotate-180" : ""}`} fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" /></svg>
-              </button>
-              {catOpen && (
-                /* Kataloq menyusu — birmarket üslubu mega menyu (3 səviyyə).
-                   Telefonda ekranın tam eninə açılır (fixed + --cat-top),
-                   masaüstündə düymənin altında 292px-lik reyd, alt/alt-alt
-                   sütunları isə hover ilə SAĞA açılır (CategoryMegaMenu). */
-                <div
-                  style={{ ["--cat-top" as string]: `${catTop}px` } as React.CSSProperties}
-                  className="fixed top-[var(--cat-top)] left-2 right-2 w-auto max-h-[75vh] overflow-y-auto lg:overflow-visible lg:max-h-none lg:absolute lg:top-full lg:left-0 lg:right-auto lg:mt-2 lg:w-[300px] bg-card text-foreground border border-card-border shadow-2xl z-50 rounded-2xl [&>div>.brand-band]:rounded-t-2xl"
-                >
-                  <CategoryMegaMenu variant="dropdown" onNavigate={() => setCatOpen(false)} />
-                </div>
-              )}
-            </div>
             </div>{/* sol qrup sonu */}
 
-            {/* Axtarış — telefonda tam enli alt sətirdə (order-last basis-full),
-                masaüstündə flex-1 ilə BÖYÜYÜB boş yeri tutur (əvvəl sabit max-w
-                ilə ortada kiçik qalıb ikonlardan uzaq idi). İncə kənar + bulanıq fon. */}
-            <div ref={searchBoxRef} className="order-last basis-full w-full sm:order-none sm:basis-auto sm:flex-1 sm:w-auto relative min-w-0 sm:min-w-[160px]">
-            <form onSubmit={submitSearch} className="nav-search relative z-50 w-full flex items-stretch h-11 sm:h-12 overflow-hidden rounded-2xl bg-white p-1 gap-1">
-              <input
-                value={search}
-                // Yeni söz yazılan kimi əvvəlki nəticə paneli özü bağlanır və təkliflər açılır —
-                // «x» ilə bağlamağa ehtiyac yoxdur.
-                onChange={(e) => { setSearch(e.target.value); setSearchFocused(true); setWebOpen(false); }}
-                onFocus={() => setSearchFocused(true)}
-                onKeyDown={onSearchKeyDown}
-                autoComplete="off"
-                placeholder="Məhsul, xidmət axtar"
-                className="flex-1 min-w-0 px-3 bg-white text-[#0f172a] text-sm sm:text-[15px] focus:outline-none placeholder-[#8a94a6]"
-              />
-
-              {/* Şəkillə axtarış — axtarış sahəsinin içində */}
-              <input ref={imgInputRef} type="file" accept="image/*" className="hidden"
-                onChange={(e) => { const f = e.target.files?.[0]; if (f) searchByImage(f); }} />
-              {/* Kamera: `capture` Android-də birbaşa kameranı açır. */}
-              <input ref={camInputRef} type="file" accept="image/*" capture="environment" className="hidden"
-                onChange={(e) => { const f = e.target.files?.[0]; if (f) searchByImage(f); }} />
-              <div ref={imgMenuRef} className="flex">
-              <button
-                ref={imgBtnRef}
-                type="button"
-                onClick={() => {
-                  // Həm telefonda, həm kompüterdə seçim menyusu: kamera ilə çək / fayldan seç.
-                  // Telefonda kamera `capture` girişi ilə, kompüterdə veb-kamera pəncərəsi ilə açılır.
-                  const r = imgBtnRef.current?.getBoundingClientRect();
-                  if (r) setImgMenuPos({ top: r.bottom + 6, right: Math.max(8, window.innerWidth - r.right) });
-                  setImgMenu((v) => !v);
-                }}
-                disabled={imgBusy}
-                title="Şəkil ilə axtar"
-                aria-label="Şəkil ilə axtar"
-                className="px-2.5 flex items-center justify-center rounded-xl bg-white text-[#64748b] hover:text-[var(--brand-to)] hover:bg-[#f1f3fb] disabled:opacity-60 transition-colors"
-              >
-                {imgBusy ? (
-                  <svg className="w-5 h-5 animate-spin" fill="none" viewBox="0 0 24 24"><circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="3" /><path className="opacity-90" fill="currentColor" d="M4 12a8 8 0 018-8v3a5 5 0 00-5 5H4z" /></svg>
-                ) : (
-                  <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M6.827 6.175A2.31 2.31 0 015.186 7.23c-.38.054-.757.112-1.134.175C2.999 7.58 2.25 8.507 2.25 9.574V18a2.25 2.25 0 002.25 2.25h15A2.25 2.25 0 0021.75 18V9.574c0-1.067-.75-1.994-1.802-2.169a47.865 47.865 0 00-1.134-.175 2.31 2.31 0 01-1.64-1.055l-.822-1.316a2.192 2.192 0 00-1.736-1.039 48.774 48.774 0 00-5.232 0 2.192 2.192 0 00-1.736 1.039l-.821 1.316z" /><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M16.5 12.75a4.5 4.5 0 11-9 0 4.5 4.5 0 019 0z" /></svg>
-                )}
-              </button>
-              {/* QR — e-kassa çekini oxut: məhsullar saytda axtarılır. */}
-              <button type="button" onClick={() => { if (!isLoggedIn) { router.push("/"); return; } setReceiptOpen(true); }}
-                title="Çekin QR kodunu oxut" aria-label="Çekin QR kodunu oxut"
-                className="px-2.5 flex items-center justify-center rounded-xl bg-white text-[#64748b] hover:text-[var(--brand-to)] hover:bg-[#f1f3fb] transition-colors">
-                <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 14h2M14 18h2M18 18h2v2M18 16v2" /></svg>
-              </button>
-              {/* Telefonda seçim: kamera, yoxsa qalereya. */}
-              {imgMenu && imgMenuPos && (
-                <div
-                  className="fixed z-[60] w-44 bg-card text-foreground border border-card-border rounded-xl shadow-xl overflow-hidden"
-                  style={{ top: imgMenuPos.top, right: imgMenuPos.right }}
-                >
-                  <button type="button"
-                    onClick={() => {
-                      setImgMenu(false);
-                      const touch = (window.matchMedia && window.matchMedia("(pointer: coarse)").matches) || "ontouchstart" in window;
-                      if (touch) camInputRef.current?.click(); else setWebcamOpen(true);
-                    }}
-                    className="w-full flex items-center gap-2 px-3 py-2.5 text-sm hover:bg-input-bg text-left">
-                    📷 Kamera ilə çək
-                  </button>
-                  <button type="button"
-                    onClick={() => { setImgMenu(false); imgInputRef.current?.click(); }}
-                    className="w-full flex items-center gap-2 px-3 py-2.5 text-sm hover:bg-input-bg text-left border-t border-card-border">
-                    🖼 Qalereyadan seç
-                  </button>
-                </div>
-              )}
-              </div>
-              <WebcamCapture open={webcamOpen} onClose={() => setWebcamOpen(false)} onCapture={searchByImage} title="Şəkil çəkərək axtar" />
-
-              <button type="submit" className="px-4 sm:px-6 rounded-xl text-white font-semibold text-[15px] flex items-center gap-1.5 bg-gradient-to-r from-[var(--brand-from)] to-[var(--brand-to)] hover:brightness-110 transition" style={{ boxShadow: "0 6px 16px -8px var(--brand-to)" }}>
-                <svg className="w-[18px] h-[18px]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" /></svg>
-                <span className="hidden sm:inline">Axtar</span>
-              </button>
-            </form>
-
-            {/* Avtomatik-tamamlama təklifləri (Google kimi) — yazıldıqca açılır.
-                İnternet nəticələri açıqdırsa göstərilmir. */}
-            {searchFocused && !webOpen && suggestions.length > 0 && (
-              <div className="absolute left-0 right-0 top-full mt-1 z-50 bg-card text-foreground border border-card-border rounded-b-xl shadow-2xl max-h-[60vh] overflow-y-auto">
-                {suggestions.map((s, i) => (
-                  <button
-                    key={`${s.kind}-${i}-${s.label}`}
-                    type="button"
-                    onMouseDown={(e) => { e.preventDefault(); pickSuggestion(s); }}
-                    onMouseEnter={() => setSuggestIdx(i)}
-                    className={`w-full text-left px-4 py-2.5 flex items-center gap-3 text-sm border-b border-card-border/40 last:border-0 transition-colors ${suggestIdx === i ? "bg-input-bg" : "hover:bg-input-bg"}`}
-                  >
-                    <span className="shrink-0 text-muted">{s.kind === "recent" ? "🕘" : s.kind === "cat" ? "📂" : "🔍"}</span>
-                    <span className="min-w-0 truncate">{s.label}</span>
-                    {s.context && <span className="ml-auto shrink-0 text-[11px] text-muted">{s.context}</span>}
-                  </button>
-                ))}
-              </div>
-            )}
-
-            {/* Axtarış nəticələri — yalnız saytdan (tradixai). İnternet axtarışı ləğv olunub. */}
-            {webOpen && (() => {
-              return (
-              <>
-                <div className="fixed inset-0 z-40" onClick={() => setWebOpen(false)} />
-                <div className="absolute left-0 right-0 top-full mt-1 z-50 bg-card text-foreground border border-card-border shadow-2xl max-h-[75vh] overflow-y-auto">
-                  <div className="flex items-start justify-between gap-3 px-4 py-3 border-b border-card-border">
-                    <div className="min-w-0">
-                      <p className="text-sm font-bold">
-                        📦 Məhsul axtarışı
-                      </p>
-                      <p className="text-xs text-muted mt-0.5 truncate">
-                        «{webQuery}» — tradixai nəticələri
-                      </p>
-                    </div>
-                    <button onClick={() => setWebOpen(false)} aria-label="Bağla" className="shrink-0 p-1 text-muted hover:text-foreground transition-colors">
-                      <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" /></svg>
-                    </button>
-                  </div>
-
-                  {/* ── 1) SAYTDAN · İXTİSAS = XİDMƏT (ƏN BAŞDA) ──
-                      Axtarılan söz bir peşədirsə (məs. «proqramçı»), həmin xidməti
-                      verən saytdakı profillər internet nəticələrindən ƏVVƏL çıxır. */}
-                  {sitePeople.length > 0 && (
-                    <div className="border-b border-card-border">
-                      <p className="px-4 pt-3 pb-1 text-[11px] font-bold uppercase tracking-wide text-teal-600">tradixai · ixtisas (xidmət)</p>
-                      {sitePeople.map((u) => (
-                        <Link key={`u${u.id}`} href={`/seller/${u.id}?from=ixtisas`} onClick={() => setWebOpen(false)}
-                          className="flex items-center gap-3 px-4 py-2.5 hover:bg-input-bg transition-colors">
-                          {u.avatar ? <img src={imgUrl(u.avatar)} alt={u.name} className="w-9 h-9 rounded-full object-cover shrink-0" /> : <div className="w-9 h-9 rounded-full bg-gradient-to-br from-teal-500 to-cyan-600 text-white flex items-center justify-center text-xs font-bold shrink-0">{(u.name || "?").slice(0, 1).toUpperCase()}</div>}
-                          <div className="min-w-0">
-                            <p className="text-sm font-semibold truncate">{u.name}</p>
-                            {(u.professions?.length ? u.professions.join(" · ") : u.profession) && (
-                              <p className="text-xs text-muted truncate">{u.professions?.length ? u.professions.join(" · ") : u.profession}</p>
-                            )}
-                          </div>
-                          <span className="ml-auto text-[10px] text-teal-500 font-semibold shrink-0">Profil →</span>
-                        </Link>
-                      ))}
-                    </div>
-                  )}
-
-                  {/* ── 2) SAYTDAN · ELANLAR ── */}
-                  {siteListings.length > 0 && (
-                    <div className="border-b border-card-border">
-                      <p className="px-4 pt-3 pb-1 text-[11px] font-bold uppercase tracking-wide text-orange-500">tradixai · elanlar</p>
-                      {siteListings.map((l) => (
-                        <Link key={`l${l.id}`} href={`/marketplace/${l.id}`} onClick={() => setWebOpen(false)}
-                          className="flex items-center gap-3 px-4 py-2.5 hover:bg-input-bg transition-colors">
-                          {l.images?.[0] ? <img src={imgUrl(l.images[0])} alt={l.title} className="w-11 h-11 rounded object-cover shrink-0" /> : <div className="w-11 h-11 rounded bg-input-bg shrink-0" />}
-                          <div className="min-w-0 flex-1">
-                            <p className="text-sm font-semibold line-clamp-1">{l.title}</p>
-                            {l.user?.name && <p className="text-xs text-muted truncate">Satıcı: {l.user.name}</p>}
-                          </div>
-                          <span className="shrink-0 text-sm font-bold whitespace-nowrap">{formatPriceShort(l.price)} <span className="text-[10px] text-muted font-semibold">AZN</span></span>
-                        </Link>
-                      ))}
-                    </div>
-                  )}
-
-                  {sitePeople.length === 0 && siteListings.length === 0 && (
-                    <p className="px-4 py-5 text-sm text-muted">Saytda uyğun nəticə tapılmadı.</p>
-                  )}
-                </div>
-              </>
-              );
-            })()}
-            </div>
 
             {/* Sağ: bildiriş / seçilmişlər / səbət / istifadəçi.
                 Telefonda ml-auto ilə sağa yaslanır (axtarış alt sətrə düşür);
@@ -588,7 +395,7 @@ export default function Navbar() {
             {/* Telefonda `flex-1 basis-0`: ikon qrupu HEÇ VAXT alt sətrə düşmür (əvvəl dar
                 ekranda sığmayanda bütöv qrup aşağı sürüşürdü). Dar ekranda ikonlar
                 kiçilir — bax globals.css → «dar telefon». */}
-            <div className="nav-icons order-3 flex-1 basis-0 min-w-0 sm:flex-none sm:basis-auto sm:shrink-0 flex items-center justify-end gap-0.5 sm:gap-2">
+            <div className="nav-icons order-3 flex-1 basis-0 min-w-0 sm:flex-none sm:basis-auto sm:shrink-0 sm:ml-auto flex items-center justify-end gap-0.5 sm:gap-2">
               {/* Dil — telefonda alt naviqasiya sətri (md:block) gizlidir, orada
                   seçici görünmür; ona görə telefonda burada kompakt seçici var. */}
               {/* Öz düyməmiz (brauzerin <select>-i yox): dar ekranda sistem seçicisi sıxılır,
@@ -630,29 +437,7 @@ export default function Navbar() {
 
               {isLoggedIn && <NotificationBell />}
 
-              <Link href="/favorites" className="nav-icon flex items-center gap-1.5 h-11 px-1.5" title={t("favorites")}>
-                {/* Sayğac ürəyin üstündə — səbətdəki ilə eyni üslub. Sıfır olanda
-                    göstərilmir ki, header lüzumsuz rəqəmlə dolmasın. */}
-                <span className="relative">
-                  <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12z" /></svg>
-                  {isLoggedIn && favCount > 0 && (
-                    <span className="absolute -top-1.5 left-1/2 -translate-x-1/2 min-w-[18px] h-[18px] px-1 text-white text-[11px] font-extrabold rounded-full flex items-center justify-center" style={{ background: PINK }}>
-                      {favCount > 99 ? "99+" : favCount}
-                    </span>
-                  )}
-                </span>
-                <span className="text-[13px] font-semibold hidden xl:inline">{t("favorites")}</span>
-              </Link>
 
-              {isLoggedIn && (
-                <Link href="/cart" className="nav-icon relative flex items-center gap-1.5 h-11 px-1.5" title={t("cart")}>
-                  <span className="relative">
-                    <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M2.25 3h1.386c.51 0 .955.343 1.087.835l.383 1.437M7.5 14.25a3 3 0 00-3 3h15.75m-12.75-3h11.218c1.121-2.3 2.1-4.684 2.924-7.138a60.114 60.114 0 00-16.536-1.84M7.5 14.25L5.106 5.272M6 20.25a.75.75 0 11-1.5 0 .75.75 0 011.5 0zm12.75 0a.75.75 0 11-1.5 0 .75.75 0 011.5 0z" /></svg>
-                    <span className="absolute -top-1.5 left-1/2 -translate-x-1/2 min-w-[18px] h-[18px] px-1 text-white text-[11px] font-extrabold rounded-full flex items-center justify-center" style={{ background: PINK }}>{cartCount}</span>
-                  </span>
-                  <span className="text-[13px] font-bold hidden sm:inline">{t("cart")}</span>
-                </Link>
-              )}
 
               {/* İstifadəçi */}
               {isLoggedIn ? (
@@ -866,8 +651,8 @@ export default function Navbar() {
         <div className="page-wrap">
           <div className="flex items-center justify-between h-10 text-[13px]">
             <div className="flex items-center gap-1 -ml-2.5">
-              <Link href="/sorgu" className="nav-pill text-white font-semibold">Sorğu</Link>
-              <Link href="/elanlar" className="nav-pill text-white font-semibold">Bazar</Link>
+              <Link href="/sorgu" aria-current={!bazar ? "page" : undefined} className={`nav-pill font-semibold ${bazar ? "text-white/85" : "text-white bg-white/10"}`}>Sorğu</Link>
+              <Link href="/elanlar" aria-current={bazar ? "page" : undefined} className={`nav-pill font-semibold ${bazar ? "text-white bg-white/10" : "text-white/85"}`}>Bazar</Link>
               <Link href="/locations" className="nav-pill text-white/85">📍 {t("browseByLocation")}</Link>
               <Link href="/elanlar?type=GROUP_BUY" className="nav-pill text-white/85">👥 Birgə alış</Link>
               {isLoggedIn && <Link href="/consultations" className="nav-pill text-white/85">🗣️ Konsultasiya</Link>}
@@ -904,6 +689,238 @@ export default function Navbar() {
         </div>
       </div>
 
+      {/* ── Bazar zolağı — Kataloq, axtarış, seçilmişlər və səbət YALNIZ Bazar səhifələrində görünür.
+          Əsas səhifə sorğu panelidir, ona görə bu elementlər əsas başlıqda yoxdur. ── */}
+      {bazar && (
+      <div className="nav-sub relative z-10 text-white">
+        <div className="page-wrap">
+          <div className="flex flex-wrap sm:flex-nowrap items-center gap-x-2 gap-y-2 sm:gap-4 py-2">
+            {/* Kataloq — kateqoriya menyusu (telefonda da görünür, kompakt) */}
+            <div ref={catRef} className="relative shrink-0">
+              {/* Amazon üslubu: şəffaf, ağ mətnli — açılanda vurğu rəngi ilə işıqlanır */}
+              <button onClick={(e) => {
+                  const r = (e.currentTarget as HTMLElement).getBoundingClientRect();
+                  setCatTop(r.bottom + 4);
+                  setCatOpen((v) => !v);
+                }}
+                className={`nav-cat nav-glass ${catOpen ? "is-on" : ""} flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 h-11 rounded-xl text-white font-bold text-sm sm:text-[15px]`}>
+                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.2} d="M4 6h16M4 12h16M4 18h16" /></svg>
+                {/* Planşet enində (704px konteyner) yer azdır — yalnız ikon qalır,
+                    mətn masaüstündən (lg) etibarən görünür. */}
+                <span className="hidden lg:inline">{t("navCatalog")}</span>
+                <svg className={`nav-cat-chev w-4 h-4 transition-transform ${catOpen ? "rotate-180" : ""}`} fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" /></svg>
+              </button>
+              {catOpen && (
+                /* Kataloq menyusu — birmarket üslubu mega menyu (3 səviyyə).
+                   Telefonda ekranın tam eninə açılır (fixed + --cat-top),
+                   masaüstündə düymənin altında 292px-lik reyd, alt/alt-alt
+                   sütunları isə hover ilə SAĞA açılır (CategoryMegaMenu). */
+                <div
+                  style={{ ["--cat-top" as string]: `${catTop}px` } as React.CSSProperties}
+                  className="fixed top-[var(--cat-top)] left-2 right-2 w-auto max-h-[75vh] overflow-y-auto lg:overflow-visible lg:max-h-none lg:absolute lg:top-full lg:left-0 lg:right-auto lg:mt-2 lg:w-[300px] bg-card text-foreground border border-card-border shadow-2xl z-50 rounded-2xl [&>div>.brand-band]:rounded-t-2xl"
+                >
+                  <CategoryMegaMenu variant="dropdown" onNavigate={() => setCatOpen(false)} />
+                </div>
+              )}
+            </div>
+            {/* Axtarış — telefonda tam enli alt sətirdə (order-last basis-full),
+                masaüstündə flex-1 ilə BÖYÜYÜB boş yeri tutur (əvvəl sabit max-w
+                ilə ortada kiçik qalıb ikonlardan uzaq idi). İncə kənar + bulanıq fon. */}
+            <div ref={searchBoxRef} className="order-last basis-full w-full sm:order-none sm:basis-auto sm:flex-1 sm:w-auto relative min-w-0 sm:min-w-[160px]">
+            <form onSubmit={submitSearch} className="nav-search relative z-50 w-full flex items-stretch h-11 sm:h-12 overflow-hidden rounded-2xl bg-white p-1 gap-1">
+              <input
+                value={search}
+                // Yeni söz yazılan kimi əvvəlki nəticə paneli özü bağlanır və təkliflər açılır —
+                // «x» ilə bağlamağa ehtiyac yoxdur.
+                onChange={(e) => { setSearch(e.target.value); setSearchFocused(true); setWebOpen(false); }}
+                onFocus={() => setSearchFocused(true)}
+                onKeyDown={onSearchKeyDown}
+                autoComplete="off"
+                placeholder="Məhsul, xidmət axtar"
+                className="flex-1 min-w-0 px-3 bg-white text-[#0f172a] text-sm sm:text-[15px] focus:outline-none placeholder-[#8a94a6]"
+              />
+
+              {/* Şəkillə axtarış — axtarış sahəsinin içində */}
+              <input ref={imgInputRef} type="file" accept="image/*" className="hidden"
+                onChange={(e) => { const f = e.target.files?.[0]; if (f) searchByImage(f); }} />
+              {/* Kamera: `capture` Android-də birbaşa kameranı açır. */}
+              <input ref={camInputRef} type="file" accept="image/*" capture="environment" className="hidden"
+                onChange={(e) => { const f = e.target.files?.[0]; if (f) searchByImage(f); }} />
+              <div ref={imgMenuRef} className="flex">
+              <button
+                ref={imgBtnRef}
+                type="button"
+                onClick={() => {
+                  // Həm telefonda, həm kompüterdə seçim menyusu: kamera ilə çək / fayldan seç.
+                  // Telefonda kamera `capture` girişi ilə, kompüterdə veb-kamera pəncərəsi ilə açılır.
+                  const r = imgBtnRef.current?.getBoundingClientRect();
+                  if (r) setImgMenuPos({ top: r.bottom + 6, right: Math.max(8, window.innerWidth - r.right) });
+                  setImgMenu((v) => !v);
+                }}
+                disabled={imgBusy}
+                title="Şəkil ilə axtar"
+                aria-label="Şəkil ilə axtar"
+                className="px-2.5 flex items-center justify-center rounded-xl bg-white text-[#64748b] hover:text-[var(--brand-to)] hover:bg-[#f1f3fb] disabled:opacity-60 transition-colors"
+              >
+                {imgBusy ? (
+                  <svg className="w-5 h-5 animate-spin" fill="none" viewBox="0 0 24 24"><circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="3" /><path className="opacity-90" fill="currentColor" d="M4 12a8 8 0 018-8v3a5 5 0 00-5 5H4z" /></svg>
+                ) : (
+                  <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M6.827 6.175A2.31 2.31 0 015.186 7.23c-.38.054-.757.112-1.134.175C2.999 7.58 2.25 8.507 2.25 9.574V18a2.25 2.25 0 002.25 2.25h15A2.25 2.25 0 0021.75 18V9.574c0-1.067-.75-1.994-1.802-2.169a47.865 47.865 0 00-1.134-.175 2.31 2.31 0 01-1.64-1.055l-.822-1.316a2.192 2.192 0 00-1.736-1.039 48.774 48.774 0 00-5.232 0 2.192 2.192 0 00-1.736 1.039l-.821 1.316z" /><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M16.5 12.75a4.5 4.5 0 11-9 0 4.5 4.5 0 019 0z" /></svg>
+                )}
+              </button>
+              {/* QR — e-kassa çekini oxut: məhsullar saytda axtarılır. */}
+              <button type="button" onClick={() => { if (!isLoggedIn) { router.push("/"); return; } setReceiptOpen(true); }}
+                title="Çekin QR kodunu oxut" aria-label="Çekin QR kodunu oxut"
+                className="px-2.5 flex items-center justify-center rounded-xl bg-white text-[#64748b] hover:text-[var(--brand-to)] hover:bg-[#f1f3fb] transition-colors">
+                <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 14h2M14 18h2M18 18h2v2M18 16v2" /></svg>
+              </button>
+              {/* Telefonda seçim: kamera, yoxsa qalereya. */}
+              {imgMenu && imgMenuPos && (
+                <div
+                  className="fixed z-[60] w-44 bg-card text-foreground border border-card-border rounded-xl shadow-xl overflow-hidden"
+                  style={{ top: imgMenuPos.top, right: imgMenuPos.right }}
+                >
+                  <button type="button"
+                    onClick={() => {
+                      setImgMenu(false);
+                      const touch = (window.matchMedia && window.matchMedia("(pointer: coarse)").matches) || "ontouchstart" in window;
+                      if (touch) camInputRef.current?.click(); else setWebcamOpen(true);
+                    }}
+                    className="w-full flex items-center gap-2 px-3 py-2.5 text-sm hover:bg-input-bg text-left">
+                    📷 Kamera ilə çək
+                  </button>
+                  <button type="button"
+                    onClick={() => { setImgMenu(false); imgInputRef.current?.click(); }}
+                    className="w-full flex items-center gap-2 px-3 py-2.5 text-sm hover:bg-input-bg text-left border-t border-card-border">
+                    🖼 Qalereyadan seç
+                  </button>
+                </div>
+              )}
+              </div>
+              <WebcamCapture open={webcamOpen} onClose={() => setWebcamOpen(false)} onCapture={searchByImage} title="Şəkil çəkərək axtar" />
+
+              <button type="submit" className="px-4 sm:px-6 rounded-xl text-white font-semibold text-[15px] flex items-center gap-1.5 bg-gradient-to-r from-[var(--brand-from)] to-[var(--brand-to)] hover:brightness-110 transition" style={{ boxShadow: "0 6px 16px -8px var(--brand-to)" }}>
+                <svg className="w-[18px] h-[18px]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" /></svg>
+                <span className="hidden sm:inline">Axtar</span>
+              </button>
+            </form>
+
+            {/* Avtomatik-tamamlama təklifləri (Google kimi) — yazıldıqca açılır.
+                İnternet nəticələri açıqdırsa göstərilmir. */}
+            {searchFocused && !webOpen && suggestions.length > 0 && (
+              <div className="absolute left-0 right-0 top-full mt-1 z-50 bg-card text-foreground border border-card-border rounded-b-xl shadow-2xl max-h-[60vh] overflow-y-auto">
+                {suggestions.map((s, i) => (
+                  <button
+                    key={`${s.kind}-${i}-${s.label}`}
+                    type="button"
+                    onMouseDown={(e) => { e.preventDefault(); pickSuggestion(s); }}
+                    onMouseEnter={() => setSuggestIdx(i)}
+                    className={`w-full text-left px-4 py-2.5 flex items-center gap-3 text-sm border-b border-card-border/40 last:border-0 transition-colors ${suggestIdx === i ? "bg-input-bg" : "hover:bg-input-bg"}`}
+                  >
+                    <span className="shrink-0 text-muted">{s.kind === "recent" ? "🕘" : s.kind === "cat" ? "📂" : "🔍"}</span>
+                    <span className="min-w-0 truncate">{s.label}</span>
+                    {s.context && <span className="ml-auto shrink-0 text-[11px] text-muted">{s.context}</span>}
+                  </button>
+                ))}
+              </div>
+            )}
+
+            {/* Axtarış nəticələri — yalnız saytdan (tradixai). İnternet axtarışı ləğv olunub. */}
+            {webOpen && (() => {
+              return (
+              <>
+                <div className="fixed inset-0 z-40" onClick={() => setWebOpen(false)} />
+                <div className="absolute left-0 right-0 top-full mt-1 z-50 bg-card text-foreground border border-card-border shadow-2xl max-h-[75vh] overflow-y-auto">
+                  <div className="flex items-start justify-between gap-3 px-4 py-3 border-b border-card-border">
+                    <div className="min-w-0">
+                      <p className="text-sm font-bold">
+                        📦 Məhsul axtarışı
+                      </p>
+                      <p className="text-xs text-muted mt-0.5 truncate">
+                        «{webQuery}» — tradixai nəticələri
+                      </p>
+                    </div>
+                    <button onClick={() => setWebOpen(false)} aria-label="Bağla" className="shrink-0 p-1 text-muted hover:text-foreground transition-colors">
+                      <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" /></svg>
+                    </button>
+                  </div>
+
+                  {/* ── 1) SAYTDAN · İXTİSAS = XİDMƏT (ƏN BAŞDA) ──
+                      Axtarılan söz bir peşədirsə (məs. «proqramçı»), həmin xidməti
+                      verən saytdakı profillər internet nəticələrindən ƏVVƏL çıxır. */}
+                  {sitePeople.length > 0 && (
+                    <div className="border-b border-card-border">
+                      <p className="px-4 pt-3 pb-1 text-[11px] font-bold uppercase tracking-wide text-teal-600">tradixai · ixtisas (xidmət)</p>
+                      {sitePeople.map((u) => (
+                        <Link key={`u${u.id}`} href={`/seller/${u.id}?from=ixtisas`} onClick={() => setWebOpen(false)}
+                          className="flex items-center gap-3 px-4 py-2.5 hover:bg-input-bg transition-colors">
+                          {u.avatar ? <img src={imgUrl(u.avatar)} alt={u.name} className="w-9 h-9 rounded-full object-cover shrink-0" /> : <div className="w-9 h-9 rounded-full bg-gradient-to-br from-teal-500 to-cyan-600 text-white flex items-center justify-center text-xs font-bold shrink-0">{(u.name || "?").slice(0, 1).toUpperCase()}</div>}
+                          <div className="min-w-0">
+                            <p className="text-sm font-semibold truncate">{u.name}</p>
+                            {(u.professions?.length ? u.professions.join(" · ") : u.profession) && (
+                              <p className="text-xs text-muted truncate">{u.professions?.length ? u.professions.join(" · ") : u.profession}</p>
+                            )}
+                          </div>
+                          <span className="ml-auto text-[10px] text-teal-500 font-semibold shrink-0">Profil →</span>
+                        </Link>
+                      ))}
+                    </div>
+                  )}
+
+                  {/* ── 2) SAYTDAN · ELANLAR ── */}
+                  {siteListings.length > 0 && (
+                    <div className="border-b border-card-border">
+                      <p className="px-4 pt-3 pb-1 text-[11px] font-bold uppercase tracking-wide text-orange-500">tradixai · elanlar</p>
+                      {siteListings.map((l) => (
+                        <Link key={`l${l.id}`} href={`/marketplace/${l.id}`} onClick={() => setWebOpen(false)}
+                          className="flex items-center gap-3 px-4 py-2.5 hover:bg-input-bg transition-colors">
+                          {l.images?.[0] ? <img src={imgUrl(l.images[0])} alt={l.title} className="w-11 h-11 rounded object-cover shrink-0" /> : <div className="w-11 h-11 rounded bg-input-bg shrink-0" />}
+                          <div className="min-w-0 flex-1">
+                            <p className="text-sm font-semibold line-clamp-1">{l.title}</p>
+                            {l.user?.name && <p className="text-xs text-muted truncate">Satıcı: {l.user.name}</p>}
+                          </div>
+                          <span className="shrink-0 text-sm font-bold whitespace-nowrap">{formatPriceShort(l.price)} <span className="text-[10px] text-muted font-semibold">AZN</span></span>
+                        </Link>
+                      ))}
+                    </div>
+                  )}
+
+                  {sitePeople.length === 0 && siteListings.length === 0 && (
+                    <p className="px-4 py-5 text-sm text-muted">Saytda uyğun nəticə tapılmadı.</p>
+                  )}
+                </div>
+              </>
+              );
+            })()}
+            </div>
+            <div className="nav-icons order-3 sm:order-none ml-auto shrink-0 flex items-center gap-0.5 sm:gap-2">
+              <Link href="/favorites" className="nav-icon flex items-center gap-1.5 h-11 px-1.5" title={t("favorites")}>
+                {/* Sayğac ürəyin üstündə — səbətdəki ilə eyni üslub. Sıfır olanda
+                    göstərilmir ki, header lüzumsuz rəqəmlə dolmasın. */}
+                <span className="relative">
+                  <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12z" /></svg>
+                  {isLoggedIn && favCount > 0 && (
+                    <span className="absolute -top-1.5 left-1/2 -translate-x-1/2 min-w-[18px] h-[18px] px-1 text-white text-[11px] font-extrabold rounded-full flex items-center justify-center" style={{ background: PINK }}>
+                      {favCount > 99 ? "99+" : favCount}
+                    </span>
+                  )}
+                </span>
+                <span className="text-[13px] font-semibold hidden xl:inline">{t("favorites")}</span>
+              </Link>
+              {isLoggedIn && (
+                <Link href="/cart" className="nav-icon relative flex items-center gap-1.5 h-11 px-1.5" title={t("cart")}>
+                  <span className="relative">
+                    <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M2.25 3h1.386c.51 0 .955.343 1.087.835l.383 1.437M7.5 14.25a3 3 0 00-3 3h15.75m-12.75-3h11.218c1.121-2.3 2.1-4.684 2.924-7.138a60.114 60.114 0 00-16.536-1.84M7.5 14.25L5.106 5.272M6 20.25a.75.75 0 11-1.5 0 .75.75 0 011.5 0zm12.75 0a.75.75 0 11-1.5 0 .75.75 0 011.5 0z" /></svg>
+                    <span className="absolute -top-1.5 left-1/2 -translate-x-1/2 min-w-[18px] h-[18px] px-1 text-white text-[11px] font-extrabold rounded-full flex items-center justify-center" style={{ background: PINK }}>{cartCount}</span>
+                  </span>
+                  <span className="text-[13px] font-bold hidden sm:inline">{t("cart")}</span>
+                </Link>
+              )}
+            </div>
+          </div>
+        </div>
+      </div>
+      )}
       {receiptOpen && <ReceiptScanner onClose={() => setReceiptOpen(false)} />}
       {/* Sosial profilə mesaj — admin panelə düşür, admin əl ilə çatdırır */}
     </header>
