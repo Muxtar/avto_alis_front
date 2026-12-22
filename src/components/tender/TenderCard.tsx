@@ -37,7 +37,7 @@ export default function TenderCard({ t, onDone }: { t: TenderCardData; onDone?: 
             <p className="mt-0.5 text-xs font-medium text-foreground/80 line-clamp-2">{t.details || Object.values(t.specs || {}).join(" · ")}</p>
           )}
           <p className="mt-0.5 text-xs text-muted truncate">
-            📍 {t.city}{t.countrywide ? " (bütün ölkə)" : ""} · {tenderCats(t).join(", ")} · {CONDITION_AZ[t.condition]}{(t.totalQuantity ?? t.quantity) > 1 ? ` · ${t.totalQuantity ?? t.quantity} ədəd` : ""}
+            {t.purpose === "BOOKING" ? "🗓 Bron · " : t.purpose === "RESERVE" ? "📦 Rezerv · " : ""}{t.wantedAt ? `${new Date(t.wantedAt).toLocaleString("az-AZ", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })} · ` : ""}{t.people ? `${t.people} nəfər · ` : ""}📍 {t.city}{t.countrywide ? " (bütün ölkə)" : ""} · {tenderCats(t).join(", ")} · {CONDITION_AZ[t.condition]}{(t.totalQuantity ?? t.quantity) > 1 ? ` · ${t.totalQuantity ?? t.quantity} ədəd` : ""}
           </p>
           {(t.buyers ?? 1) > 1 && <p className="mt-0.5 text-xs font-bold text-emerald-600">👥 Birgə alış · {t.buyers} alıcı{t.joined ? " · siz də qoşulmusunuz" : ""}</p>}
         </div>

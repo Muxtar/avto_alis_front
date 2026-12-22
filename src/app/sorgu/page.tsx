@@ -160,11 +160,11 @@ function Hub() {
       </div>
 
       {tab === "outgoing" ? (
-        <div className="mt-6 mx-auto max-w-7xl grid grid-cols-[minmax(0,1fr)] lg:grid-cols-[minmax(0,1fr)_420px] gap-6 items-start">
+        <div className="mt-6 mx-auto max-w-7xl grid grid-cols-[minmax(0,1fr)] gap-6 items-start">
           {/* SOL: sorğu pəncərəsi */}
           <div className="rounded-3xl border border-card-border bg-card/60 p-4 sm:p-6">
             <h1 className="text-xl sm:text-2xl font-extrabold tracking-tight">Sorğunuzu yazın</h1>
-            <p className="mt-1 mb-5 text-sm text-muted">Nə istədiyinizi dəqiq göstərin — satıcılar qiymət verir, cavablar «Cavablar» panelində görünür.</p>
+            <p className="mt-1 mb-5 text-sm text-muted">Yeri seçin, obyektləri xəritədə işarələyin və sorğunu göndərin — cavablar aşağıdakı «Cavablar» panelində görünür.</p>
             <TenderComposer onCreated={(id) => { setPicked(id); load(); }} />
           </div>
           {/* SAĞ: gələn cavablar */}

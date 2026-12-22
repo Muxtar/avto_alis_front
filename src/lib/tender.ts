@@ -5,6 +5,8 @@ export type TenderStatus = "OPEN" | "SELECTING" | "AWARDED" | "COMPLETED" | "EXP
 export interface TenderCardData {
   id: number; kind: TenderKind; title: string; category: string; categories?: string[]; condition: "NEW" | "USED" | "ANY";
   subCategory?: string | null; specs?: Record<string, string> | null;
+  /** PURCHASE — alış, BOOKING — bron, RESERVE — rezerv (yalnız BUY üçün fərqlənir). */
+  purpose?: "PURCHASE" | "BOOKING" | "RESERVE"; wantedAt?: string | null; people?: number | null;
   details: string | null; quantity: number; city: string; countrywide?: boolean; askPrice: number | null; images: string[];
   durationHours: number; endsAt: string; selectDeadline?: string | null; status: TenderStatus; createdAt: string; payDeadline: string | null;
   bidCount: number; bestPrice: number | null; isOwner: boolean;

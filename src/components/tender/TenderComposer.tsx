@@ -6,9 +6,21 @@ import { useToast } from "@/components/Toast";
 import { API } from "@/lib/api";
 import { TENDER_MAX_CATEGORIES } from "@/lib/storeCategories";
 import StoreTypePicker from "@/components/StoreTypePicker";
-import TenderObjectPicker, { ALL_CITIES, type PickedPlace } from "@/components/tender/TenderObjectPicker";
+import TenderObjectPicker, { ALL_CITIES, type NearMe, type PickedPlace } from "@/components/tender/TenderObjectPicker";
+import { AZ_CITIES } from "@/lib/cities";
 import Link from "next/link";
 import { DURATION_PRESETS, money, type TenderCardData, type TenderKind } from "@/lib/tender";
+
+type Mode = "BUY" | "SELL" | "BOOKING" | "RESERVE";
+const MODES: { id: Mode; label: string; hint: string; ask: string }[] = [
+  { id: "BUY", label: "Almaq", hint: "Mal almaq istəyirəm — satıcılar qiymət versin", ask: "Nə almaq istəyirsiniz? məs. Samsung S24 Ultra" },
+  { id: "SELL", label: "Satmaq", hint: "Malımı satıram — alıcılar qiymət versin", ask: "Nə satırsınız? məs. iPhone 15 Pro 128GB" },
+  { id: "BOOKING", label: "Bron", hint: "Yer və ya xidmət üçün vaxt bron edirəm (masa, usta, salon)", ask: "Nə bron edirsiniz? məs. 4 nəfərlik masa" },
+  { id: "RESERVE", label: "Rezerv", hint: "Malı mənim üçün saxlasınlar — gəlib götürəcəyəm", ask: "Nəyi rezerv edirsiniz? məs. Nike Air Max 42 ölçü" },
+];
+const RADII = [3, 5, 10, 25];
+const STEP = "flex items-center gap-2 text-sm font-bold";
+const NUM = "inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[var(--brand-from)] text-xs font-extrabold text-white";
 
 const DRAFT = "tenderDraft";   // ödəniş səhifəsinə gedəndə yazılanlar itməsin
 
@@ -25,7 +37,15 @@ export default function TenderComposer({ onCreated }: { onCreated?: (id: number)
   const { isLoggedIn, token, user } = useAuth();
   const { toast } = useToast();
   const router = useRouter();
-  const [kind, setKind] = useState<TenderKind>("BUY");
+  // Sorğunun növü: mal alışı, satışı, bron (yer / xidmət vaxtı) və ya rezerv (malı saxlatmaq).
+  // Bron və rezerv serverdə alış sorğusudur (kind = BUY), yalnız məqsədi (purpose) fərqlidir.
+  const [mode, setMode] = useState<Mode>("BUY");
+  const kind: TenderKind = mode === "SELL" ? "SELL" : "BUY";
+  const [wantedAt, setWantedAt] = useState("");
+  const [people, setPeople] = useState("");
+  // «Mənə yaxın»: brauzerin yer məlumatı + radius. Seçiləndə şəhər əvəzinə məsafə işləyir.
+  const [near, setNear] = useState<NearMe | null>(null);
+  const [geoBusy, setGeoBusy] = useState(false);
   const [title, setTitle] = useState("");
   // Sorğunun hansı mağazalara gedəcəyini istifadəçi özü seçir (bir və ya bir neçə mağaza tipi).
   const [categories, setCategories] = useState<string[]>([]);
@@ -72,12 +92,12 @@ export default function TenderComposer({ onCreated }: { onCreated?: (id: number)
     const ctl = new AbortController();
     const q = title.trim();
     const id = setTimeout(() => {
-      if (!buy || q.length < 3 || catKey === "[]") { setSimilar([]); return; }
+      if (mode !== "BUY" || q.length < 3 || catKey === "[]") { setSimilar([]); return; }
       fetch(`${API}/tenders/similar?title=${encodeURIComponent(q)}&categories=${encodeURIComponent(catKey)}&city=${encodeURIComponent(city)}`, { signal: ctl.signal, headers: token ? { Authorization: `Bearer ${token}` } : {} })
         .then((x) => x.json()).then((r) => setSimilar(r?.tenders || [])).catch(() => {});
     }, 500);
     return () => { clearTimeout(id); ctl.abort(); };
-  }, [buy, title, catKey, city, token]);
+  }, [mode, title, catKey, city, token]);
 
   const needPay = buy && !!fee?.required && !fee.paid;
   const pay = async () => {
@@ -104,19 +124,45 @@ export default function TenderComposer({ onCreated }: { onCreated?: (id: number)
   const wide = buy && countrywide;
   const reachNow = reach ? (buy && !wide ? reach.city : reach.country) : null;
 
+  const resetPicks = () => { setPicked([]); setPlaces([]); };
+  const pickCity = (c: string) => { setNear(null); if (c === ALL_CITIES) setCountrywide(true); else { setCity(c); setCountrywide(false); } resetPicks(); };
+  const nearMe = () => {
+    if (near) { setNear(null); resetPicks(); return; }
+    if (typeof navigator === "undefined" || !navigator.geolocation) { toast("Brauzer yer məlumatını dəstəkləmir — şəhər seçin", "error"); return; }
+    setGeoBusy(true);
+    navigator.geolocation.getCurrentPosition(
+      (pos) => { setGeoBusy(false); setNear({ latitude: pos.coords.latitude, longitude: pos.coords.longitude, radiusKm: 5 }); resetPicks(); },
+      () => { setGeoBusy(false); toast("Yeriniz alınmadı — brauzerdə icazə verin və ya şəhər seçin", "error"); },
+      { enableHighAccuracy: false, timeout: 10000, maximumAge: 5 * 60 * 1000 },
+    );
+  };
+  const switchMode = (m: Mode) => {
+    if (m === mode) return;
+    if ((m === "SELL") !== (mode === "SELL")) { resetPicks(); setCountrywide(m === "SELL"); }
+    if (m === "SELL" && condition === "ANY") setCondition("USED");
+    setMode(m);
+  };
+  const info = MODES.find((m) => m.id === mode)!;
+
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!isLoggedIn || !token) { toast("Sorğu göndərmək üçün daxil olun", "error"); router.push("/"); return; }
     if (title.trim().length < 3) { toast("Məhsulun adını yazın", "error"); return; }
     if (!buy && !(Number(askPrice) > 0)) { toast("Satış qiymətini yazın", "error"); return; }
+    if (near && !picked.length && !places.length) { toast("«Mənə yaxın» rejimində sorğunun gedəcəyi obyektləri işarələyin", "error"); return; }
     if (!categories.length) { toast(buy ? "Sorğunun hansı mağazalara gedəcəyini seçin" : "Mağaza tipini seçin", "error"); catRef.current?.scrollIntoView({ behavior: "smooth", block: "center" }); return; }
     if (needPay) { await pay(); return; }
     setBusy(true);
     try {
       const fd = new FormData();
       fd.set("kind", kind); fd.set("title", title.trim()); fd.set("categories", catKey); fd.set("city", city);
-      fd.set("condition", buy ? condition : condition === "ANY" ? "USED" : condition);
-      fd.set("quantity", quantity || "1"); fd.set("durationMinutes", String(minutes));
+      fd.set("condition", mode === "BOOKING" ? "ANY" : buy ? condition : condition === "ANY" ? "USED" : condition);
+      if (mode === "BOOKING" || mode === "RESERVE") {
+        fd.set("purpose", mode);
+        if (wantedAt) fd.set("wantedAt", new Date(wantedAt).toISOString());
+        if (mode === "BOOKING" && people) fd.set("people", people);
+      }
+      fd.set("quantity", mode === "BOOKING" ? "1" : quantity || "1"); fd.set("durationMinutes", String(minutes));
       if (askPrice) fd.set("askPrice", askPrice);
       if (details.trim()) fd.set("details", details.trim());
       if (wide) fd.set("countrywide", "1");
@@ -128,7 +174,7 @@ export default function TenderComposer({ onCreated }: { onCreated?: (id: number)
       if (!r.success) { toast(r.message || "Xəta baş verdi", "error"); return; }
       if (buy) setFee((f) => (f?.required ? { ...f, paid: false } : f));   // haqq bu sorğuya xərcləndi
       toast(!r.targetCount ? "Sorğu yerləşdirildi, amma bu mağaza tipində hələ obyekt yoxdur — açıq lentdə görünəcək" : buy ? `Sorğu göndərildi — ${r.targetCount} mağazaya çatdırıldı` : `Satışa çıxarıldı — ${r.targetCount} alıcıya çatdırıldı`, "success");
-      setTitle(""); setDetails(""); setAskPrice(""); setFiles([]); setCategories([]); setPicked([]); setPlaces([]);
+      setTitle(""); setDetails(""); setAskPrice(""); setFiles([]); setCategories([]); setPicked([]); setPlaces([]); setWantedAt(""); setPeople("");
       if (r.outreachCount) toast(`Saytda olmayan ${r.outreachCount} mağazaya yoxlamadan sonra SMS ilə xəbər veriləcək`, "success");
       onCreated?.(r.tender.id);
     } catch { toast("Xəta baş verdi", "error"); } finally { setBusy(false); }
@@ -136,32 +182,63 @@ export default function TenderComposer({ onCreated }: { onCreated?: (id: number)
 
   return (
     <form onSubmit={submit} className="w-full">
-      {/* Almaq / Satmaq */}
-      <div className="flex">
-        <div className="tx-seg inline-grid grid-cols-2 gap-1 p-1 bg-input-bg border border-card-border">
-          {(["BUY", "SELL"] as TenderKind[]).map((k) => (
-            <button key={k} type="button" onClick={() => { if (k !== kind) { setPicked([]); setPlaces([]); setCountrywide(k === "SELL"); } setKind(k); if (k === "SELL" && condition === "ANY") setCondition("USED"); }}
-              className={`h-9 px-6 text-sm font-bold transition ${kind === k ? "bg-card text-foreground shadow-sm" : "text-muted hover:text-foreground"}`}>
-              {k === "BUY" ? "Almaq" : "Satmaq"}
-            </button>
-          ))}
+      {/* Sorğunun növü */}
+      <div className="tx-seg inline-grid grid-cols-4 gap-1 p-1 bg-input-bg border border-card-border max-w-full" role="tablist" aria-label="Sorğunun növü">
+        {MODES.map((m) => (
+          <button key={m.id} type="button" role="tab" aria-selected={mode === m.id} onClick={() => switchMode(m.id)}
+            className={`h-9 px-3 sm:px-6 text-sm font-bold transition ${mode === m.id ? "bg-card text-foreground shadow-sm" : "text-muted hover:text-foreground"}`}>{m.label}</button>
+        ))}
+      </div>
+      <p className="mt-1.5 text-xs text-muted">{info.hint}</p>
+
+      {/* 1 · Harada */}
+      <div className="mt-4 rounded-2xl border border-card-border bg-card p-3">
+        <p className={STEP}><span className={NUM}>1</span>Harada axtaraq?</p>
+        <div className="mt-2 flex flex-wrap items-center gap-2">
+          <select value={near ? "" : countrywide ? ALL_CITIES : city} onChange={(e) => pickCity(e.target.value)} aria-label="Şəhər"
+            className="h-10 min-w-[10rem] rounded-xl border border-card-border bg-input-bg px-3 text-sm font-semibold outline-none focus:border-[var(--brand-from)]">
+            {near && <option value="" disabled>Şəhər seçin</option>}
+            <option value={ALL_CITIES}>Bütün şəhərlər</option>
+            {AZ_CITIES.map((c) => <option key={c} value={c}>{c}</option>)}
+          </select>
+          <span className="text-xs text-muted">və ya</span>
+          <button type="button" onClick={nearMe} disabled={geoBusy} aria-pressed={!!near}
+            className={`h-10 px-4 rounded-xl border text-sm font-bold transition disabled:opacity-60 ${near ? "border-[var(--brand-from)] bg-[var(--brand-from)]/10 text-[var(--brand-to)]" : "border-card-border hover:border-[var(--brand-from)]"}`}>
+            {geoBusy ? "Yeriniz təyin olunur…" : near ? "📍 Mənə yaxın ✓" : "📍 Mənə yaxın"}
+          </button>
+          {near && (
+            <label className="flex items-center gap-1.5 text-xs font-semibold text-muted">Radius
+              <select value={near.radiusKm} onChange={(e) => { setNear({ ...near, radiusKm: Number(e.target.value) }); resetPicks(); }} aria-label="Radius"
+                className="h-10 rounded-xl border border-card-border bg-input-bg px-2 text-sm font-semibold text-foreground outline-none">
+                {RADII.map((r) => <option key={r} value={r}>{r} km</option>)}
+              </select>
+            </label>
+          )}
         </div>
       </div>
 
-      {/* Əsas sətir */}
-      <div className="mt-4 flex items-center gap-2 h-14 pl-4 pr-1.5 rounded-2xl border border-card-border bg-card shadow-lg shadow-black/5 transition focus-within:border-[var(--brand-from)] focus-within:ring-4 focus-within:ring-[var(--brand-from)]/15">
-        <svg className="w-5 h-5 shrink-0 text-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
-        <input value={title} onChange={(e) => setTitle(e.target.value)} maxLength={140} autoComplete="off" autoFocus
-          placeholder={buy ? "Nə almaq istəyirsiniz? məs. Samsung S24 Ultra" : "Nə satırsınız? məs. iPhone 15 Pro 128GB"}
+      {/* 2 · Mağaza tipi */}
+      <div ref={catRef} className="mt-3 rounded-2xl border border-card-border bg-card p-3">
+        <p className={STEP}><span className={NUM}>2</span>{buy ? "Hansı obyektləri axtarırsınız?" : "Malınız hansı sahədə alanlara getsin?"}</p>
+        <p className="mt-0.5 mb-2 text-xs text-muted">Qrupa toxunun və bir və ya bir neçə tip seçin (ən çox {TENDER_MAX_CATEGORIES}) — uyğun obyektlər aşağıda xəritədə görünəcək.</p>
+        <StoreTypePicker value={categories} onChange={setCategories} max={TENDER_MAX_CATEGORIES} label="Mağaza tipləri" />
+      </div>
+
+      {/* 3 · Xəritə: obyektləri işarələ */}
+      <p className={`${STEP} mt-4`}><span className={NUM}>3</span>Obyektləri işarələyin — tək-tək və ya hamısını</p>
+      <TenderObjectPicker kind={kind} catKey={catKey} city={city} allCountry={countrywide} near={near}
+        token={token} value={picked} onChange={setPicked} places={places} onPlaces={setPlaces} invite={buy} />
+
+      {/* 4 · Sorğunun özü */}
+      <p className={`${STEP} mt-4`}><span className={NUM}>4</span>Sorğunuzu yazın</p>
+      <div className="mt-2 flex items-center gap-2 h-14 px-4 rounded-2xl border border-card-border bg-card shadow-lg shadow-black/5 transition focus-within:border-[var(--brand-from)] focus-within:ring-4 focus-within:ring-[var(--brand-from)]/15">
+        <input value={title} onChange={(e) => setTitle(e.target.value)} maxLength={140} autoComplete="off" aria-label="Sorğunun adı"
+          onKeyDown={(e) => { if (e.key === "Enter") e.preventDefault(); }} placeholder={info.ask}
           className="tx-bare flex-1 min-w-0 h-full bg-transparent border-0 text-base font-semibold outline-none placeholder:font-normal placeholder:text-muted" />
-        <button type="submit" disabled={busy}
-          className="shrink-0 h-11 px-5 text-sm font-bold text-white bg-gradient-to-r from-[var(--brand-from)] to-[var(--brand-to)] hover:brightness-110 disabled:opacity-60 transition">
-          {busy ? "Göndərilir…" : needPay ? `Ödə və göndər · ${money(fee!.amount)}` : "Göndər"}
-        </button>
       </div>
 
       {/* Birgə alış: eyni məhsul üçün açıq sorğu varsa, haqq ödəmədən ona qoşulmaq olar */}
-      {buy && similar.length > 0 && (
+      {mode === "BUY" && similar.length > 0 && (
         <div className="mt-3 rounded-2xl border border-emerald-500/40 bg-emerald-500/10 p-3">
           <p className="text-sm font-bold">👥 Bu məhsul üçün artıq açıq sorğu var — pulsuz qoşulun</p>
           <p className="text-xs text-muted mt-0.5">Yeni sorğu açmaq əvəzinə başqasının sorğusuna qoşulun: haqq ödəmirsiniz, alıcı çox olduqca satıcılar qiyməti endirir və siz də eyni qiymətə alırsınız.</p>
@@ -181,35 +258,38 @@ export default function TenderComposer({ onCreated }: { onCreated?: (id: number)
         </div>
       )}
 
-      {/* Mağaza tipləri — sorğu yalnız seçilmiş tiplərdəki mağazalara gedir */}
-      <div ref={catRef} className="mt-3 rounded-2xl border border-card-border bg-card p-3">
-        <p className="text-sm font-bold">{buy ? "Sorğu hansı mağazalara getsin?" : "Malınız hansı sahədə alanlara getsin?"}</p>
-        <p className="mt-0.5 mb-2 text-xs text-muted">Qrupa toxunun və bir və ya bir neçə mağaza tipi seçin (ən çox {TENDER_MAX_CATEGORIES}).</p>
-        <StoreTypePicker value={categories} onChange={setCategories} max={TENDER_MAX_CATEGORIES} label="Mağaza tipləri" />
-      </div>
-
-      {/* Uyğun obyektlər: siyahı + xəritə; şəhər burada seçilir */}
-      <TenderObjectPicker kind={kind} catKey={catKey} city={city} onCity={(c) => { if (c === ALL_CITIES) setCountrywide(true); else { setCity(c); setCountrywide(false); } setPicked([]); setPlaces([]); }} allCountry={countrywide}
-        token={token} value={picked} onChange={setPicked} places={places} onPlaces={setPlaces} />
-
       <div className="mt-2 grid grid-cols-2 sm:grid-cols-3 gap-2">
-        <label className={CELL}><span className={CAP}>Vəziyyət</span>
-          <select value={condition} onChange={(e) => setCondition(e.target.value)} className={CTRL}>
-            {buy && <option value="ANY">Hamısı</option>}
-            <option value="NEW">Yeni</option>
-            <option value="USED">İşlənmiş</option>
-          </select>
-        </label>
+        {(mode === "BOOKING" || mode === "RESERVE") && (
+          <label className={`${CELL} col-span-2 sm:col-span-1`}><span className={CAP}>{mode === "BOOKING" ? "Nə vaxta (tarix və saat)" : "Nə vaxt götürəcəksiniz"}</span>
+            <input type="datetime-local" value={wantedAt} onChange={(e) => setWantedAt(e.target.value)} className={CTRL} />
+          </label>
+        )}
+        {mode === "BOOKING" && (
+          <label className={CELL}><span className={CAP}>Neçə nəfər</span>
+            <input value={people} onChange={(e) => setPeople(e.target.value.replace(/\D/g, "").slice(0, 3))} inputMode="numeric" placeholder="məs. 4" className={`${CTRL} placeholder:font-normal`} />
+          </label>
+        )}
+        {mode !== "BOOKING" && (
+          <label className={CELL}><span className={CAP}>Vəziyyət</span>
+            <select value={condition} onChange={(e) => setCondition(e.target.value)} className={CTRL}>
+              {buy && <option value="ANY">Hamısı</option>}
+              <option value="NEW">Yeni</option>
+              <option value="USED">İşlənmiş</option>
+            </select>
+          </label>
+        )}
         <label className={CELL}><span className={CAP}>{buy ? "Büdcə (istəyə görə)" : "Satış qiyməti"}</span>
           <span className="flex items-center gap-1">
             <input value={askPrice} onChange={(e) => setAskPrice(e.target.value.replace(/[^\d.]/g, ""))} inputMode="decimal" placeholder={buy ? "limitsiz" : "1500"} className={`${CTRL} placeholder:font-normal`} />
             <span className="text-sm text-muted">₼</span>
           </span>
         </label>
-        <label className={`${CELL} col-span-2 sm:col-span-1`}><span className={CAP}>Say</span>
-          <input value={quantity} onChange={(e) => setQuantity(e.target.value.replace(/\D/g, "").slice(0, 3))} inputMode="numeric" className={CTRL} />
-        </label>
-        <div className={`${CELL} col-span-2 sm:col-span-3`}><span className={CAP}>Müddət — təkliflər nə qədər qəbul olunsun</span>
+        {mode !== "BOOKING" && (
+          <label className={CELL}><span className={CAP}>Say</span>
+            <input value={quantity} onChange={(e) => setQuantity(e.target.value.replace(/\D/g, "").slice(0, 3))} inputMode="numeric" className={CTRL} />
+          </label>
+        )}
+        <div className={`${CELL} col-span-2 sm:col-span-3`}><span className={CAP}>Müddət — cavablar nə qədər qəbul olunsun</span>
           <div className="tx-seg mt-0.5 grid grid-cols-4 gap-1 p-1 bg-input-bg border border-card-border" role="radiogroup" aria-label="Müddət">
             {DURATION_PRESETS.map((d) => (
               <button key={d.minutes} type="button" role="radio" aria-checked={minutes === d.minutes} onClick={() => setMinutes(d.minutes)}
@@ -217,61 +297,50 @@ export default function TenderComposer({ onCreated }: { onCreated?: (id: number)
             ))}
           </div>
         </div>
-        <label className={`${CELL} col-span-2 sm:col-span-3`}><span className={CAP}>Qeyd — məhsul haqqında ətraflı</span>
+        <label className={`${CELL} col-span-2 sm:col-span-3`}><span className={CAP}>Qeyd — ətraflı</span>
           <textarea value={details} onChange={(e) => setDetails(e.target.value)} maxLength={1000} rows={3}
-            placeholder={buy ? "Nə istədiyinizi ətraflı yazın: model, rəng, yaddaş, zəmanət, çatdırılma…" : "Malı ətraflı təsvir edin: model, vəziyyəti, komplekt, batareya, qüsurlar…"}
+            placeholder={mode === "BOOKING" ? "İstəklərinizi yazın: pəncərə yanı, uşaq oturacağı, hansı xidmət…" : mode === "RESERVE" ? "Hansı model, ölçü, rəng — və nə qədər saxlasınlar" : buy ? "Nə istədiyinizi ətraflı yazın: model, rəng, yaddaş, zəmanət, çatdırılma…" : "Malı ətraflı təsvir edin: model, vəziyyəti, komplekt, batareya, qüsurlar…"}
             className={`${CTRL} !font-normal resize-y min-h-[64px] leading-relaxed`} />
         </label>
         <input ref={fileRef} type="file" accept="image/*" multiple className="hidden" onChange={(e) => setFiles(Array.from(e.target.files || []).slice(0, 5))} />
         <button type="button" onClick={() => fileRef.current?.click()}
           className="col-span-2 sm:col-span-3 min-h-[48px] px-3 border border-dashed border-input-border bg-card text-sm font-semibold hover:border-[var(--brand-from)] transition truncate">
-          {files.length ? `${files.length} şəkil seçildi` : buy ? "+ İstədiyiniz məhsulun şəkli (istəyə görə)" : "+ Malın şəklini əlavə et"}
+          {files.length ? `${files.length} şəkil seçildi` : buy ? "+ Şəkil əlavə et (istəyə görə)" : "+ Malın şəklini əlavə et"}
         </button>
       </div>
 
       {/* Sorğu kimə çatacaq */}
-      {reach && picked.length > 0 && (
-        <p className="mt-2 rounded-2xl border border-card-border bg-card px-3 py-2.5 text-sm font-semibold">
-          {buy ? `Sorğu işarələdiyiniz ${picked.length} obyektə gedəcək` : `Bildiriş işarələdiyiniz ${picked.length} obyektə gedəcək`}
-        </p>
-      )}
-      {buy && places.length > 0 && (
+      {(picked.length > 0 || places.length > 0) ? (
         <p className="mt-2 rounded-2xl border border-card-border bg-card px-3 py-2.5 text-sm">
-          <b>Saytda olmayan {places.length} mağaza seçilib</b> — onlara yoxlamadan sonra SMS ilə xəbər veriləcək. Cavab verməyə bilərlər.
+          <b>Sorğu işarələdiyiniz {picked.length + places.length} obyektə gedəcək</b>
+          {places.length > 0 && <> — onlardan {places.length}-i saytda yoxdur, onlara yoxlamadan sonra SMS ilə xəbər veriləcək</>}.
+          {!picked.length && !near && reachNow ? <> Saytdakı obyekt işarələmədiyiniz üçün sorğu seçdiyiniz tiplərdəki {reachNow} obyektə də gedəcək.</> : null}
         </p>
-      )}
-      {reach && !picked.length && (
-        <div className={`mt-2 rounded-2xl border px-3 py-2.5 text-sm ${reachNow ? "border-card-border bg-card" : "border-amber-400/60 bg-amber-500/10"}`}>
-          {buy ? (
-            <>
-              <p className="font-semibold">
-                {wide ? `Bütün ölkədə seçdiyiniz tiplər üzrə ${reach.country} obyekt bu sorğunu alacaq`
-                  : reach.city ? `${city} şəhərində seçdiyiniz tiplər üzrə ${reach.city} obyekt bu sorğunu alacaq`
-                  : `${city} şəhərində seçdiyiniz tiplər üzrə hələ obyekt yoxdur`}
-              </p>
-              {(reach.country > reach.city || wide) && (
-                <label className="mt-1.5 flex items-center gap-2 text-xs sm:text-sm cursor-pointer">
-                  <input type="checkbox" checked={countrywide} onChange={(e) => setCountrywide(e.target.checked)} className="w-4 h-4 accent-[var(--brand-from)]" />
-                  Bütün Azərbaycana göndər — çatdırılma ilə ({reach.country} obyekt)
-                </label>
-              )}
-              {!reach.country && <p className="mt-1 text-xs text-muted">Sorğu yenə də açıq lentdə görünəcək, amma heç kimə bildiriş getməyəcək.</p>}
-            </>
-          ) : (
-            <p className="font-semibold">{reach.country ? `Bu malı alan ${reach.country} obyektə bildiriş gedəcək` : `Bu sahədə alan obyekt hələ yoxdur — malınız açıq lentdə görünəcək`}</p>
-          )}
-        </div>
-      )}
+      ) : near ? (
+        <p className="mt-2 rounded-2xl border border-amber-400/60 bg-amber-500/10 px-3 py-2.5 text-sm font-semibold">«Mənə yaxın» rejimində sorğu yalnız xəritədə işarələdiyiniz obyektlərə gedir — «Hamısını işarələ» basın və ya tək-tək seçin.</p>
+      ) : reach ? (
+        <p className={`mt-2 rounded-2xl border px-3 py-2.5 text-sm font-semibold ${reachNow ? "border-card-border bg-card" : "border-amber-400/60 bg-amber-500/10"}`}>
+          {reachNow ? `Heç bir obyekt işarələməmisiniz — sorğu ${wide || !buy ? "bütün ölkədə" : `${city} şəhərində`} seçdiyiniz tiplərdəki ${reachNow} obyektə gedəcək`
+            : "Seçdiyiniz tiplərdə saytda hələ obyekt yoxdur — sorğu açıq lentdə görünəcək, amma heç kimə bildiriş getməyəcək"}
+        </p>
+      ) : null}
 
       {buy && fee?.required && (
         <p className={`mt-2 rounded-2xl border px-3 py-2.5 text-sm ${fee.paid ? "border-emerald-500/40 bg-emerald-500/10" : "border-card-border bg-card"}`}>
           {fee.paid ? <><b>Sorğu haqqı ödənilib ✓</b> — bu sorğunu göndərə bilərsiniz.</>
-            : <><b>Sorğu haqqı: {money(fee.amount)}</b> — hər alış sorğusu üçün bir dəfə ödənilir və qaytarılmır. Başqasının açıq sorğusuna qoşulmaq pulsuzdur.</>}
+            : <><b>Sorğu haqqı: {money(fee.amount)}</b> — hər sorğu üçün bir dəfə ödənilir və qaytarılmır. Başqasının açıq sorğusuna qoşulmaq pulsuzdur.</>}
         </p>
       )}
 
+      <button type="submit" disabled={busy}
+        className="mt-3 h-12 w-full sm:w-auto sm:min-w-[16rem] px-8 text-base font-bold text-white bg-gradient-to-r from-[var(--brand-from)] to-[var(--brand-to)] hover:brightness-110 disabled:opacity-60 transition">
+        {busy ? "Göndərilir…" : needPay ? `Ödə və göndər · ${money(fee!.amount)}` : mode === "BOOKING" ? "Bron sorğusunu göndər" : mode === "RESERVE" ? "Rezerv sorğusunu göndər" : buy ? "Sorğunu göndər" : "Satışa çıxar"}
+      </button>
+
       <p className="mt-3 text-xs text-muted">
-        {buy ? "Satıcılar qiymət və şərtlərini yazır. Vaxt bitəndə ən yaxşı 3 təklifdən birini özünüz seçirsiniz; seçməsəniz ən ucuz təklif qazanır."
+        {mode === "BOOKING" ? "Obyektlər cavab və qiymətini yazır. Vaxt bitəndə ən yaxşı 3 cavabdan birini özünüz seçirsiniz."
+          : mode === "RESERVE" ? "Mağazalar malın olub-olmadığını və qiymətini yazır. Vaxt bitəndə ən yaxşı 3 cavabdan birini özünüz seçirsiniz."
+          : buy ? "Satıcılar qiymət və şərtlərini yazır. Vaxt bitəndə ən yaxşı 3 təklifdən birini özünüz seçirsiniz; seçməsəniz ən ucuz təklif qazanır."
           : "Alıcılar qiymət verir. Vaxt bitəndə ən yaxşı 3 təklifdən birini özünüz seçirsiniz; seçməsəniz ən yüksək təklif qazanır."}
         {" "}Telefon nömrəniz göstərilmir.
       </p>
