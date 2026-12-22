@@ -1,6 +1,6 @@
 "use client";
 import { useState, useEffect, useRef, useCallback } from "react";
-import AIAssistant from "@/app/ai/page";
+import AIChat from "./AIChat";
 import StatusPanel from "./StatusPanel";
 import { createPortal } from "react-dom";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -315,7 +315,7 @@ export default function ChatApp({ side = false }: { side?: boolean }) {
     // authLoading/active dəyişəndə yenidən qur — chat-shell yalnız auth
     // yüklənəndən sonra render olunur, ona görə ölçmə o vaxt işə düşməlidir.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [authLoading, active]);
+  }, [authLoading, active, aiOpen]);
 
   useEffect(() => {
     if (authLoading) return;
@@ -547,11 +547,12 @@ export default function ChatApp({ side = false }: { side?: boolean }) {
   // Header ümumiyyətlə render olunmasa, hansı ofset olursa-olsun görünə bilməz.
   useEffect(() => {
     const mobile = typeof window !== "undefined" && window.matchMedia("(max-width: 639px)").matches;
-    if (active && mobile) document.body.classList.add("chat-fullscreen");
+    // AI köməkçi də adi söhbət kimi tam ekran açılır.
+    if ((active || aiOpen) && mobile && !side) document.body.classList.add("chat-fullscreen");
     else document.body.classList.remove("chat-fullscreen");
     // Səhifədən çıxanda mütləq təmizlə — əks halda header itmiş qalardı.
     return () => document.body.classList.remove("chat-fullscreen");
-  }, [active]);
+  }, [active, aiOpen, side]);
 
   const openDirect = (u: { id: number; name: string; avatar?: string | null }) =>
     openChat({ type: "direct", id: u.id, name: u.name, avatar: u.avatar, segment: "PERSONAL", key: `${u.id}:PERSONAL` });
@@ -1344,7 +1345,7 @@ export default function ChatApp({ side = false }: { side?: boolean }) {
       {/* Platformada olmayan şəxsdən Rəy istə — o qoşulanda sorğu «Ödənişli»yə düşür */}
       {offerTarget && <OfferModal target={offerTarget} onClose={() => setOfferTarget(null)} />}
 
-      <div ref={attachBox} className={`surface overflow-hidden flex chat-shell ${active ? "chat-active-mobile" : ""}`}>
+      <div ref={attachBox} className={`surface overflow-hidden flex chat-shell ${active || aiOpen ? "chat-active-mobile" : ""}`}>
         {/* Sol panel */}
         {/* Sol panel — masaüstündə daha geniş: söhbət sətrində məhsul adı,
             son mesaj və satıcı adı sığsın deyə 320px azlıq edirdi. */}
@@ -1904,17 +1905,17 @@ export default function ChatApp({ side = false }: { side?: boolean }) {
             </>
           ) : aiOpen ? (
             <>
-              <div className="flex items-center gap-3 px-3 h-14 border-b border-card-border shrink-0">
-                <button onClick={() => setAiOpen(false)} title="Geri" className="sm:hidden w-9 h-9 -ml-1 rounded-lg text-muted hover:bg-input-bg flex items-center justify-center">
+              <div className="flex items-center gap-3 p-3 border-b border-card-border">
+                <button onClick={() => setAiOpen(false)} title="Geri" className="sm:hidden p-1 text-muted hover:text-foreground">
                   <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24"><path d="M15 19l-7-7 7-7" /></svg>
                 </button>
-                <span className="w-10 h-10 rounded-xl brand-gradient text-white flex items-center justify-center text-lg" aria-hidden>✨</span>
-                <div className="min-w-0">
-                  <p className="font-bold text-sm leading-tight">AI köməkçi</p>
-                  <p className="text-xs text-muted">həmişə onlayn</p>
+                <span className="w-9 h-9 rounded-xl brand-gradient text-white flex items-center justify-center text-base shrink-0" aria-hidden>✨</span>
+                <div className="flex-1 min-w-0">
+                  <p className="font-medium text-sm truncate">AI köməkçi</p>
+                  <p className="text-muted text-xs">onlayn</p>
                 </div>
               </div>
-              <div className="flex-1 min-h-0 overflow-y-auto"><AIAssistant /></div>
+              <AIChat embedded />
             </>
           ) : (
             // Söhbət seçilməyib — boş ekran əvəzinə izahlı vəziyyət.
