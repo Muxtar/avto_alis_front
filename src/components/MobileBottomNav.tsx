@@ -6,7 +6,7 @@ import { useLanguage } from "@/lib/LanguageContext";
 
 /**
  * Bottom navigation bar shown only on mobile (< md):
- * Söhbətlər (ana səhifə) · Sorğu · Bazar · AI · Profil.
+ * Sorğu · Bazar · [Söhbətlər — mərkəzdə, böyük] · AI · Profil.
  *  - «Elan əlavə et» burada yoxdur: Bazara aiddir, Bazar zolağındadır (Navbar).
  *  - AI çatda adi söhbət kimi açılır (/?chat=ai).
  * Hidden on desktop (md+) so the existing top navbar remains primary.
@@ -38,7 +38,7 @@ export default function MobileBottomNav() {
     </svg>
   );
   const MsgIcon = (
-    <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+    <svg className="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.6} d="M2.25 12.76c0 1.6 1.123 2.994 2.707 3.227 1.087.16 2.185.283 3.293.369V21l4.076-4.076a1.526 1.526 0 011.037-.443 48.282 48.282 0 005.68-.494c1.584-.233 2.707-1.626 2.707-3.228V6.741c0-1.602-1.123-2.995-2.707-3.228A48.394 48.394 0 0012 3c-2.392 0-4.744.175-7.043.513C3.373 3.746 2.25 5.14 2.25 6.741v6.018z" />
     </svg>
   );
@@ -62,19 +62,6 @@ export default function MobileBottomNav() {
   return (
     <>
       <nav className="bottom-nav md:hidden" aria-label="bottom-nav">
-        {/* Söhbətlər — ana səhifə */}
-        <Link href={isLoggedIn ? "/" : "/giris"} className={chat ? "active" : ""} onClick={() => window.dispatchEvent(new CustomEvent("chat-open", { detail: "list" }))}>
-          <span className="relative">
-            {MsgIcon}
-            {isLoggedIn && unreadMessages > 0 && (
-              <span className="absolute -top-1.5 -right-2 min-w-[16px] h-4 px-1 bg-red-500 rounded-full flex items-center justify-center text-white text-[9px] font-bold">
-                {unreadMessages > 99 ? "99+" : unreadMessages}
-              </span>
-            )}
-          </span>
-          <span>Söhbətlər</span>
-        </Link>
-
         <Link href="/sorgu" className={isActive("/sorgu") ? "active" : ""}>
           <span className="relative">{SearchIcon}</span>
           <span>Sorğu</span>
@@ -83,6 +70,19 @@ export default function MobileBottomNav() {
         <Link href="/elanlar" className={bazar ? "active" : ""}>
           <span className="relative">{BagIcon}</span>
           <span>Bazar</span>
+        </Link>
+
+        {/* Söhbətlər — ana səhifə: mərkəzdə, böyük dairəvi düymə */}
+        <Link href={isLoggedIn ? "/" : "/giris"} className={`center ${chat ? "active" : ""}`} onClick={() => window.dispatchEvent(new CustomEvent("chat-open", { detail: "list" }))}>
+          <span className="relative center-btn">
+            {MsgIcon}
+            {isLoggedIn && unreadMessages > 0 && (
+              <span className="absolute -top-1.5 -right-2 min-w-[16px] h-4 px-1 bg-red-500 rounded-full flex items-center justify-center text-white text-[9px] font-bold">
+                {unreadMessages > 99 ? "99+" : unreadMessages}
+              </span>
+            )}
+          </span>
+          <span>Söhbətlər</span>
         </Link>
 
         <Link href={isLoggedIn ? "/?chat=ai" : "/giris"} aria-label={t("aiChatNav") || "AI Söhbət"} onClick={() => window.dispatchEvent(new CustomEvent("chat-open", { detail: "ai" }))}>

@@ -365,7 +365,7 @@ export default function Navbar() {
 
       {/* ── Əsas başlıq (Amazon üslubu — tünd) ──
           z-30: Kataloq menyusu alt naviqasiya sətrinin (z-20) ÜSTÜNDƏ açılsın. */}
-      <div className={`relative z-30 text-white ${isLoggedIn ? "xl:hidden" : ""}`}>
+      <div className={`relative z-30 text-white ${isLoggedIn ? "hidden md:block xl:hidden" : ""}`}>
         <div className="page-wrap">
           {/* Telefonda iki sətir (flex-wrap): üstdə logo/kataloq/ikonlar,
               altda tam enli axtarış (order-last + basis-full). Masaüstündə

@@ -3,6 +3,7 @@ import { useState, useEffect, useRef, useCallback } from "react";
 import AIChat from "./AIChat";
 import StatusPanel from "./StatusPanel";
 import ProfilePanel from "./ProfilePanel";
+import NotificationBell from "@/components/NotificationBell";
 import { createPortal } from "react-dom";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
@@ -1356,7 +1357,8 @@ export default function ChatApp({ side = false }: { side?: boolean }) {
           <div className={`px-2 pb-2 pt-1 border-b border-card-border ${searchFill ? "flex-1 min-h-0 flex flex-col" : ""}`}>
             {/* ── ƏSAS BÖLMƏLƏR: Söhbətlər / Zənglər (WhatsApp üslubu) ── */}
             {(
-              <div className="chat-sections" role="tablist" aria-label="Çat bölmələri">
+              <div className="flex items-end gap-1">
+              <div className="chat-sections flex-1 min-w-0" role="tablist" aria-label="Çat bölmələri">
                 <button onClick={() => { if (sideTab === "calls") markCallsSeen(); setSideTab("chats"); }} role="tab" aria-selected={sideTab === "chats"}
                   className={`chat-section ${sideTab === "chats" ? "is-active" : ""}`}>
                   <Ico.Chat className="w-[18px] h-[18px]" />Söhbətlər
@@ -1376,6 +1378,9 @@ export default function ChatApp({ side = false }: { side?: boolean }) {
                   className={`chat-section ${sideTab === "contacts" ? "is-active" : ""}`}>
                   <Ico.Users className="w-[18px] h-[18px]" />Kontaktlar
                 </button>
+              </div>
+              {/* Telefonda yuxarı başlıq yoxdur — bildirişlər buradadır. */}
+              {!side && <span className="md:hidden shrink-0 pb-0.5"><NotificationBell light /></span>}
               </div>
             )}
             {sideTab === "calls" && (

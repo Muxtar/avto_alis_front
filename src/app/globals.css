@@ -592,6 +592,20 @@ a:focus-visible {
   background: var(--brand-soft);
 }
 
+/* Mərkəzdəki əsas düymə (Söhbətlər) — böyük, dairəvi, zolaqdan bir az yuxarı çıxır. */
+.bottom-nav a.center,
+.bottom-nav a.center.active { background: transparent; color: var(--foreground); font-weight: 700; }
+.bottom-nav a.center .center-btn {
+  display: flex; align-items: center; justify-content: center;
+  width: 3.25rem; height: 3.25rem; margin-top: -1.35rem;
+  border-radius: 9999px; color: #fff;
+  background: linear-gradient(135deg, var(--brand-from), var(--brand-to));
+  box-shadow: 0 0 0 4px var(--card), 0 8px 18px -6px color-mix(in srgb, var(--brand-to) 60%, transparent);
+  transition: transform 0.15s;
+}
+.bottom-nav a.center:active .center-btn { transform: scale(0.94); }
+.bottom-nav a.center.active { color: var(--brand-from); }
+
 /* Touch-target sizing helpers (44px iOS minimum) */
 .touch-target {
   min-width: 44px;

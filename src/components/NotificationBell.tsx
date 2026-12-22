@@ -18,7 +18,8 @@ interface Notification {
 }
 
 /** `rail` — sol menyu zolağında: düymə açıq fonda, panel zolağın sağında açılır. */
-export default function NotificationBell({ rail = false }: { rail?: boolean } = {}) {
+/** `light` — telefonda çat siyahısının başında: kiçik, açıq fonda düymə; panel adi dar ekran qaydası ilə açılır. */
+export default function NotificationBell({ rail = false, light = false }: { rail?: boolean; light?: boolean } = {}) {
   const { token, isLoggedIn } = useAuth();
   const { t } = useLanguage();
   const [open, setOpen] = useState(false);
@@ -152,8 +153,8 @@ export default function NotificationBell({ rail = false }: { rail?: boolean } = 
       <button
         ref={btnRef}
         onClick={openBell}
-        className={rail
-          ? `relative flex items-center justify-center w-14 h-11 rounded-xl transition ${open ? "bg-[var(--brand-soft)] text-[var(--brand-to)]" : "text-muted hover:text-foreground hover:bg-input-bg"}`
+        className={rail || light
+          ? `relative flex items-center justify-center ${light ? "w-10 h-10" : "w-14 h-11"} rounded-xl transition ${open ? "bg-[var(--brand-soft)] text-[var(--brand-to)]" : "text-muted hover:text-foreground hover:bg-input-bg"}`
           : `nav-icon ${open ? "is-on" : ""} relative flex items-center justify-center w-11 h-11`}
         title={t('notifications')}
       >
