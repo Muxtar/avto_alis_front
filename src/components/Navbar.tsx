@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useLanguage } from "@/lib/LanguageContext";
 import { useTheme } from "@/lib/ThemeContext";
+import { useWideShell } from "@/components/chat/useWideShell";
 import { useAuth } from "@/lib/AuthContext";
 import { useCart } from "@/lib/CartContext";
 import { Locale } from "@/lib/translations";
@@ -73,6 +74,8 @@ export default function Navbar() {
   const pathname = usePathname() || "";
   const bazar = BAZAR_PATHS.some((p) => pathname === p || pathname.startsWith(`${p}/`));
   const section = bazar ? "bazar" : pathname === "/" || pathname.startsWith("/messages") ? "messages" : pathname.startsWith("/sorgu") ? "sorgu" : "";
+  // Geniş ekranda Bazar zolağı sağ pəncərənin başlığıdır — söhbət başlığı kimi açıq fonda.
+  const inpane = useWideShell();
   const [addOpen, setAddOpen] = useState(false);   // Bazar zolağında «Elan yerləşdir» menyusu
   const [langOpen, setLangOpen] = useState(false);
   const [mobLangOpen, setMobLangOpen] = useState(false);
@@ -349,7 +352,7 @@ export default function Navbar() {
        BURAYA QOYULMAMALIDIR — onlar `position: fixed` uşaqlar (kataloq flyout-u,
        overlay) üçün containing block yaradır və menyunu sındırır. */
     <header
-      className="nav-modern sticky top-0 z-50 isolate shadow-lg"
+      className={`nav-modern sticky top-0 z-50 isolate shadow-lg ${inpane ? "nav-inpane" : ""}`}
       style={{
         // QEYD: burada `will-change` / `transform` YOXDUR və olmamalıdır.
         // Məcburi qat promosyonu sticky-ni kompozitora verir; rasterı gecikəndə
@@ -694,6 +697,17 @@ export default function Navbar() {
       <div className="nav-sub relative z-10 text-white">
         <div className="page-wrap">
           <div className="flex flex-wrap sm:flex-nowrap items-center gap-x-2 gap-y-2 sm:gap-4 py-2">
+            {inpane && (
+              <div className="flex items-center gap-2.5 shrink-0 pr-1">
+                <span className="w-10 h-10 rounded-xl brand-gradient text-white flex items-center justify-center" aria-hidden>
+                  <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24"><path d="M6 8h12l1 12H5L6 8Zm3 0V6a3 3 0 0 1 6 0v2" /></svg>
+                </span>
+                <div className="leading-tight">
+                  <p className="font-bold text-sm">Bazar</p>
+                  <p className="text-xs text-muted">elanlar və alış-veriş</p>
+                </div>
+              </div>
+            )}
             {/* Kataloq — kateqoriya menyusu (telefonda da görünür, kompakt) */}
             <div ref={catRef} className="relative shrink-0">
               {/* Amazon üslubu: şəffaf, ağ mətnli — açılanda vurğu rəngi ilə işıqlanır */}
@@ -904,7 +918,7 @@ export default function Navbar() {
                     </span>
                   )}
                 </span>
-                <span className="text-[13px] font-semibold hidden xl:inline">{t("favorites")}</span>
+                <span className={`text-[13px] font-semibold hidden ${inpane ? "" : "xl:inline"}`}>{t("favorites")}</span>
               </Link>
               {isLoggedIn && (
                 <Link href="/cart" className="nav-icon relative flex items-center gap-1.5 h-11 px-1.5" title={t("cart")}>
@@ -912,7 +926,7 @@ export default function Navbar() {
                     <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M2.25 3h1.386c.51 0 .955.343 1.087.835l.383 1.437M7.5 14.25a3 3 0 00-3 3h15.75m-12.75-3h11.218c1.121-2.3 2.1-4.684 2.924-7.138a60.114 60.114 0 00-16.536-1.84M7.5 14.25L5.106 5.272M6 20.25a.75.75 0 11-1.5 0 .75.75 0 011.5 0zm12.75 0a.75.75 0 11-1.5 0 .75.75 0 011.5 0z" /></svg>
                     <span className="absolute -top-1.5 left-1/2 -translate-x-1/2 min-w-[18px] h-[18px] px-1 text-white text-[11px] font-extrabold rounded-full flex items-center justify-center" style={{ background: PINK }}>{cartCount}</span>
                   </span>
-                  <span className="text-[13px] font-bold hidden sm:inline">{t("cart")}</span>
+                  <span className={`text-[13px] font-bold hidden ${inpane ? "" : "sm:inline"}`}>{t("cart")}</span>
                 </Link>
               )}
               {/* Elan yerləşdir — Bazara aiddir (əvvəl telefonda aşağı paneldə «+» idi) */}
@@ -920,7 +934,7 @@ export default function Navbar() {
                 <button type="button" onClick={() => setAddOpen((v) => !v)} aria-expanded={addOpen} title="Elan yerləşdir"
                   className="nav-glass h-10 px-2.5 sm:px-3.5 rounded-xl inline-flex items-center gap-1.5 text-sm font-bold text-white">
                   <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" /></svg>
-                  <span className="hidden lg:inline">Elan yerləşdir</span>
+                  <span className={`hidden ${inpane ? "" : "lg:inline"}`}>Elan yerləşdir</span>
                 </button>
                 {addOpen && (
                   <>

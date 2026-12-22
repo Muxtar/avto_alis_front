@@ -132,13 +132,6 @@ export default function ChatPeopleSearch({
           ) : null}
         </div>
       </div>
-      {!q.trim() && (
-        <p className="mt-2 px-1 text-[11px] text-muted leading-snug">
-          Ad və ya ixtisas yazın (məs. «Elvin» və ya «santexnik») — əvvəl söhbətlərinizdə,
-          sonra <span className="font-semibold text-foreground/80">saytdakı ixtisas sahiblərində</span>,
-          sonra <span className="font-semibold text-foreground/80">Instagram · Facebook · X · LinkedIn</span> hesablarında axtarılır.
-        </p>
-      )}
 
       {q.trim() && (
         <>

@@ -1342,13 +1342,7 @@ export default function ChatApp({ side = false }: { side?: boolean }) {
                 Əvvəl burada "Mesajlar / Kontaktlar" adlı iki tab vardı; söz
                 yerinə "+" düyməsi qoyuldu, kontaktlar həmin menyudan açılır. */}
             <div className="flex items-center gap-2 px-1 py-1">
-              {sideTab === "contacts" && (
-                <button onClick={() => setSideTab("chats")} title="Geri"
-                  className="w-8 h-8 -ml-1 rounded-lg text-muted hover:text-foreground hover:bg-input-bg flex items-center justify-center">
-                  <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24"><path d="M15 18 9 12l6-6" /></svg>
-                </button>
-              )}
-              <p className="font-bold text-base flex-1 truncate">{sideTab === "contacts" ? "Kontaktlar" : sideTab === "calls" ? "Zənglər" : t("messages")}</p>
+              <p className="font-extrabold text-xl tracking-tight flex-1 truncate">{sideTab === "contacts" ? "Kontaktlar" : sideTab === "calls" ? "Zənglər" : "Söhbətlər"}</p>
               <div className="relative">
                 <button onClick={() => setNewMenuOpen((v) => !v)} title="Yeni"
                   aria-expanded={newMenuOpen}
@@ -1379,17 +1373,21 @@ export default function ChatApp({ side = false }: { side?: boolean }) {
               </div>
             </div>
             {/* ── ƏSAS BÖLMƏLƏR: Söhbətlər / Zənglər (WhatsApp üslubu) ── */}
-            {sideTab !== "contacts" && (
-              <div className="seg-tabs mt-1" role="tablist" aria-label="Chat bölmələri">
+            {(
+              <div className="chat-sections mt-1" role="tablist" aria-label="Çat bölmələri">
                 <button onClick={() => { if (sideTab === "calls") markCallsSeen(); setSideTab("chats"); }} role="tab" aria-selected={sideTab === "chats"}
-                  className={`seg-tab ${sideTab === "chats" ? "is-active" : ""}`}>
-                  <Ico.Chat className="w-3.5 h-3.5" />Söhbətlər
+                  className={`chat-section ${sideTab === "chats" ? "is-active" : ""}`}>
+                  <Ico.Chat className="w-[18px] h-[18px]" />Söhbətlər
                   {segUnread("FREE") + segUnread("PAID") > 0 && sideTab !== "chats" && <span className="seg-badge">{Math.min(99, segUnread("FREE") + segUnread("PAID"))}</span>}
                 </button>
                 <button onClick={() => { setSideTab("calls"); markCallsSeen(); fetchCalls(); }} role="tab" aria-selected={sideTab === "calls"}
-                  className={`seg-tab ${sideTab === "calls" ? "is-active" : ""}`}>
-                  <Ico.Phone className="w-3.5 h-3.5" />Zənglər
+                  className={`chat-section ${sideTab === "calls" ? "is-active" : ""}`}>
+                  <Ico.Phone className="w-[18px] h-[18px]" />Zənglər
                   {newMissed > 0 && sideTab !== "calls" && <span className="seg-badge">{newMissed > 99 ? "99+" : newMissed}</span>}
+                </button>
+                <button onClick={() => { if (sideTab === "calls") markCallsSeen(); setSideTab("contacts"); }} role="tab" aria-selected={sideTab === "contacts"}
+                  className={`chat-section ${sideTab === "contacts" ? "is-active" : ""}`}>
+                  <Ico.Users className="w-[18px] h-[18px]" />Kontaktlar
                 </button>
               </div>
             )}
@@ -1437,16 +1435,14 @@ export default function ChatApp({ side = false }: { side?: boolean }) {
                     Eyni şəxs həm dost, həm müştəri ola bilər. Məhsul və ya
                     biznes obyekti üzərindən gələn yazışma ayrı sətirdə durur ki,
                     satış mesajı şəxsi söhbətlə qarışmasın. */}
-                {!searchFill && <div className="seg-tabs mt-2.5" role="tablist" aria-label="Söhbət bölmələri">
+                {!searchFill && <div className="flex items-center gap-1.5 mt-2.5 px-1" role="tablist" aria-label="Söhbət növü">
                   {([
-                    { k: "FREE" as const, label: "Ödənişsiz", icon: <Ico.Chat className="w-3.5 h-3.5" />, n: segUnread("FREE") },
-                    { k: "PAID" as const, label: "Ödənişli", icon: <span className="text-[13px] leading-none">🗣️</span>, n: segUnread("PAID") },
+                    { k: "FREE" as const, label: "Ödənişsiz", n: segUnread("FREE") },
+                    { k: "PAID" as const, label: "Ödənişli", n: segUnread("PAID") },
                   ]).map((s) => (
-                    <button key={s.k} onClick={() => setSegTab(s.k)}
-                      role="tab" aria-selected={segTab === s.k}
-                      className={`seg-tab ${segTab === s.k ? "is-active" : ""}`}>
-                      {s.icon}{s.label}
-                      {s.n > 0 && <span className="seg-badge">{s.n > 99 ? "99+" : s.n}</span>}
+                    <button key={s.k} onClick={() => setSegTab(s.k)} role="tab" aria-selected={segTab === s.k}
+                      className={`px-3 py-1 rounded-full text-xs font-semibold border transition-colors ${segTab === s.k ? "bg-[var(--brand-soft)] text-[var(--brand-to)] border-transparent" : "border-card-border text-muted hover:text-foreground"}`}>
+                      {s.label}{s.n > 0 ? ` · ${s.n > 99 ? "99+" : s.n}` : ""}
                     </button>
                   ))}
                 </div>}

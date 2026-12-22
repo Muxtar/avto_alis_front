@@ -1227,6 +1227,43 @@ a[class*="btn-"]:not([class*="rounded-full"]),
 button.nav-glass { border-radius: 12px; }
 .nav-search button { border-radius: 12px; }
 
+/* ── PƏNCƏRƏ BAŞLIĞI (geniş ekran) ──
+   Bazar zolağı sağ pəncərənin başlığıdır: çatda açıq söhbətin başlığı kimi açıq fonda,
+   tünd sayt başlığı kimi yox. */
+.nav-modern.nav-inpane {
+  background: var(--card); background-image: none;
+  box-shadow: none; border-bottom: 1px solid var(--card-border);
+}
+.nav-modern.nav-inpane::after { display: none; }
+.nav-modern.nav-inpane .nav-sub { background: transparent; border-top: 0; color: var(--foreground); }
+.nav-modern.nav-inpane .page-wrap { max-width: none; padding-inline: 1rem; }
+.nav-modern.nav-inpane .nav-glass:not(.is-on) {
+  color: var(--foreground); background: var(--input-bg);
+  box-shadow: inset 0 0 0 1px var(--card-border);
+}
+.nav-modern.nav-inpane .nav-glass:not(.is-on):hover { background: var(--brand-soft); color: var(--brand-to); }
+.nav-modern.nav-inpane .nav-icon { color: var(--foreground); }
+.nav-modern.nav-inpane .nav-icon:hover { color: var(--brand-to); }
+.nav-modern.nav-inpane .nav-search { box-shadow: inset 0 0 0 1px var(--card-border); }
+.nav-modern.nav-inpane .nav-search:focus-within { box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand-to) 30%, transparent), inset 0 0 0 1px var(--brand-to); }
+.nav-modern.nav-inpane .nav-pill { color: var(--muted); }
+.nav-modern.nav-inpane .nav-pill:hover { background: var(--input-bg); color: var(--foreground); }
+
+/* ── ÇAT: əsas bölmələr (Söhbətlər · Zənglər · Kontaktlar) — altı xətli tablar ── */
+.chat-sections { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; border-bottom: 1px solid var(--card-border); }
+.chat-section {
+  position: relative; display: flex; flex-direction: column; align-items: center; gap: 3px;
+  padding: 8px 4px 9px; font-size: 12px; font-weight: 600; color: var(--muted);
+  border-radius: 10px 10px 0 0 !important; transition: color .15s ease, background-color .15s ease;
+}
+.chat-section:hover { color: var(--foreground); background: var(--input-bg); }
+.chat-section.is-active { color: var(--brand-to); }
+.chat-section.is-active::after {
+  content: ""; position: absolute; left: 14%; right: 14%; bottom: -1px; height: 3px; border-radius: 3px 3px 0 0;
+  background: linear-gradient(90deg, var(--brand-from), var(--brand-to));
+}
+.chat-section .seg-badge { top: 2px; right: 18%; }
+
 /* ── HEADER AÇILAN MENYULARI (profil + bildiriş) — kimlik kartı dili ── */
 .umenu {
   background: var(--card);
