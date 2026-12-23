@@ -18,6 +18,7 @@ import { CATEGORIES, slugify } from "@/lib/categories";
 import CategoryMegaMenu from "@/components/CategoryMegaMenu";
 import ReceiptScanner from "@/components/ReceiptScanner";
 import WebcamCapture from "@/components/WebcamCapture";
+import { GROUPS } from "@/components/shell/AppSidebar";
 
 const languages: { code: Locale; label: string; flag: string }[] = [
   { code: "az", label: "AZ", flag: "🇦🇿" },
@@ -59,6 +60,7 @@ function addRecentSearch(q: string) {
 }
 
 // Vahid brend rəngi (globals.css orange-* remap ilə eyni — logo mavisi (#2f6bff)).
+const BAZAR_MENU = GROUPS.find((g) => g.title === "Bazar")?.items ?? [];
 const PINK = "#4348f8";           // əsas vurğu (istifadəçi seçimi)
 
 const BAZAR_PATHS = ["/elanlar", "/marketplace", "/cart", "/favorites", "/locations", "/object", "/p", "/orders", "/offers", "/iadeler", "/account", "/shared", "/g"];
@@ -76,6 +78,7 @@ export default function Navbar() {
   const section = bazar ? "bazar" : pathname === "/" || pathname.startsWith("/messages") ? "messages" : pathname.startsWith("/sorgu") ? "sorgu" : "";
   // Geniş ekranda Bazar zolağı sağ pəncərənin başlığıdır — söhbət başlığı kimi açıq fonda.
   const inpane = useWideShell();
+  const [bazarMenu, setBazarMenu] = useState(false); // Bazar zolağında profil ikonunun menyusu
   const [addOpen, setAddOpen] = useState(false);   // Bazar zolağında «Elan yerləşdir» menyusu
   const [langOpen, setLangOpen] = useState(false);
   const [mobLangOpen, setMobLangOpen] = useState(false);
@@ -956,6 +959,35 @@ export default function Navbar() {
                   </>
                 )}
               </div>
+              {/* Bazar menyusu — profil ikonunda: alış, satış, elan, səbət və s. Profilə keçmədən buradan açılır. */}
+              {isLoggedIn && (
+                <div className="relative">
+                  <button type="button" onClick={() => setBazarMenu((v) => !v)} aria-expanded={bazarMenu} aria-haspopup="menu" title="Bazar menyusu"
+                    className="nav-icon flex items-center justify-center h-11 w-11 rounded-full">
+                    <span className="w-9 h-9 rounded-full flex items-center justify-center text-white text-sm font-bold" style={{ background: PINK }}>
+                      {(user?.name || "").trim().slice(0, 1).toUpperCase() || (
+                        <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24" aria-hidden><path d="M16 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0ZM5 21a7 7 0 0 1 14 0" /></svg>
+                      )}
+                    </span>
+                  </button>
+                  {bazarMenu && (
+                    <>
+                      <div className="fixed inset-0 z-40" onClick={() => setBazarMenu(false)} />
+                      <div role="menu" className="absolute right-0 mt-2 w-60 max-h-[70vh] overflow-y-auto bg-card text-foreground border border-card-border rounded-2xl shadow-2xl z-50 py-1.5">
+                        <p className="px-4 pt-2 pb-1.5 text-[11px] font-bold uppercase tracking-wide text-muted">Bazar</p>
+                        {BAZAR_MENU.map((x) => (
+                          <Link key={x.href} href={x.href} role="menuitem" onClick={() => setBazarMenu(false)}
+                            className="flex items-center justify-between px-4 py-2.5 text-sm font-medium hover:bg-input-bg">
+                            <span>{x.label}</span>
+                            {x.href === "/cart" && cartCount > 0 && <span className="min-w-[20px] h-5 px-1.5 rounded-full text-white text-[11px] font-bold inline-flex items-center justify-center" style={{ background: PINK }}>{cartCount}</span>}
+                            {x.href === "/favorites" && favCount > 0 && <span className="min-w-[20px] h-5 px-1.5 rounded-full text-white text-[11px] font-bold inline-flex items-center justify-center" style={{ background: PINK }}>{favCount > 99 ? "99+" : favCount}</span>}
+                          </Link>
+                        ))}
+                      </div>
+                    </>
+                  )}
+                </div>
+              )}
             </div>
           </div>
           {/* Yalnız Bazarın ana səhifəsindən KƏNARDA: orada eyni keçidlər səhifənin öz alət panelindədir. */}
