@@ -26,8 +26,8 @@
   /* Məhsul kartı / detal səhifəsi — yumşaq lavanda tonlar */
   --tile-from: #eef0ff;
   --tile-to: #e2e6ff;
-  --cta-from: #2563eb;
-  --cta-to: #22b8cf;
+  --cta-from: #6366f1;
+  --cta-to: #4f46e5;
   /* Başlıq tonları — həm header, həm kateqoriya paneli eyni rəngi işlədir */
   --nav-dark: #111a2e;
   --nav-dark2: #1b2540;
@@ -58,8 +58,8 @@
   /* Qaranlıq temada lavanda əvəzinə dərin indiqo tonlar */
   --tile-from: rgba(99, 102, 241, 0.14);
   --tile-to: rgba(79, 70, 229, 0.08);
-  --cta-from: #3b82f6;
-  --cta-to: #22b8cf;
+  --cta-from: #818cf8;
+  --cta-to: #6366f1;
   /* Qaranlıq temada başlıq tonu bir az daha dərin */
   --nav-dark: #0d1424;
   --nav-dark2: #16203a;
@@ -81,24 +81,24 @@
   --color-muted-foreground: var(--muted-foreground);
 }
 
-/* Brend rəngi — bütün sayt üzrə vahid (rose-magenta).
-   "orange-*" Tailwind utiliti qlobal olaraq bu çəhrayı ailəyə remap edilir,
+/* Brend rəngi — bütün sayt üzrə vahid (indiqo, --brand-from / --brand-to ilə EYNİ ailə).
+   "orange-*" Tailwind utiliti qlobal olaraq bu indiqo ailəsinə remap edilir,
    beləcə bütün səhifələrdəki vurğu rəngi tək yerdən idarə olunur. */
 @theme {
   /* Dar telefonlarda (≥400px) mətn/etiket göstərmək üçün əlavə breakpoint.
      Bundan kiçik ekranlarda yalnız ikon qalır. */
   --breakpoint-xs: 400px;
-  --color-orange-50: #eef3ff;
-  --color-orange-100: #dbe5ff;
-  --color-orange-200: #bccfff;
-  --color-orange-300: #93b0ff;
-  --color-orange-400: #5e8bff;
-  --color-orange-500: #2f6bff;
-  --color-orange-600: #2056e6;
-  --color-orange-700: #1a45bf;
-  --color-orange-800: #173a9c;
-  --color-orange-900: #16357d;
-  --color-orange-950: #0f2150;
+  --color-orange-50: #eef2ff;
+  --color-orange-100: #e0e7ff;
+  --color-orange-200: #c7d2fe;
+  --color-orange-300: #a5b4fc;
+  --color-orange-400: #818cf8;
+  --color-orange-500: #6366f1;
+  --color-orange-600: #4f46e5;
+  --color-orange-700: #4338ca;
+  --color-orange-800: #3730a3;
+  --color-orange-900: #312e81;
+  --color-orange-950: #1e1b4b;
 }
 
 * {
@@ -142,19 +142,19 @@ body::before {
 
 .dark body::before {
   background-image:
-    radial-gradient(at 20% 0%, rgba(47, 107, 255, 0.07) 0px, transparent 50%),
+    radial-gradient(at 20% 0%, rgba(79, 70, 229, 0.07) 0px, transparent 50%),
     radial-gradient(at 80% 100%, rgba(99, 102, 241, 0.05) 0px, transparent 55%);
 }
 
 .light body::before {
   background-image:
-    radial-gradient(at 20% 0%, rgba(47, 107, 255, 0.05) 0px, transparent 50%),
+    radial-gradient(at 20% 0%, rgba(79, 70, 229, 0.05) 0px, transparent 50%),
     radial-gradient(at 80% 100%, rgba(99, 102, 241, 0.04) 0px, transparent 55%);
 }
 
 /* Selection */
 ::selection {
-  background: rgba(47, 107, 255, 0.25);
+  background: rgba(79, 70, 229, 0.25);
   color: inherit;
 }
 
@@ -267,13 +267,13 @@ body::before {
 }
 .card-hover:hover {
   transform: translateY(-2px);
-  border-color: rgba(47, 107, 255, 0.4);
+  border-color: rgba(79, 70, 229, 0.4);
 }
 .dark .card-hover:hover {
-  box-shadow: 0 12px 32px -12px rgba(47, 107, 255, 0.18), 0 4px 12px -4px rgba(0, 0, 0, 0.4);
+  box-shadow: 0 12px 32px -12px rgba(79, 70, 229, 0.18), 0 4px 12px -4px rgba(0, 0, 0, 0.4);
 }
 .light .card-hover:hover {
-  box-shadow: 0 12px 28px -10px rgba(47, 107, 255, 0.18), 0 4px 12px -4px rgba(15, 23, 42, 0.08);
+  box-shadow: 0 12px 28px -10px rgba(79, 70, 229, 0.18), 0 4px 12px -4px rgba(15, 23, 42, 0.08);
 }
 
 /* Primary CTA button */
@@ -283,13 +283,13 @@ body::before {
   font-weight: 600;
   border-radius: 0.75rem;
   padding: 0.75rem 1.25rem;
-  box-shadow: 0 6px 18px -8px rgba(47, 107, 255, 0.55);
+  box-shadow: 0 6px 18px -8px rgba(79, 70, 229, 0.55);
   transition: transform 0.15s ease, box-shadow 0.2s ease, filter 0.15s ease;
 }
 .btn-primary:hover {
   transform: translateY(-1px);
   filter: brightness(1.05);
-  box-shadow: 0 10px 22px -8px rgba(47, 107, 255, 0.65);
+  box-shadow: 0 10px 22px -8px rgba(79, 70, 229, 0.65);
 }
 .btn-primary:active {
   transform: translateY(0);
@@ -446,7 +446,7 @@ a:focus-visible {
   inset: 0;
   z-index: -1;
   background:
-    radial-gradient(60% 60% at 80% 0%, rgba(47, 107, 255, 0.12), transparent 65%),
+    radial-gradient(60% 60% at 80% 0%, rgba(79, 70, 229, 0.12), transparent 65%),
     radial-gradient(50% 50% at 0% 100%, rgba(99, 102, 241, 0.10), transparent 60%);
   pointer-events: none;
 }
@@ -475,9 +475,9 @@ a:focus-visible {
     height: calc(100dvh - var(--chat-top, 96px) - 12px);
   }
 }
-/* Geniş ekran (sol menyu zolağı ilə): çat ayrıca "kart" deyil — pəncərənin özüdür.
+/* Planşet və geniş ekran (sol menyu zolağı ilə): çat ayrıca "kart" deyil — pəncərənin özüdür.
    Kənar boşluq, çərçivə, kölgə və dəyirmi künc yoxdur; sağ hissə ekranı tam tutur. */
-@media (min-width: 1280px) {
+@media (min-width: 768px) {
   .chat-root { padding: 0 !important; }
   .chat-root > .chat-shell {
     height: 100dvh;
@@ -822,12 +822,12 @@ a, button {
    ============================================================ */
 :root,
 .light {
-  --primary: #2f6bff;
+  --primary: #4f46e5;
   --primary-foreground: #ffffff;
   --secondary: #f1f5f9;
   --secondary-foreground: #0f172a;
   --accent: #eef3ff;
-  --accent-foreground: #2056e6;
+  --accent-foreground: #4338ca;
   --destructive: #ef4444;
   --destructive-foreground: #ffffff;
   --popover: #ffffff;
@@ -837,7 +837,7 @@ a, button {
   --radius: 0.75rem;
 }
 .dark {
-  --primary: #5e8bff;
+  --primary: #818cf8;
   --primary-foreground: #0b1120;
   --secondary: rgba(30, 41, 59, 0.55);
   --secondary-foreground: #e6ecf5;
@@ -910,10 +910,12 @@ a[class*="btn-"]:not([class*="rounded-full"]),
   margin-inline: auto;
   padding-inline: 16px;
 }
-@media (min-width: 768px)  { .page-wrap { max-width: 704px;  padding-inline: 0; } }
-@media (min-width: 1024px) { .page-wrap { max-width: 960px; } }
-@media (min-width: 1280px) { .page-wrap { max-width: 1200px; } }
-@media (min-width: 1366px) { .page-wrap { max-width: 1280px; } }
+/* Kənar boşluq (16px) HƏMİŞƏ qalır: səhifə sol zolaq / çat siyahısının yanındakı dar sütunda açılanda
+   məzmun kənara yapışmasın. Maks. enlər 32px artırılıb ki, məzmunun öz eni əvvəlki kimi qalsın. */
+@media (min-width: 768px)  { .page-wrap { max-width: 736px; } }
+@media (min-width: 1024px) { .page-wrap { max-width: 992px; } }
+@media (min-width: 1280px) { .page-wrap { max-width: 1232px; } }
+@media (min-width: 1366px) { .page-wrap { max-width: 1312px; } }
 
 /* ── MƏHSUL ŞƏBƏKƏSİ ───────────────────────────────────────────────────────
    Sayt tam enə keçəndən sonra 3 sütun kartları 600px enində edirdi — çox

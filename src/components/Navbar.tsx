@@ -352,7 +352,9 @@ export default function Navbar() {
        BURAYA QOYULMAMALIDIR — onlar `position: fixed` uşaqlar (kataloq flyout-u,
        overlay) üçün containing block yaradır və menyunu sındırır. */
     <header
-      className={`nav-modern sticky top-0 z-50 isolate shadow-lg ${inpane ? "nav-inpane" : ""}`}
+      // Daxil olmuş istifadəçidə köhnə tünd başlıq YOXDUR (naviqasiya sol zolaqda / alt menyudadır):
+      // yalnız Bazar səhifələrində açıq rəngli Bazar zolağı qalır, başqa səhifələrdə başlıq tam gizlidir.
+      className={`nav-modern sticky top-0 z-50 isolate shadow-lg ${isLoggedIn ? "nav-inpane" : ""} ${isLoggedIn && !bazar ? "hidden" : ""}`}
       style={{
         // QEYD: burada `will-change` / `transform` YOXDUR və olmamalıdır.
         // Məcburi qat promosyonu sticky-ni kompozitora verir; rasterı gecikəndə
@@ -365,7 +367,7 @@ export default function Navbar() {
 
       {/* ── Əsas başlıq (Amazon üslubu — tünd) ──
           z-30: Kataloq menyusu alt naviqasiya sətrinin (z-20) ÜSTÜNDƏ açılsın. */}
-      <div className={`relative z-30 text-white ${isLoggedIn ? "hidden md:block xl:hidden" : ""}`}>
+      <div className={`relative z-30 text-white ${isLoggedIn ? "hidden" : ""}`}>
         <div className="page-wrap">
           {/* Telefonda iki sətir (flex-wrap): üstdə logo/kataloq/ikonlar,
               altda tam enli axtarış (order-last + basis-full). Masaüstündə
@@ -956,7 +958,8 @@ export default function Navbar() {
               </div>
             </div>
           </div>
-          <div className="flex items-center gap-1 -ml-2.5 pb-1.5 text-[13px]">
+          {/* Yalnız Bazarın ana səhifəsindən KƏNARDA: orada eyni keçidlər səhifənin öz alət panelindədir. */}
+          <div className={`flex items-center gap-1 -ml-2.5 pb-1.5 text-[13px] ${pathname === "/elanlar" ? "hidden" : ""}`}>
             <Link href="/locations" className="nav-pill text-white/85">Xəritə üzrə axtarış</Link>
             <Link href="/elanlar?type=GROUP_BUY" className="nav-pill text-white/85">Birgə alış</Link>
           </div>

@@ -40,7 +40,7 @@ interface CompetitorStats {
 }
 
 export default function InquiriesPage() {
-  const { user, token } = useAuth();
+  const { user, token, authLoading } = useAuth();
   const { t } = useLanguage();
   const { toast } = useToast();
   const router = useRouter();
@@ -54,9 +54,11 @@ export default function InquiriesPage() {
   const [agreedOfferId, setAgreedOfferId] = useState<number | null>(null);
 
   useEffect(() => {
-    if (!token) { router.push('/'); return; }
+    // Giriş vəziyyəti yüklənənə qədər gözlə — əks halda daxil olmuş istifadəçi də ana səhifəyə atılırdı.
+    if (authLoading) return;
+    if (!token) { router.push('/giris'); return; }
     fetchData();
-  }, [token, tab]);
+  }, [token, tab, authLoading]);
 
   const fetchData = async () => {
     setLoading(true);

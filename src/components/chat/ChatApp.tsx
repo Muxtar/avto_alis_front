@@ -1164,14 +1164,16 @@ export default function ChatApp({ side = false }: { side?: boolean }) {
     } catch { toast(t('error'), 'error'); }
   };
   // İstifadəçini blokla / blokdan çıxar.
-  const toggleBlock = async () => {
-    if (!active || active.type !== "direct") return;
-    const blocked = blockedIds.has(active.id);
-    if (!blocked && !confirm(`${active.name} adlı istifadəçini bloklamaq istəyirsiniz? Bir-birinizə mesaj göndərə bilməyəcəksiniz.`)) return;
+  // `target` verilməyəndə açıq söhbətin tərəfi; siyahıdakı ox menyusu öz sətrini ötürür.
+  const toggleBlock = async (target?: any) => {
+    const who = target?.type ? target : active;
+    if (!who || who.type !== "direct") return;
+    const blocked = blockedIds.has(who.id);
+    if (!blocked && !confirm(`${who.name} adlı istifadəçini bloklamaq istəyirsiniz? Bir-birinizə mesaj göndərə bilməyəcəksiniz.`)) return;
     try {
-      const res = await fetch(`${API}/me/block/${active.id}`, { method: blocked ? "DELETE" : "POST", headers });
+      const res = await fetch(`${API}/me/block/${who.id}`, { method: blocked ? "DELETE" : "POST", headers });
       if (res.ok) {
-        setBlockedIds((s) => { const n = new Set(s); blocked ? n.delete(active.id) : n.add(active.id); return n; });
+        setBlockedIds((s) => { const n = new Set(s); if (blocked) n.delete(who.id); else n.add(who.id); return n; });
         toast(blocked ? "Blokdan çıxarıldı ✓" : "Bloklandı ✓", "success");
       } else toast(t("error"), "error");
     } catch { toast(t("error"), "error"); }
@@ -1717,7 +1719,7 @@ export default function ChatApp({ side = false }: { side?: boolean }) {
         {rowMenu && createPortal(
           <div className="fixed inset-0 z-[120]" onClick={() => setRowMenu(null)} onContextMenu={(e) => { e.preventDefault(); setRowMenu(null); }}>
             <div role="menu" onClick={(e) => e.stopPropagation()} className="chat-row-menu"
-              style={{ left: Math.max(8, Math.min(rowMenu.x - 208, window.innerWidth - 216)), top: Math.min(rowMenu.y + 6, window.innerHeight - 170) }}>
+              style={{ left: Math.max(8, Math.min(rowMenu.x - 208, window.innerWidth - 216)), top: Math.min(rowMenu.y + 6, window.innerHeight - 200) }}>
               {canArchive(rowMenu.chat) && (
                 <button role="menuitem" onClick={() => { const c = rowMenu.chat; setRowMenu(null); toggleArchive(c); }}>
                   <ArchiveIcon className="w-[18px] h-[18px]" />{isArchived(rowMenu.chat) ? "Arxivdən çıxar" : "Arxivə at"}
@@ -1727,6 +1729,11 @@ export default function ChatApp({ side = false }: { side?: boolean }) {
                 <button role="menuitem" onClick={() => { const c = rowMenu.chat; setRowMenu(null); leaveGroupRow(c); }}>
                   <svg className="w-[18px] h-[18px]" fill="none" stroke="currentColor" strokeWidth={1.8} viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15M12 9l-3 3m0 0l3 3m-3-3h12.75" /></svg>
                   Qrupdan çıx
+                </button>
+              )}
+              {rowMenu.chat.type === "direct" && (
+                <button role="menuitem" onClick={() => { const c = rowMenu.chat; setRowMenu(null); toggleBlock(c); }}>
+                  <Ico.Block className="w-[18px] h-[18px]" />{blockedIds.has(rowMenu.chat.id) ? "Blokdan çıxar" : "Blokla"}
                 </button>
               )}
               <button role="menuitem" className="is-danger" onClick={() => { const c = rowMenu.chat; setRowMenu(null); deleteThread(c); }}>
@@ -1816,7 +1823,7 @@ export default function ChatApp({ side = false }: { side?: boolean }) {
                     <button onClick={() => startCall({ id: active.id, name: active.name, avatar: active.avatar }, "audio")} title="Səsli zəng" className="w-9 h-9 rounded-xl bg-green-500/10 text-green-500 flex items-center justify-center hover:bg-green-500/20 transition-colors"><svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.7} d="M2.25 6.75c0 8.284 6.716 15 15 15h2.25a2.25 2.25 0 002.25-2.25v-1.372c0-.516-.351-.966-.852-1.091l-4.423-1.106c-.44-.11-.902.055-1.173.417l-.97 1.293c-.282.376-.769.542-1.21.38a12.035 12.035 0 01-7.143-7.143c-.162-.441.004-.928.38-1.21l1.293-.97c.363-.271.527-.734.417-1.173L6.963 3.102a1.125 1.125 0 00-1.091-.852H4.5A2.25 2.25 0 002.25 4.5v2.25z" /></svg></button>
                     <button onClick={() => startCall({ id: active.id, name: active.name, avatar: active.avatar }, "video")} title="Görüntülü zəng" className="w-9 h-9 rounded-xl bg-blue-500/10 text-blue-500 flex items-center justify-center hover:bg-blue-500/20 transition-colors"><svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.7} d="M15.75 10.5l4.72-4.72a.75.75 0 011.28.53v11.38a.75.75 0 01-1.28.53l-4.72-4.72M4.5 18.75h9a2.25 2.25 0 002.25-2.25v-9a2.25 2.25 0 00-2.25-2.25h-9A2.25 2.25 0 002.25 7.5v9a2.25 2.25 0 002.25 2.25z" /></svg></button>
                     <button onClick={() => startSelect()} title="Mesajları seç / sil" className="w-9 h-9 rounded-xl bg-input-bg text-muted hover:text-foreground flex items-center justify-center transition-colors"><svg className="w-4.5 h-4.5" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4" /><path d="m8 12 3 3 5-6" /></svg></button>
-                    <button onClick={toggleBlock} title={blockedIds.has(active.id) ? "Blokdan çıxar" : "Blokla"} className={`w-9 h-9 rounded-xl flex items-center justify-center transition-colors ${blockedIds.has(active.id) ? "bg-red-500/20 text-red-500" : "bg-input-bg text-muted hover:text-red-500"}`}><Ico.Block className="w-4.5 h-4.5" /></button>
+                    <button onClick={() => toggleBlock()} title={blockedIds.has(active.id) ? "Blokdan çıxar" : "Blokla"} className={`w-9 h-9 rounded-xl flex items-center justify-center transition-colors ${blockedIds.has(active.id) ? "bg-red-500/20 text-red-500" : "bg-input-bg text-muted hover:text-red-500"}`}><Ico.Block className="w-4.5 h-4.5" /></button>
                     {/* Sağ "Təsvir" panelini aç/bağla — yalnız göstəriləcək məhsul varsa */}
                     {activeListing && (
                       <button onClick={() => setInfoOpenRight((v) => !v)} title="Təsvir"
@@ -2064,7 +2071,7 @@ export default function ChatApp({ side = false }: { side?: boolean }) {
             </div>
 
             <div className="p-4 border-t border-card-border">
-              <button onClick={toggleBlock}
+              <button onClick={() => toggleBlock()}
                 className={`w-full flex items-center justify-center gap-2 py-2.5 rounded-xl text-sm font-semibold transition-colors ${
                   blockedIds.has(active.id) ? "bg-red-500/15 text-red-500" : "text-red-500 hover:bg-red-500/10"}`}>
                 <Ico.Block className="w-4 h-4" />

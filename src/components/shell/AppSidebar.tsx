@@ -76,7 +76,7 @@ export default function AppSidebar() {
   const item = (on: boolean) => `relative flex flex-col items-center gap-0.5 w-14 py-2 rounded-xl text-[10.5px] font-semibold transition ${on ? "bg-[var(--brand-soft)] text-[var(--brand-to)]" : "text-muted hover:text-foreground hover:bg-input-bg"}`;
 
   return (
-    <aside className="hidden xl:flex shrink-0 sticky top-0 self-start h-dvh border-r border-card-border bg-card z-[60]" aria-label="Menyu və söhbətlər">
+    <aside className="hidden md:flex shrink-0 sticky top-0 self-start h-dvh border-r border-card-border bg-card z-[60]" aria-label="Menyu və söhbətlər">
       {/* Menyu zolağı */}
       <nav className="w-[4.5rem] shrink-0 flex flex-col items-center gap-1 py-3 border-r border-card-border" aria-label="Əsas bölmələr">
         <Link href="/" title="tradixai" className="mb-2" onClick={() => { if (chatPage) window.dispatchEvent(new CustomEvent("chat-open", { detail: "list" })); }}>
