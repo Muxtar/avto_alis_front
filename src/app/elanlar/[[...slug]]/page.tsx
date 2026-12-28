@@ -7,6 +7,7 @@ import { useAuth } from "@/lib/AuthContext";
 import { useToast } from "@/components/Toast";
 import ListingCard from "@/components/ListingCard";
 import RecentlyViewed from "@/components/RecentlyViewed";
+import AdStrip from "@/components/AdStrip";
 import AddListingMenu from "@/components/AddListingMenu";
 import ShareButton from "@/components/ShareButton";
 import CategoryIcon, { SubCategoryIcon } from "@/components/CategoryIcon";
@@ -614,6 +615,7 @@ function MarketplacePage() {
             {/* Ana səhifə: əvvəl baxdıqlarınız */}
             {isHome && (
               <>
+                <AdStrip />
                 <RecentlyViewed />
                 {/* Bütün elanların üst başlığı — yalnız ana səhifədə */}
                 <p className="mb-3 px-1 text-base sm:text-lg font-bold text-foreground">Ən son elanlar</p>

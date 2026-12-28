@@ -1669,3 +1669,7 @@ header .nav-lang { width: 2.75rem; padding: 0; }
 .tx .home-search, .tx .home-search:focus { border: 0; box-shadow: none; outline: none; background: transparent; }
 /* Çərçivəsi valideyn xanada olan sahələr — öz fokus halqası təkrarlanmasın. */
 .tx .tx-bare:focus-visible { outline: none; }
+
+/* Reklam zolağı — üfüqi sürüşür, sürüşdürmə zolağı gizlidir. */
+.ad-strip { scrollbar-width: none; }
+.ad-strip::-webkit-scrollbar { display: none; }

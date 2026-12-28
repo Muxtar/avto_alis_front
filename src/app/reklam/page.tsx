@@ -92,7 +92,7 @@ function AdsPageInner() {
   return (
     <div className="modern-page page-frame">
       <PageHero icon="📣" kicker="tradixai · reklam" title="Reklamlarım"
-        subtitle="Elanınızı və ya obyektinizi ana səhifənin karuselində və yan bannerində reklam edin — fərdi satıcı da, sahibkar da."
+        subtitle="Elanınızı və ya obyektinizi Bazarın ana səhifəsində, elanların üstündəki reklam zolağında göstərin — fərdi satıcı da, sahibkar da."
         stats={ads ? [
           { label: "Yayımda", value: active.length, tone: "ok" },
           { label: "Göstərilmə", value: totalViews },
@@ -106,7 +106,7 @@ function AdsPageInner() {
         <div className="wiz-card text-center py-10">
           <div className="w-14 h-14 mx-auto rounded-2xl bg-[var(--brand-soft)] flex items-center justify-center text-2xl mb-2">📣</div>
           <p className="font-semibold">Hələ reklamınız yoxdur</p>
-          <p className="text-xs text-muted mt-1 max-w-sm mx-auto">Məhsulunuz ana səhifədə hər gələn alıcıya görünsün. 3 gündən başlayan paketlər, uzun paketlərdə endirim.</p>
+          <p className="text-xs text-muted mt-1 max-w-sm mx-auto">Məhsulunuz Bazarın ana səhifəsində hər gələn alıcıya görünsün. 3 gündən başlayan paketlər, uzun paketlərdə endirim.</p>
           <button onClick={() => setWizard(true)} className="mt-4 px-5 py-2.5 rounded-xl text-white text-sm font-semibold bg-gradient-to-r from-[var(--brand-from)] to-[var(--brand-to)]">Reklam ver</button>
         </div>
       ) : (
@@ -128,7 +128,7 @@ function AdsPageInner() {
                     <span className={`px-2 py-0.5 rounded-full border text-[11px] font-semibold ${st.cls}`}>{st.label}</span>
                   </div>
                   <p className="text-xs text-muted mt-0.5">
-                    {a.placement === "MAIN" ? "Ana karusel" : "Yan banner"} · {a.days} gün · {a.amount > 0 ? `${formatPrice(a.amount)} AZN` : "Pulsuz"} · {a.sellerKind === "BUSINESS" ? "Sahibkar" : "Fərdi"}
+                    {a.placement === "MAIN" ? "Ön sıra" : "Adi yer"} · {a.days} gün · {a.amount > 0 ? `${formatPrice(a.amount)} AZN` : "Pulsuz"} · {a.sellerKind === "BUSINESS" ? "Sahibkar" : "Fərdi"}
                   </p>
                   {a.status === "ACTIVE" && <p className="text-xs mt-1">⏳ {fmtDate(a.endsAt)} tarixinədək</p>}
                   {a.status === "REJECTED" && (
@@ -266,8 +266,8 @@ function AdWizard({ onClose, onDone }: { onClose: () => void; onDone: () => void
                       {[0, 1, 2].map((i) => <div key={i} className={`flex-1 rounded ${p.key === "SIDE" && i === 0 ? "bg-gradient-to-br from-[var(--brand-from)] to-[var(--brand-to)]" : "bg-card-border/60"}`} />)}
                     </div>
                   </div>
-                  <p className="font-semibold text-sm">{p.key === "MAIN" ? "🖼 Ana karusel" : "📌 Yan banner"}</p>
-                  <p className="text-xs text-muted mt-0.5">{p.key === "MAIN" ? "Ana səhifənin böyük slaydı — maksimum diqqət" : "Karuselin yanında kiçik plitə (kompüterdə)"}</p>
+                  <p className="font-semibold text-sm">{p.key === "MAIN" ? "Ön sıra" : "Adi yer"}</p>
+                  <p className="text-xs text-muted mt-0.5">{p.key === "MAIN" ? "Reklam zolağının əvvəlində, böyük kartla — maksimum diqqət" : "Zolaqda ön sıradakılardan sonra, adi kartla"}</p>
                   <p className="text-sm font-bold mt-2">{p.perDay > 0 ? `${formatPrice(p.perDay)} AZN / gün` : "Pulsuz"}</p>
                   <p className={`text-[11px] mt-0.5 ${p.free > 0 ? "text-emerald-600" : "text-red-500"}`}>
                     {p.free > 0 ? `${p.free} boş yer var` : `Dolu${p.nextFreeAt ? ` · ${fmtDate(p.nextFreeAt)} boşalır` : ""}`}
@@ -350,7 +350,7 @@ function AdWizard({ onClose, onDone }: { onClose: () => void; onDone: () => void
                   {listing && sourceType === "LISTING" && listing.price > 0 && <p className="font-black text-sm sm:text-lg mt-1.5">{formatPrice(listing.price)} <span className="text-[10px] text-white/70">AZN</span></p>}
                 </div>
               </div>
-              <p className="text-[11px] text-muted -mt-1">Önizləmə — ana səhifədə belə görünəcək.</p>
+              <p className="text-[11px] text-muted -mt-1">Nümunə görünüş — Bazarda reklam zolağında kart şəklində çıxır.</p>
               <div>
                 <label className="text-xs font-semibold text-muted">Başlıq <span className="font-normal">({headline.length}/70)</span></label>
                 <input value={headline} onChange={(e) => setHeadline(e.target.value.slice(0, 70))} placeholder="Məs. iPhone 15 Pro — zəmanətli, ən sərfəli qiymət"
@@ -390,7 +390,7 @@ function AdWizard({ onClose, onDone }: { onClose: () => void; onDone: () => void
                 ))}
               </div>
               <div className="rounded-xl bg-input-bg p-3 text-sm space-y-1">
-                <div className="flex justify-between"><span className="text-muted">Yer</span><span className="font-semibold">{pl?.key === "MAIN" ? "Ana karusel" : "Yan banner"}</span></div>
+                <div className="flex justify-between"><span className="text-muted">Yer</span><span className="font-semibold">{pl?.key === "MAIN" ? "Ön sıra" : "Adi yer"}</span></div>
                 <div className="flex justify-between"><span className="text-muted">Reklam</span><span className="font-semibold truncate ml-3">{headline}</span></div>
                 <div className="flex justify-between"><span className="text-muted">Satıcı növü</span><span className="font-semibold">{sellerKind === "BUSINESS" ? "Sahibkar" : "Fərdi"}</span></div>
                 <div className="flex justify-between"><span className="text-muted">Müddət</span><span className="font-semibold">{days} gün</span></div>
