@@ -1393,6 +1393,10 @@ button.nav-glass { border-radius: 12px; }
 .nav-modern.nav-inpane .nav-icon { color: var(--foreground); }
 .nav-modern.nav-inpane .nav-icon:hover { color: var(--brand-to); }
 .nav-modern.nav-inpane .nav-search { box-shadow: inset 0 0 0 1px var(--card-border); }
+/* Tünd temada axtarış xanası ağ qalırdı — başlığın qalan hissəsi ilə eyni tünd fona keçir. */
+html.dark .nav-modern.nav-inpane .nav-search { background: var(--input-bg); }
+html.dark .nav-modern.nav-inpane .nav-search input { background: transparent; color: var(--foreground); }
+html.dark .nav-modern.nav-inpane .nav-search button:not([type="submit"]) { color: var(--muted); background: transparent; }
 .nav-modern.nav-inpane .nav-search:focus-within { box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand-to) 30%, transparent), inset 0 0 0 1px var(--brand-to); }
 .nav-modern.nav-inpane .nav-pill { color: var(--muted); }
 .nav-modern.nav-inpane .nav-pill:hover { background: var(--input-bg); color: var(--foreground); }
