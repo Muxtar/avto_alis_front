@@ -998,7 +998,7 @@ export default function ProfilePage() {
     <div className="page-frame">
       {/* Profile Card — şəxsiyyət vəsiqəsi üslubu */}
       <section className="id-card mb-5">
-        <header className={`id-card-band bg-gradient-to-r ${idState === "ok" ? "from-emerald-500 to-teal-600" : "from-[var(--brand-from)] to-[var(--brand-to)]"}`}>
+        <header className={`id-card-band bg-gradient-to-r from-[var(--brand-from)] to-[var(--brand-to)]`}>
           <span className="id-card-icon">🪪</span>
           <div className="min-w-0 flex-1">
             <p className="id-card-kicker">tradixai · şəxsiyyət kartı</p>
@@ -1236,7 +1236,7 @@ export default function ProfilePage() {
         <IdCard icon="📱" title="Telefon nömrələri" tone="blue" stamp={phoneState === "ok" ? "ok" : "none"} stampText={{ none: "Nömrə yoxdur" }}
           collapsible open={openCard === "phone"} onToggle={() => toggleCard("phone")}
           summary={primaryPhone ? `${primaryPhone}${extraPhones ? ` · +${extraPhones} əlavə nömrə` : ""}` : "Nömrənizi kod ilə təsdiqləyin"}
-          subtitle="Əsas nömrə elanlarınızda göstərilir. Hər nömrə doğrulama kodu ilə təsdiqlənir.">
+          subtitle="Nömrəniz heç kimə göstərilmir — yalnız giriş və təsdiq üçündür. Hər nömrə doğrulama kodu ilə təsdiqlənir.">
 
         {/* Əsas nömrə */}
         {(() => {
@@ -1421,7 +1421,8 @@ export default function ProfilePage() {
       </IdCard>
 
       {/* Vehicles section - only for CAR_OWNER */}
-      {profile.type === "CAR_OWNER" && (
+      {/* Köhnə avto-platformadan qalan bölmə: yalnız artıq avtomobil əlavə etmiş istifadəçidə görünür. */}
+      {profile.type === "CAR_OWNER" && (profile.vehicles?.length > 0 || showVehicleForm) && (
         <IdCard collapsible open={openCard === "vehicles"} onToggle={() => toggleCard("vehicles")} summary={profile.vehicles?.length ? profile.vehicles.map((v: any) => `${v.brand} ${v.model}`).slice(0, 2).join(", ") : "Avtomobil əlavə edilməyib"} icon="🚗" title={`Avtomobillərim (${profile.vehicles?.length || 0})`} tone="blue"
           actions={!showVehicleForm && (
             <button onClick={startAddVehicle} className="px-3 py-1.5 bg-white/20 hover:bg-white/30 text-white rounded-lg text-xs font-semibold transition-colors">＋ Əlavə et</button>
@@ -2011,156 +2012,7 @@ export default function ProfilePage() {
           <ConnectedDevices embedded />
         </IdCard>
       </div>
-      {/* ── Aşağıda: elanlarım ── */}
-      <div className="h-3" />
-
-      {/* My Listings */}
-      <div className="flex items-center justify-between mb-4">
-        <h2 className="text-lg font-semibold">{t("myListings")} ({listings.length})</h2>
-        <div className="flex items-center gap-4">
-          <Link href="/reviews" className="text-sm text-muted hover:text-orange-500 transition-colors">⭐ Aldığım rəylər</Link>
-          <Link href="/account" className="text-sm text-orange-500 hover:text-orange-400 transition-colors">{t("addListing")} &rarr;</Link>
-        </div>
-      </div>
-
-      {/* Tabs: Active / Expired */}
-      <div className="flex gap-1 bg-input-bg border border-input-border rounded-xl p-1 mb-4 w-fit">
-        <button
-          onClick={() => setListingTab("active")}
-          className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all ${listingTab === "active" ? "bg-orange-500 text-white shadow-sm" : "text-muted hover:text-foreground"}`}
-        >
-          {t("activeListings")} ({activeListings.length})
-        </button>
-        <button
-          onClick={() => setListingTab("expired")}
-          className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all ${listingTab === "expired" ? "bg-orange-500 text-white shadow-sm" : "text-muted hover:text-foreground"}`}
-        >
-          {t("expiredListings")} ({expiredListings.length})
-        </button>
-      </div>
-
-      {visibleListings.length === 0 ? (
-        <div className="text-center py-12 surface text-muted">
-          {listingTab === "active" ? (
-            <>
-              <p>{t("noListingsYet")}</p>
-              <Link href="/account" className="text-orange-500 text-sm mt-2 inline-block">{t("createFirstListing")}</Link>
-            </>
-          ) : (
-            <p>{t("noExpiredListings")}</p>
-          )}
-        </div>
-      ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-          {visibleListings.map((l) => {
-            const expired = isListingExpired(l);
-            const cardInner = (
-              <>
-                <div className="aspect-[4/3] bg-input-bg overflow-hidden relative">
-                  {l.images && l.images.length > 0 ? (
-                    <img
-                      src={l.images[0].startsWith("http") ? l.images[0] : `${imgUrl(l.images[0])}`}
-                      alt={l.title}
-                      loading="lazy"
-                      className={`w-full h-full object-cover transition-transform duration-500 ease-out ${expired ? "opacity-50 grayscale" : "group-hover:scale-110"}`}
-                    />
-                  ) : (
-                    <div className="w-full h-full flex items-center justify-center">
-                      <svg className="w-12 h-12 text-muted-foreground/30" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1} d="M20.25 7.5l-.625 10.632a2.25 2.25 0 01-2.247 2.118H6.622a2.25 2.25 0 01-2.247-2.118L3.75 7.5M10 11.25h4M3.375 7.5h17.25c.621 0 1.125-.504 1.125-1.125v-1.5c0-.621-.504-1.125-1.125-1.125H3.375c-.621 0-1.125.504-1.125 1.125v1.5c0 .621.504 1.125 1.125 1.125z" />
-                      </svg>
-                    </div>
-                  )}
-                  <div className="absolute top-2 left-2 flex flex-col gap-1.5">
-                    <span className={`px-2 py-0.5 rounded-full text-[10px] font-semibold shadow-sm ${l.type === "SERVICE" ? "bg-emerald-500 text-white" : "bg-orange-500 text-white"}`}>
-                      {l.type === "SERVICE" ? t("service") : t("product")}
-                    </span>
-                    {expired && (
-                      <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-red-500 text-white shadow-sm">
-                        {t("expiredBadge")}
-                      </span>
-                    )}
-                    {/* Moderasiya vəziyyəti — yalnız sahibi görür */}
-                    {l.status === "PENDING" && (
-                      <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-500 text-white shadow-sm">
-                        ⏳ Gözləmədə
-                      </span>
-                    )}
-                    {l.status === "REJECTED" && (
-                      <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-red-600 text-white shadow-sm">
-                        Rədd edildi
-                      </span>
-                    )}
-                  </div>
-                </div>
-                <div className="p-3 flex-1 flex flex-col">
-                  <span className="px-1.5 py-0.5 bg-input-bg border border-input-border rounded text-[10px] w-fit mb-1.5 truncate max-w-full">{l.category}</span>
-                  <h3 className="font-medium text-sm truncate">{l.title}</h3>
-                  {l.status === "PENDING" && (
-                    <p className="mt-1 text-[11px] text-amber-500">Admin təsdiqi gözlənilir — saytda hələ görünmür.</p>
-                  )}
-                  {l.status === "REJECTED" && (
-                    <p className="mt-1 text-[11px] text-red-500">Rədd edildi{l.rejectReason ? `: ${l.rejectReason}` : ""}</p>
-                  )}
-                  <div className="flex items-center justify-between mt-1.5 mb-2">
-                    <span className="text-orange-500 font-bold text-sm">{l.price} AZN</span>
-                    <div className="flex items-center gap-2 text-muted text-[10px]">
-                      <span className="flex items-center gap-0.5">
-                        <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" /></svg>
-                        {l.viewCount}
-                      </span>
-                      <span className="flex items-center gap-0.5">
-                        <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" /></svg>
-                        {l._count?.comments || 0}
-                      </span>
-                    </div>
-                  </div>
-                  <div className="flex gap-1.5 mt-auto">
-                    {expired ? (
-                      <button
-                        onClick={(e) => { e.preventDefault(); e.stopPropagation(); handleReactivateListing(l.id); }}
-                        className="flex-1 flex items-center justify-center gap-1 px-2 py-1.5 bg-green-500/10 text-green-500 rounded-lg text-xs font-medium hover:bg-green-500/20 transition-colors"
-                      >
-                        <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" /></svg>
-                        {t("reactivate")}
-                      </button>
-                    ) : (
-                      <Link
-                        href={`/account?edit=${l.id}`}
-                        onClick={(e) => e.stopPropagation()}
-                        className="flex-1 flex items-center justify-center gap-1 px-2 py-1.5 bg-orange-500/10 text-orange-500 rounded-lg text-xs font-medium hover:bg-orange-500/20 transition-colors"
-                      >
-                        <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" /></svg>
-                        {t("adminEdit")}
-                      </Link>
-                    )}
-                    <button
-                      onClick={(e) => { e.preventDefault(); e.stopPropagation(); handleDeleteListing(l.id); }}
-                      className="flex items-center justify-center px-2 py-1.5 bg-red-500/10 text-red-500 rounded-lg text-xs font-medium hover:bg-red-500/20 transition-colors"
-                      title={t("adminDelete")}
-                    >
-                      <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>
-                    </button>
-                  </div>
-                </div>
-              </>
-            );
-            return expired ? (
-              <div key={l.id} className="bg-card border border-card-border rounded-xl overflow-hidden flex flex-col">
-                {cardInner}
-              </div>
-            ) : (
-              <Link
-                key={l.id}
-                href={`/marketplace/${l.id}`}
-                className="bg-card border border-card-border rounded-xl overflow-hidden flex flex-col group hover:border-orange-500/30 transition-colors"
-              >
-                {cardInner}
-              </Link>
-            );
-          })}
-        </div>
-      )}
+      {/* Elanlar burada göstərilmir — onlar Bazara aiddir: Bazar menyusu → «Elanlarım» (/account). */}
 
     </div>
   );

@@ -1,21 +1,12 @@
-// KİMLİK KARTI üslubu — profilin bütün bölmələri (telefon, avtomobil, sosial
-// hesablar, sənədlər…) eyni «vəsiqə» görünüşündə: rəngli başlıq zolağı,
-// ikon, başlıq, təsdiq möhürü; içində etiket + dəyər sahələri.
+// Profil bölmələrinin kartı (telefon, sosial hesablar, sənədlər…): sakit ağ başlıq,
+// brend rəngli ikon, başlıq, təsdiq möhürü; içində etiket + dəyər sahələri.
+// `tone` köhnə rəngli zolaqlardan qalıb — çağıranlar dəyişməsin deyə qəbul olunur, amma
+// görünüşə təsir etmir: bütün kartlar eyni brend rəngindədir.
 import type { ReactNode } from "react";
 
 export type IdTone = "brand" | "blue" | "green" | "teal" | "purple" | "pink" | "slate" | "amber";
 export type IdStamp = "ok" | "pending" | "none" | null | undefined;
 
-const TONES: Record<IdTone, string> = {
-  brand: "from-[var(--brand-from)] to-[var(--brand-to)]",
-  blue: "from-sky-500 to-blue-600",
-  green: "from-emerald-500 to-green-600",
-  teal: "from-teal-500 to-cyan-600",
-  purple: "from-violet-500 to-purple-600",
-  pink: "from-pink-500 to-rose-600",
-  slate: "from-slate-600 to-slate-800",
-  amber: "from-amber-500 to-orange-600",
-};
 
 export function Stamp({ state, okText = "Təsdiqli", pendingText = "Gözləyir", noneText }: { state: IdStamp; okText?: string; pendingText?: string; noneText?: string }) {
   if (state === "ok") return <span className="id-stamp id-stamp-ok">✓ {okText}</span>;
@@ -30,7 +21,7 @@ export function Stamp({ state, okText = "Təsdiqli", pendingText = "Gözləyir",
  * komponentlərin vəziyyəti və statusu itmir), sadəcə gizlədilir.
  */
 export default function IdCard({
-  id, icon, title, subtitle, summary, tone = "brand", stamp, stampText, actions, children, className = "",
+  id, icon, title, subtitle, summary, stamp, stampText, actions, children, className = "",
   collapsible = false, open = true, onToggle,
 }: {
   id?: string; icon: ReactNode; title: ReactNode; subtitle?: ReactNode; summary?: ReactNode; tone?: IdTone;
@@ -42,7 +33,7 @@ export default function IdCard({
   return (
     <section id={id} className={`id-card mb-3 ${collapsible ? "id-card-collapsible" : ""} ${shown ? "is-open" : ""} ${className}`}>
       <header
-        className={`id-card-band bg-gradient-to-r ${TONES[tone]} ${collapsible ? "cursor-pointer select-none" : ""}`}
+        className={`id-card-band is-plain ${collapsible ? "cursor-pointer select-none" : ""}`}
         {...(collapsible ? {
           role: "button", tabIndex: 0, "aria-expanded": shown,
           onClick: onToggle,
@@ -73,7 +64,7 @@ export default function IdCard({
 
 /** Kiçik kart — bölmənin içindəki bir element (avtomobil, sosial hesab, iş yeri…). */
 export function IdMini({
-  icon, title, sub, tone = "brand", stamp, stampText, actions, children, className = "",
+  icon, title, sub, stamp, stampText, actions, children, className = "",
 }: {
   icon: ReactNode; title: ReactNode; sub?: ReactNode; tone?: IdTone; stamp?: IdStamp;
   stampText?: { ok?: string; pending?: string; none?: string };
@@ -81,9 +72,8 @@ export function IdMini({
 }) {
   return (
     <div className={`id-mini ${className}`}>
-      <span className={`id-mini-stripe bg-gradient-to-b ${TONES[tone]}`} aria-hidden="true" />
       <div className="flex items-start gap-3">
-        <span className={`id-mini-icon bg-gradient-to-br ${TONES[tone]}`}>{icon}</span>
+        <span className="id-mini-icon is-plain">{icon}</span>
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-2 flex-wrap">
             <p className="font-semibold text-sm truncate">{title}</p>
