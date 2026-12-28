@@ -66,7 +66,7 @@ export default function AdminCommentsPage() {
 
   return (
     <div>
-      <h1 className="text-xl sm:text-2xl font-bold mb-1">{t("adminComments")}</h1>
+      <h1 className="page-title mb-1">{t("adminComments")}</h1>
       <p className="text-muted text-sm mb-6">{t("adminCommentsDesc")}</p>
 
       {loading ? (

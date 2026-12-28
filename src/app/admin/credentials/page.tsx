@@ -71,7 +71,7 @@ export default function AdminCredentialsPage() {
 
   return (
     <div>
-      <h1 className="text-xl sm:text-2xl font-bold mb-1">Peşə sənədləri</h1>
+      <h1 className="page-title mb-1">Peşə sənədləri</h1>
       <p className="text-muted text-sm mb-4">Claude AI sənəddəki ad-soyadı istifadəçinin adı ilə müqayisə edir. Yoxlayıb təsdiqləyin.</p>
       <div className="flex gap-1.5 flex-wrap bg-input-bg border border-input-border rounded-xl p-1 mb-6 w-fit">
         {statuses.map((s) => (

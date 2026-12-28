@@ -155,7 +155,7 @@ export default function AdminAdminsPage() {
 
   return (
     <div>
-      <h1 className="text-xl sm:text-2xl font-bold mb-1">Adminlər və icazələr</h1>
+      <h1 className="page-title mb-1">Adminlər və icazələr</h1>
       <p className="text-muted text-sm mb-6">Hər adminə hansı bölmələrə giriş icazəsi olduğunu təyin edin. Super-admin (ADMIN_PHONES) hər şeyə icazəlidir və dəyişdirilə bilməz.</p>
 
       {/* Yeni admin əlavə et */}

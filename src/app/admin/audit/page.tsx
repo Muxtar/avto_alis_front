@@ -60,7 +60,7 @@ export default function AdminAuditPage() {
   return (
     <div>
       <div className="flex items-start justify-between gap-3 mb-1">
-        <h1 className="text-xl sm:text-2xl font-bold">Audit jurnalı</h1>
+        <h1 className="page-title">Audit jurnalı</h1>
         <button onClick={exportCsv} className="shrink-0 px-3 py-2 text-xs font-medium rounded-lg bg-input-bg border border-input-border hover:border-orange-500">⬇ CSV</button>
       </div>
       <p className="text-muted text-sm mb-4">Bütün admin əməliyyatları: kim, nə vaxt, nəyi etdi. Ümumi: {total}</p>

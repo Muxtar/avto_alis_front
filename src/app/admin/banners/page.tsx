@@ -145,38 +145,22 @@ export default function AdminBannersPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-xl sm:text-2xl font-bold">🎠 Ana səhifə karuseli</h1>
+        <h1 className="page-title">Reklam zolağı — bannerlər</h1>
         <p className="text-muted text-xs mt-1">
-          Karuseldə nəyin görünəcəyini buradan idarə edin. İstifadəçilərin ödənişli reklamları (<a href="/admin/ads" className="text-orange-500 hover:underline">Reklamlar</a>) bu slaydlarla növbə ilə göstərilir.
+          Karusel götürülüb: şəkil bannerləri indi Bazarın ana səhifəsində, elanların üstündəki «Reklam» zolağında kart şəklində göstərilir (şəkil, başlıq, alt başlıq, link). Şəkilsiz sayt slaydları zolaqda göstərilmir. İstifadəçilərin ödənişli reklamları (<a href="/admin/ads" className="text-orange-500 hover:underline">Reklamlar</a>) zolaqda öndə, bu bannerlər onlardan sonra çıxır.
         </p>
       </div>
-
-      {/* Canlı önizləmə */}
-      <section className="bg-card border border-card-border rounded-2xl p-4">
-        <div className="flex items-center justify-between mb-3">
-          <h2 className="font-semibold">👁 Canlı önizləmə</h2>
-          <span className="text-xs text-muted">{previewSlides.length} slayd (reklamlar xaric)</span>
-        </div>
-        <div className="max-w-3xl">
-          <HeroCarousel key={previewSlides.map((s) => s.id).join(",")} slides={previewSlides} />
-        </div>
-      </section>
 
       {/* Karusel sırası */}
       <section className="bg-card border border-card-border rounded-2xl p-4">
         <div className="flex items-center justify-between gap-2 mb-1">
-          <h2 className="font-semibold">📋 Karusel sırası</h2>
+          <h2 className="font-semibold">Banner sırası</h2>
           <span className="text-xs text-muted">{main.filter((b) => b.active).length} aktiv / {main.length}</span>
         </div>
-        {!siteConfigured && (
-          <p className="text-[12px] text-sky-600 bg-sky-500/10 border border-sky-500/20 rounded-lg px-3 py-2 mb-3">
-            ℹ️ Hələ sayt slaydı seçilməyib — bu halda <b>bütün {SITE_SLIDES.length} sayt slaydı</b> avtomatik göstərilir (önizləmədə görünür). Aşağıdakı kitabxanadan seçsəniz yalnız seçdikləriniz göstəriləcək.
-          </p>
-        )}
         {loading ? (
           <div className="flex justify-center py-10"><div className="w-7 h-7 border-2 border-orange-500 border-t-transparent rounded-full animate-spin" /></div>
         ) : main.length === 0 ? (
-          <p className="text-sm text-muted text-center py-6">Karuseldə admin slaydı yoxdur.</p>
+          <p className="text-sm text-muted text-center py-6">Banner yoxdur.</p>
         ) : (
           <div className="space-y-2">
             {main.map((b, i) => {
@@ -228,36 +212,6 @@ export default function AdminBannersPage() {
         )}
       </section>
 
-      {/* Sayt slaydları kitabxanası */}
-      <section className="bg-card border border-card-border rounded-2xl p-4">
-        <div className="flex items-center justify-between gap-2 mb-3">
-          <div>
-            <h2 className="font-semibold">✨ Sayt slaydları</h2>
-            <p className="text-xs text-muted">Saytın hazır dizayn slaydları — şəkil yükləmək lazım deyil, hər ekranda kəskin görünür.</p>
-          </div>
-          {SITE_SLIDES.some((s) => !usedKeys.has(s.key)) && (
-            <button onClick={addAllSite} className="shrink-0 px-3 py-1.5 rounded-lg text-xs font-semibold bg-input-bg border border-input-border hover:border-orange-500/50">Hamısını əlavə et</button>
-          )}
-        </div>
-        <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-5 gap-3">
-          {SITE_SLIDES.map((s) => {
-            const added = usedKeys.has(s.key);
-            return (
-              <div key={s.key} className="rounded-xl border border-card-border overflow-hidden">
-                <SiteThumb s={s} className="aspect-[16/9] !rounded-none" />
-                <div className="p-2">
-                  <p className="text-xs font-semibold truncate">{s.label}</p>
-                  <button onClick={() => !added && addSite(s.key)} disabled={added}
-                    className={`mt-1.5 w-full py-1.5 rounded-lg text-xs font-semibold ${added ? "bg-green-500/10 text-green-600" : "text-white bg-gradient-to-r from-orange-500 to-orange-600"}`}>
-                    {added ? "Karuseldədir ✓" : "＋ Əlavə et"}
-                  </button>
-                </div>
-              </div>
-            );
-          })}
-        </div>
-      </section>
-
       {/* Şəkil banner yüklə */}
       <section className="bg-card border border-card-border rounded-2xl p-4">
         <h2 className="font-semibold mb-3">🖼 Şəkil banner yüklə</h2>
@@ -274,8 +228,8 @@ export default function AdminBannersPage() {
               </p>
             )}
             <select value={form.position} onChange={(e) => setForm({ ...form, position: e.target.value })} className={inputCls}>
-              <option value="MAIN">Əsas karusel</option>
-              <option value="SIDE">Yan banner (sağ sütun, maks 3)</option>
+              <option value="MAIN">Əsas banner</option>
+              <option value="SIDE">Əlavə banner</option>
             </select>
             <input className={inputCls} placeholder="Başlıq (opsional, şəklin üstündə)" value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} />
             <input className={inputCls} placeholder="Alt yazı (opsional)" value={form.subtitle} onChange={(e) => setForm({ ...form, subtitle: e.target.value })} />
@@ -303,10 +257,10 @@ export default function AdminBannersPage() {
 
       {/* Yan bannerlər */}
       <section className="bg-card border border-card-border rounded-2xl p-4">
-        <h2 className="font-semibold mb-1">📌 Yan bannerlər</h2>
-        <p className="text-xs text-muted mb-3">Karuselin sağındakı 3 kiçik plitə (yalnız böyük ekranda). Ödənişli yan reklamlar bunlardan əvvəl göstərilir.</p>
+        <h2 className="font-semibold mb-1">Əlavə bannerlər</h2>
+        <p className="text-xs text-muted mb-3">Zolaqda əsas bannerlərlə birlikdə, sıra nömrəsinə görə göstərilir.</p>
         {side.length === 0 ? (
-          <p className="text-sm text-muted">Yan banner yoxdur — saytın standart plitələri göstərilir.</p>
+          <p className="text-sm text-muted">Əlavə banner yoxdur.</p>
         ) : (
           <div className="grid sm:grid-cols-3 gap-3">
             {side.map((b) => (

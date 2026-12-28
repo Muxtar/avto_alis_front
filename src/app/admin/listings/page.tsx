@@ -257,7 +257,7 @@ export default function AdminListingsPage() {
       <div className="flex flex-col gap-3 mb-6">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
-            <h1 className="text-xl sm:text-2xl font-bold">{t("adminListings")}</h1>
+            <h1 className="page-title">{t("adminListings")}</h1>
             <p className="text-muted text-xs mt-1">{owners.length} sahib · {totalListings} elan</p>
           </div>
           <div className="flex gap-2">

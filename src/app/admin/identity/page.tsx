@@ -183,7 +183,7 @@ export default function AdminIdentityPage() {
   return (
     <div className="p-4 sm:p-6 max-w-6xl mx-auto">
       <div className="flex items-center justify-between flex-wrap gap-3 mb-2">
-        <h1 className="text-xl sm:text-2xl font-bold">🪪 Kimlik yoxlaması</h1>
+        <h1 className="page-title">Kimlik yoxlaması</h1>
         <div className="flex items-center gap-2">
           <input value={q} onChange={(e) => setQ(e.target.value)}
                  onKeyDown={(e) => { if (e.key === "Enter") refresh(); }}

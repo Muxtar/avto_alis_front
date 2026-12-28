@@ -142,7 +142,7 @@ export default function AdminPromoPage() {
     <div className="max-w-5xl mx-auto p-4 sm:p-6">
       <div className="flex items-center justify-between mb-5">
         <div>
-          <h1 className="text-2xl font-bold">Promo kodları</h1>
+          <h1 className="page-title">Promo kodları</h1>
           <p className="text-muted text-sm">Endirim kodlarını idarə et</p>
         </div>
         <button onClick={() => { if (showForm) { setShowForm(false); resetForm(); } else { resetForm(); setShowForm(true); } }} className="btn-primary">

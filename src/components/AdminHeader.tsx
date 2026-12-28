@@ -79,7 +79,7 @@ export default function AdminHeader({ overview, adminName, onRefresh, onLogout, 
   // onsuz da yuxarıda qalır, sticky lazım deyil.
   // Dizayn: saytın header-i ilə eyni dil — tünd fon, brend parıltısı, şüşə düymələr.
   return (
-    <header className="nav-modern relative isolate shrink-0 z-30 text-white">
+    <header className="nav-modern nav-inpane nav-guest relative isolate shrink-0 z-30">
       <div className="flex items-center gap-2 sm:gap-3 px-2.5 sm:px-4 py-2.5">
         {/* Sidebar düyməsi + loqo */}
         {onToggleSidebar && (
@@ -227,7 +227,7 @@ export default function AdminHeader({ overview, adminName, onRefresh, onLogout, 
             <span className="text-[10px] text-white/60">administrator</span>
           </span>
         </div>
-        <button onClick={onLogout} title="Çıxış" className="nav-glass shrink-0 w-10 h-10 hidden sm:flex items-center justify-center !text-rose-300 hover:!text-white hover:!bg-rose-500/80">
+        <button onClick={onLogout} title="Çıxış" className="nav-glass shrink-0 w-10 h-10 hidden sm:flex items-center justify-center !text-rose-500 hover:!text-white hover:!bg-rose-500">
           <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.6} d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15m3 0l3-3m0 0l-3-3m3 3H9" /></svg>
         </button>
       </div>

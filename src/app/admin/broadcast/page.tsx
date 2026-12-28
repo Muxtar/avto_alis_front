@@ -52,7 +52,7 @@ export default function AdminBroadcastPage() {
 
   return (
     <div className="max-w-2xl">
-      <h1 className="text-xl sm:text-2xl font-bold mb-1">{t("adminBroadcast")}</h1>
+      <h1 className="page-title mb-1">{t("adminBroadcast")}</h1>
       <p className="text-muted text-sm mb-6">{t("adminBroadcastDesc")}</p>
 
       <div className="bg-card border border-card-border rounded-xl p-4 sm:p-6 space-y-4">

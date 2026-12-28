@@ -130,7 +130,7 @@ export default function AdminFinancePage() {
     <div className="max-w-6xl">
       <div className="mb-4 flex items-start justify-between gap-3">
         <div>
-          <h1 className="text-xl sm:text-2xl font-bold">Maliyyə</h1>
+          <h1 className="page-title">Maliyyə</h1>
           <p className="text-muted text-sm mt-1">Kim kimdən hansı məhsulu neçəyə aldı, çatdı-çatmadı.</p>
         </div>
         <button onClick={exportCsv} className="shrink-0 px-3 py-2 text-xs font-medium rounded-lg bg-input-bg border border-input-border hover:border-orange-500">⬇ CSV</button>

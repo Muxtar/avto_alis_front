@@ -56,7 +56,7 @@ export default function AdminSocialLinksPage() {
 
   return (
     <div>
-      <h1 className="text-xl sm:text-2xl font-bold mb-1">Sosial media təsdiqi</h1>
+      <h1 className="page-title mb-1">Sosial media təsdiqi</h1>
       <p className="text-muted text-sm mb-4">Burada avtomatik oxunmayan hesablar (Instagram, TikTok, Facebook və s.) görünür. Linki açın və <b>istifadəçinin kodu</b> bioda yazılıbsa təsdiqləyin — kod yoxdursa təsdiqləməyin, sahiblik sübut olunmayıb.</p>
       <div className="flex gap-1.5 flex-wrap bg-input-bg border border-input-border rounded-xl p-1 mb-6 w-fit">
         {statuses.map((s) => (

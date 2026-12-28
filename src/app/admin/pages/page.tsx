@@ -54,7 +54,7 @@ export default function AdminPagesPage() {
   return (
     <div>
       <div className="flex items-center justify-between mb-1">
-        <h1 className="text-xl sm:text-2xl font-bold">Səhifələr (CMS)</h1>
+        <h1 className="page-title">Səhifələr (CMS)</h1>
         <button onClick={() => setEdit({ title: "", slug: "", content: "", published: true })} className="px-4 py-2 bg-orange-500 text-white rounded-lg text-sm font-semibold">+ Yeni səhifə</button>
       </div>
       <p className="text-muted text-sm mb-5">Haqqımızda, şərtlər, FAQ kimi məzmun səhifələrini yaradın/redaktə edin. Ünvan: <span className="font-mono">/p/&lt;slug&gt;</span></p>

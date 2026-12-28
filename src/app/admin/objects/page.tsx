@@ -98,7 +98,7 @@ export default function AdminObjectsPage() {
 
   return (
     <div className="max-w-6xl">
-      <h1 className="text-2xl sm:text-3xl font-bold mb-1">Obyektlər</h1>
+      <h1 className="page-title mb-1">Obyektlər</h1>
       <p className="text-muted text-sm mb-4">
         Bizneslərə bağlı mağaza və filiallar. Sətrə basaraq obyektin bütün məlumatlarını və paylaşdığı elanları açın.
       </p>

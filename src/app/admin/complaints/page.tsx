@@ -123,7 +123,7 @@ export default function AdminComplaintsPage() {
 
   return (
     <div className="p-3 sm:p-6">
-      <h1 className="text-xl font-bold mb-4">Şikayətlər</h1>
+      <h1 className="page-title mb-4">Şikayətlər</h1>
       <div className="flex gap-1 flex-wrap bg-input-bg border border-input-border rounded-xl p-1 mb-4 w-fit">
         {["OPEN", "AWAITING_SELLER", "REVIEWING", "EVIDENCE_REQUESTED", "RESOLVED", "REJECTED", ""].map((s) => (
           <button key={s || "all"} onClick={() => setFilter(s)} className={`px-3 py-1.5 rounded-lg text-xs font-medium ${filter === s ? "bg-orange-500 text-white" : "text-muted"}`}>

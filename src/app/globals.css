@@ -1384,6 +1384,7 @@ button.nav-glass { border-radius: 12px; }
 .nav-modern.nav-guest .nav-wordmark { background: none; color: var(--foreground); -webkit-text-fill-color: currentColor; }
 .nav-modern.nav-guest .nav-pill[aria-current="page"] { background: var(--brand-soft); color: var(--brand-to); }
 .nav-modern.nav-guest .nav-sub { border-top: 1px solid var(--card-border); }
+.nav-modern.nav-guest [class*="text-white/"]:not(.nav-pill) { color: var(--muted); }
 .nav-modern.nav-inpane .nav-glass:not(.is-on) {
   color: var(--foreground); background: var(--input-bg);
   box-shadow: inset 0 0 0 1px var(--card-border);

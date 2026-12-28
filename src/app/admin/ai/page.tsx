@@ -267,7 +267,7 @@ export default function AdminAiPage() {
         )}
       </div>
 
-      <h1 className="text-xl sm:text-2xl font-bold mb-1">Süni intellekt idarəetməsi</h1>
+      <h1 className="page-title mb-1">Süni intellekt idarəetməsi</h1>
       <p className="text-muted text-sm mb-4">Hər AI motorunu ayrıca aç/söndür. Söndürülən motor işləmir — asılı olduğu bölmə AI-sız işləyir (məs. axtarış nəticəsiz, KYC əl ilə). Dəyişiklik dərhal (≈15 saniyə keşdən sonra) qüvvəyə minir.</p>
 
       {/* Env vəziyyəti */}

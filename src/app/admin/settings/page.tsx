@@ -200,7 +200,7 @@ export default function AdminSettingsPage() {
   return (
     <div className="max-w-3xl">
       <div className="mb-6">
-        <h1 className="text-xl sm:text-2xl font-bold">Tənzimləmələr</h1>
+        <h1 className="page-title">Tənzimləmələr</h1>
         <p className="text-muted text-sm mt-1">Xüsusiyyətləri aktiv/deaktiv edin. Dəyişikliklər dərhal tətbiq olunur.</p>
       </div>
 

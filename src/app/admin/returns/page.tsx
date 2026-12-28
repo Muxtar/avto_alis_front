@@ -128,7 +128,7 @@ export default function AdminReturnsPage() {
 
   return (
     <div>
-      <h1 className="text-xl sm:text-2xl font-bold mb-6">{t("adminReturns")}</h1>
+      <h1 className="page-title mb-6">{t("adminReturns")}</h1>
 
       {/* Status Filter */}
       <div className="flex gap-1 flex-wrap bg-input-bg border border-input-border rounded-xl p-1 mb-6 w-fit">

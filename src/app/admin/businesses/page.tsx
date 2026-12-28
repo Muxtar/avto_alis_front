@@ -255,7 +255,7 @@ export default function AdminBusinessesPage() {
 
   return (
     <div>
-      <h1 className="text-2xl sm:text-3xl font-bold mb-1">{t("adminBusinesses") || "Biznes təsdiqi"}</h1>
+      <h1 className="page-title mb-1">{t("adminBusinesses") || "Biznes təsdiqi"}</h1>
       <p className="text-muted text-sm mb-4">Şirkət adı, VÖEN, sahib və ya müraciəti göndərən şəxs üzrə axtarın.</p>
 
       <div className="flex items-center gap-3 flex-wrap mb-6">

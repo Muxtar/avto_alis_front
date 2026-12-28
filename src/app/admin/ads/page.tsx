@@ -54,7 +54,7 @@ export default function AdminAdsPage() {
   return (
     <div>
       <div className="mb-5">
-        <h1 className="text-xl sm:text-2xl font-bold">📣 İstifadəçi reklamları</h1>
+        <h1 className="page-title">İstifadəçi reklamları</h1>
         <p className="text-muted text-xs mt-1">Ana səhifə karuseli və yan bannerdə ödənişli reklamlar. Qiymətlər və slot sayı: Tənzimləmələr → «Ana səhifə reklamı».</p>
       </div>
       <div className="flex gap-1.5 flex-wrap mb-4">

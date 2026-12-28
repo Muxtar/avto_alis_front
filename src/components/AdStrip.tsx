@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { API } from "@/lib/api";
-import { loadActiveAds, trackImpressions, adImg, type PublicAd } from "@/components/HomeCarousel";
+import { loadActiveAds, trackImpressions, adImg, type PublicAd, type BannerRow } from "@/components/HomeCarousel";
 
 // Bazarın ana səhifəsində elanların üstündəki nazik «Reklam» zolağı.
 // Karusel və yan bannerlər götürüləndən sonra ödənişli reklamların göstərildiyi yer budur:
@@ -12,6 +12,7 @@ const shuffle = <T,>(a: T[]) => [...a].sort(() => Math.random() - 0.5);
 
 export default function AdStrip() {
   const [ads, setAds] = useState<PublicAd[]>([]);
+  const [banners, setBanners] = useState<BannerRow[]>([]);   // adminin öz şəkil bannerləri — ödənişli reklamlardan sonra
   const seen = useRef(false);
 
   useEffect(() => {
@@ -22,6 +23,13 @@ export default function AdStrip() {
       const side = shuffle(all.filter((a) => a.placement !== "MAIN"));
       setAds([...main, ...side].slice(0, 12));
     });
+    fetch(`${API}/banners`).then((r) => r.json())
+      .then((d) => {
+        if (!alive || !d?.success) return;
+        const rows: BannerRow[] = (d.banners || []).filter((b: BannerRow) => b.kind !== "SITE" && b.active !== false && !!b.image);
+        setBanners(rows.sort((a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0)).slice(0, 6));
+      })
+      .catch(() => {});
     return () => { alive = false; };
   }, []);
 
@@ -37,7 +45,7 @@ export default function AdStrip() {
     return () => io.disconnect();
   }, [ads]);
 
-  if (!ads.length) return null;
+  if (!ads.length && !banners.length) return null;
 
   const click = (id: number) => {
     try { navigator.sendBeacon?.(`${API}/ads/${id}/click`, new Blob(["{}"], { type: "application/json" })); } catch { /* keç */ }
@@ -66,6 +74,23 @@ export default function AdStrip() {
                 {typeof a.price === "number" && a.price > 0 && (
                   <span className="block text-sm font-extrabold text-[var(--brand-to)] mt-0.5">{a.price} <span className="text-[10px] font-semibold text-muted">AZN</span></span>
                 )}
+              </span>
+            </a>
+          );
+        })}
+        {banners.map((b) => {
+          const ext = !!b.link && /^https?:/.test(b.link);
+          return (
+            <a key={`b${b.id}`} href={b.link || "#"} target={ext ? "_blank" : undefined} rel={ext ? "noreferrer" : undefined}
+              className="snap-start shrink-0 w-[240px] sm:w-[260px] flex items-center gap-3 p-2.5 rounded-2xl bg-card border border-card-border hover:border-[var(--brand-to)] transition-colors">
+              <span className="w-16 h-16 shrink-0 rounded-xl overflow-hidden bg-input-bg">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={adImg(b.image)} alt="" className="w-full h-full object-cover" />
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block text-[10px] font-semibold text-muted">tradixai</span>
+                <span className="block text-sm font-bold leading-snug line-clamp-2 text-foreground">{b.title || "Kampaniya"}</span>
+                {b.subtitle && <span className="block text-xs text-muted line-clamp-1 mt-0.5">{b.subtitle}</span>}
               </span>
             </a>
           );

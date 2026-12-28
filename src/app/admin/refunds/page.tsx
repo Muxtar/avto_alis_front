@@ -87,7 +87,7 @@ export default function AdminRefundsPage() {
 
   return (
     <div className="max-w-5xl">
-      <h1 className="text-xl sm:text-2xl font-bold mb-1">Qaytarılmalı pul</h1>
+      <h1 className="page-title mb-1">Qaytarılmalı pul</h1>
       <p className="text-muted text-sm mb-4">
         Sifariş ləğv olunanda alıcının pulu avtomatik qaytarılır. Şlüz sorğusu alınmayıbsa sətir burada qalır —
         <b> pul alıcıda deyil, bizdədir</b>. Sistem hər 10 dəqiqədə təkrar cəhd edir; 5 cəhddən sonra dayanır və əl ilə həll olunmalıdır.

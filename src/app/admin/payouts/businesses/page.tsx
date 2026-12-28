@@ -146,7 +146,7 @@ export default function AdminBusinessPayoutsPage() {
 
   return (
     <div className="max-w-6xl">
-      <h1 className="text-xl sm:text-2xl font-bold mb-1">Biznes hesablaşması</h1>
+      <h1 className="page-title mb-1">Biznes hesablaşması</h1>
       <p className="text-muted text-sm mb-4">
         Kartla ödənişlərdə pul <b>bizim hesaba</b> gəlir. Burada hansı biznesə nə qədər borclu olduğumuz görünür.
         Bankdan köçürmə edildikdən sonra sifarişləri seçib <b>“Ödənildi”</b> işarələyin —

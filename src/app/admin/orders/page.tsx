@@ -148,7 +148,7 @@ export default function AdminOrdersPage() {
   return (
     <div>
       <div className="flex items-center justify-between gap-3 flex-wrap mb-6">
-        <h1 className="text-xl sm:text-2xl font-bold">{t("adminOrders")}</h1>
+        <h1 className="page-title">{t("adminOrders")}</h1>
         <button onClick={cleanupOrders} disabled={cleaning}
           title="Ödənilməmiş, ləğv olunmuş köhnə sifarişləri toplu sil"
           className="px-3 py-2 bg-red-500/10 text-red-500 border border-red-500/20 rounded-xl text-xs font-semibold hover:bg-red-500/20 disabled:opacity-50">

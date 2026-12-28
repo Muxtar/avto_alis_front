@@ -81,7 +81,7 @@ export default function AdminSupportPage() {
 
   return (
     <div>
-      <h1 className="text-xl sm:text-2xl font-bold mb-4">Dəstək müraciətləri</h1>
+      <h1 className="page-title mb-4">Dəstək müraciətləri</h1>
       <div className="flex gap-1 bg-input-bg border border-input-border rounded-xl p-1 mb-4 w-fit">
         {["OPEN", "PENDING", "RESOLVED", "CLOSED", ""].map((s) => (
           <button key={s || "all"} onClick={() => setFilter(s)} className={`px-3 py-1.5 rounded-lg text-xs font-medium ${filter === s ? "bg-orange-500 text-white" : "text-muted"}`}>{s ? STATUS[s].label : "Hamısı"}</button>

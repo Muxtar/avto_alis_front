@@ -97,7 +97,7 @@ export default function AdminPayoutsPage() {
 
   return (
     <div>
-      <h1 className="text-xl sm:text-2xl font-bold mb-1">Satıcı ödənişləri</h1>
+      <h1 className="page-title mb-1">Satıcı ödənişləri</h1>
       <p className="text-muted text-sm mb-4">Platforma komissiyası, satıcı balansları və ödənişlər (payout).</p>
 
       {/* Komissiya + export */}

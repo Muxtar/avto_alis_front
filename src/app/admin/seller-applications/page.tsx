@@ -103,7 +103,7 @@ export default function AdminSellerApplicationsPage() {
     <div className="max-w-5xl mx-auto p-4 sm:p-6">
       <div className="flex items-center justify-between mb-5">
         <div>
-          <h1 className="text-2xl font-bold">KYC müraciətləri</h1>
+          <h1 className="page-title">KYC müraciətləri</h1>
           <p className="text-muted text-sm">Satıcı identifikasiya təsdiqi</p>
         </div>
         <button onClick={refresh} className="btn-outline">
