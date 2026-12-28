@@ -15,6 +15,7 @@ import { useCart } from "@/lib/CartContext";
 import { useToast } from "@/components/Toast";
 import { useLive } from "@/lib/live";
 
+import { loginUrl } from "@/lib/authNav";
 export default function GroupBuyPage() {
   const params = useParams<{ code: string }>();
   const router = useRouter();
@@ -43,7 +44,7 @@ export default function GroupBuyPage() {
   useEffect(() => { const iv = setInterval(() => setNowTs(Date.now()), 1000); return () => clearInterval(iv); }, []);
 
   const join = async () => {
-    if (!isLoggedIn) { toast("Qoşulmaq üçün daxil olun", "error"); router.push("/giris"); return; }
+    if (!isLoggedIn) { toast("Qoşulmaq üçün daxil olun", "error"); router.replace(loginUrl()); return; }
     setBusy(true);
     const r = await addToCart(g.listing.id, qty);
     setBusy(false);

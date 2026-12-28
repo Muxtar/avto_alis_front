@@ -14,6 +14,7 @@ import ComplaintButton from "@/components/ComplaintButton";
 import { yangoDead, yangoReturning, yangoLabel as yangoStatusAz, YANGO_STATUS_AZ } from "@/lib/yangoStatus";
 import CameraCapture from "@/components/CameraCapture";
 
+import { loginUrl } from "@/lib/authNav";
 // ── Sifariş kartlarının rəng qrupları ──
 type OrderCat = "PENDING" | "ACTIVE" | "DONE" | "RETURN" | "CANCELLED";
 const ORDER_CATS: Record<OrderCat, { label: string; bar: string; accent: string; pill: string; chip: string; chipOn: string }> = {
@@ -93,7 +94,7 @@ export default function OrdersPage() {
 
   useEffect(() => {
     if (authLoading) return;
-    if (!isLoggedIn) { router.push("/giris"); return; }
+    if (!isLoggedIn) { router.replace(loginUrl()); return; }
     fetchOrders();
   }, [isLoggedIn, authLoading]);
 

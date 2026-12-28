@@ -10,6 +10,7 @@ import Avatar from "@/components/Avatar";
 import NotificationBell from "@/components/NotificationBell";
 import type { Locale } from "@/lib/translations";
 
+import { isBazarPath } from "@/lib/sections";
 export const LANGS: { code: Locale; label: string }[] = [{ code: "az", label: "AZ" }, { code: "ru", label: "RU" }, { code: "en", label: "EN" }];
 
 // Hesab menyusunun üç qrupu — Profil səhifəsindəki hesab menyusu (MobileAccountMenu) göstərir.
@@ -41,7 +42,6 @@ export const GROUPS: { title: string; items: { href: string; label: string }[] }
   ] },
 ];
 
-const BAZAR = ["/elanlar", "/marketplace", "/cart", "/favorites", "/locations", "/seller", "/object", "/p", "/orders", "/offers", "/iadeler", "/account", "/shared", "/g"];
 
 const I = {
   chat: <path d="M21 12a8 8 0 0 1-11.8 7L4 20l1.1-4.4A8 8 0 1 1 21 12Z" />,
@@ -66,7 +66,7 @@ export default function AppSidebar() {
   }, []);
 
   const chatPage = pathname === "/" || pathname.startsWith("/messages");
-  const bazar = BAZAR.some((p) => pathname === p || pathname.startsWith(`${p}/`));
+  const bazar = isBazarPath(pathname);
   const menu = [
     { href: "/", label: "Söhbətlər", icon: I.chat, on: chatPage && !aiTab, badge: unreadMessages },
     { href: "/sorgu", label: "Sorğu", icon: I.search, on: pathname.startsWith("/sorgu"), badge: 0 },

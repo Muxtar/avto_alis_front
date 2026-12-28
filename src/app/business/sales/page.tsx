@@ -7,6 +7,7 @@ import { useLanguage } from "@/lib/LanguageContext";
 import { useToast } from "@/components/Toast";
 import { API } from "@/lib/api";
 
+import { loginUrl } from "@/lib/authNav";
 interface Scope { businessId: number; objectId: number | null; label: string; owned: boolean }
 const STATUSES = ["PENDING", "CONFIRMED", "SHIPPED", "DELIVERED", "CANCELLED"];
 // Götürmədə «göndərmək» yoxdur — satıcı mağazada təhvil verir, alıcı təsdiqləyir.
@@ -72,7 +73,7 @@ export default function BusinessSalesPage() {
 
   useEffect(() => {
     if (authLoading) return;
-    if (!isLoggedIn) { router.push("/giris"); return; }
+    if (!isLoggedIn) { router.replace(loginUrl()); return; }
     loadScopes();
   }, [authLoading, isLoggedIn, loadScopes, router]);
 

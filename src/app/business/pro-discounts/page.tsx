@@ -12,6 +12,7 @@ import { formatPrice } from "@/lib/format";
 import ProfessionPicker from "@/components/ProfessionPicker";
 import IdCard, { IdMini, IdField } from "@/components/IdCard";
 
+import LoginRedirect from "@/components/LoginRedirect";
 interface Rule {
   profession: string; percent: number | string; scope: "ALL" | "SELECTED"; listingIds: number[];
   maxUnitsPerOrder: number | string | null; maxDiscountPerOrder: number | string | null;
@@ -68,7 +69,7 @@ function Inner() {
   };
 
   if (authLoading) return <div className="flex justify-center py-20"><div className="w-8 h-8 border-2 border-[var(--brand-to)] border-t-transparent rounded-full animate-spin" /></div>;
-  if (!isLoggedIn) return <p className="text-center py-20 text-muted">Daxil olun.</p>;
+  if (!isLoggedIn) return <LoginRedirect />;
 
   const listings: any[] = data?.listings || [];
   return (

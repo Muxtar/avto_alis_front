@@ -11,6 +11,7 @@ import { AZ_CITIES } from "@/lib/cities";
 import Link from "next/link";
 import { DURATION_PRESETS, money, type TenderCardData, type TenderKind } from "@/lib/tender";
 
+import { loginUrl } from "@/lib/authNav";
 type Mode = "BUY" | "SELL" | "BOOKING" | "RESERVE";
 const MODES: { id: Mode; label: string; hint: string; find: string; ask: string; send: string }[] = [
   { id: "BUY", label: "Almaq", hint: "Mal və ya xidmət axtarıram — yerlər mənə qiymət yazsın", find: "Nə axtarırsınız? məs. aptek, telefon mağazası", ask: "məs. Samsung S24 Ultra, 256 GB", send: "Sorğunu göndər" },
@@ -177,7 +178,7 @@ export default function TenderComposer({ onCreated, lead }: {
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!isLoggedIn || !token) { toast("Sorğu göndərmək üçün daxil olun", "error"); router.push("/giris"); return; }
+    if (!isLoggedIn || !token) { toast("Sorğu göndərmək üçün daxil olun", "error"); router.replace(loginUrl()); return; }
     if (title.trim().length < 3) { toast("Nə istədiyinizi yazın", "error"); return; }
     if (!buy && !(Number(askPrice) > 0)) { toast("Satış qiymətini yazın", "error"); return; }
     if (!cats.length) { toast("Sorğunun sahəsini seçin", "error"); return; }
@@ -429,7 +430,7 @@ export default function TenderComposer({ onCreated, lead }: {
         <TenderObjectPicker kind={kind} catKey={catKey} term={q} city={city} allCountry={countrywide} near={near}
           token={token} value={picked} onChange={setPicked} places={places} onPlaces={setPlaces} invite={buy}
           onCompose={(areas) => {
-            if (!isLoggedIn) { toast("Sorğu göndərmək üçün daxil olun", "error"); router.push("/giris"); return; }
+            if (!isLoggedIn) { toast("Sorğu göndərmək üçün daxil olun", "error"); router.replace(loginUrl()); return; }
             setDerived(areas); setStage("form");
           }}>
           {panel}

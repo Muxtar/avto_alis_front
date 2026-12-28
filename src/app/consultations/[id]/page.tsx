@@ -7,6 +7,7 @@ import ComplaintButton from "@/components/ComplaintButton";
 import OfferBar from "@/components/OfferBar";
 import { API } from "@/lib/api";
 
+import { loginUrl } from "@/lib/authNav";
 function fmt(sec: number) {
   const m = Math.floor(Math.max(0, sec) / 60), s = Math.max(0, sec) % 60;
   return `${m}:${String(s).padStart(2, "0")}`;
@@ -53,7 +54,7 @@ export default function ConsultationDetailPage() {
 
   useEffect(() => {
     if (authLoading) return;
-    if (!isLoggedIn) { router.push("/giris"); return; }
+    if (!isLoggedIn) { router.replace(loginUrl()); return; }
     Promise.all([loadSession(), loadMessages()]).finally(() => setLoading(false));
     const iv = setInterval(() => { loadSession(); loadMessages(); }, 4000);
     return () => clearInterval(iv);

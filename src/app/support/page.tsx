@@ -5,6 +5,7 @@ import { useLive } from "@/lib/live";
 import { useToast } from "@/components/Toast";
 import { API, imgUrl } from "@/lib/api";
 
+import LoginRedirect from "@/components/LoginRedirect";
 const STATUS: Record<string, { label: string; cls: string }> = {
   OPEN: { label: "Cavab gözlənir", cls: "bg-amber-500/10 text-amber-600" },
   PENDING: { label: "Cavablandı", cls: "bg-green-500/10 text-green-600" },
@@ -17,7 +18,7 @@ const CATEGORIES = [
 ];
 
 export default function SupportPage() {
-  const { token, isLoggedIn } = useAuth();
+  const { token, isLoggedIn, authLoading } = useAuth();
   const { toast } = useToast();
   const [tickets, setTickets] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
@@ -83,7 +84,8 @@ export default function SupportPage() {
     } catch { toast("Xəta", "error"); } finally { setBusy(false); }
   };
 
-  if (!isLoggedIn) return <div className="max-w-2xl mx-auto p-6 text-muted">Dəstəyə müraciət üçün daxil olun.</div>;
+  if (authLoading) return null;
+  if (!isLoggedIn) return <LoginRedirect />;
 
   return (
     <div className="max-w-2xl mx-auto p-4 sm:p-6">

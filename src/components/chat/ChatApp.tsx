@@ -22,6 +22,7 @@ import { useCall } from "@/lib/CallContext";
 import { Ico } from "@/components/ChatIcons";
 import { listingInstallmentAllowed, useInstallmentConfig } from "@/lib/installment";
 
+import { loginUrl } from "@/lib/authNav";
 const QUICK_REACTIONS = ["👍", "❤️", "😂", "😮", "😢", "🙏"];
 const CHAT_EMOJIS = ["😀","😁","😂","🤣","😊","😍","😘","😎","🤩","🥳","😉","🙂","😇","🤗","🤔","😴","😭","😡","😱","😳","🥰","😜","🤪","😏","🙄","😤","😢","😅","😬","🤯","🤒","🤕","👍","👎","👌","🙏","👏","🙌","💪","🤝","👋","✌️","🤟","🫶","❤️","🧡","💛","💚","💙","💜","🖤","🔥","✨","🎉","🎊","💯","⭐","🌟","💥","💐","🌹","☀️","🌙","⚡","☕","🍰","🍕","🎁","💰","✅","❌","❗","❓","💬","📍","🚗","⚽"];
 const fmtSecs = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
@@ -338,7 +339,7 @@ export default function ChatApp({ side = false }: { side?: boolean }) {
 
   useEffect(() => {
     if (authLoading) return;
-    if (!isLoggedIn) { router.push("/giris"); return; }
+    if (!isLoggedIn) { router.replace(loginUrl()); return; }
     fetchAll();
     // Öz kontaktlarımın nömrələrini yüklə — chat-də "kontakta əlavə et" düyməsini
     // yalnız kontaktda OLMAYAN şəxsdə göstərmək üçün.
@@ -705,7 +706,7 @@ export default function ChatApp({ side = false }: { side?: boolean }) {
     return () => { window.dispatchEvent(new CustomEvent("chat-ai-open", { detail: false })); };
   }, [aiOpen, active]);
 
-  // Deep-link: /messages?chat=<userId>&name=<ad> → birbaşa həmin söhbəti aç
+  // Deep-link: /?chat=<userId>&name=<ad> → birbaşa həmin söhbəti aç
   // (məs. sifariş səhifəsindən "Satıcıya mesaj" düyməsi).
   // Komponent daimidir, ona görə ünvan hər dəyişəndə yoxlanır (yalnız ilk açılışda yox).
   useEffect(() => {
@@ -1083,7 +1084,7 @@ export default function ChatApp({ side = false }: { side?: boolean }) {
     else if (active) fetch(threadUrl(active), { headers }).then((r) => r.json()).then((d) => { setMessages(d.messages || []); scrollToEnd(); }).catch(() => {});
   };
 
-  // Ödənişdən qayıdış: /messages?consult=<id>&paid=success|failed → həmin söhbəti aç.
+  // Ödənişdən qayıdış: /?consult=<id>&paid=success|failed → həmin söhbəti aç.
   useEffect(() => {
     if (!isLoggedIn || typeof window === "undefined") return;
     const sp = new URLSearchParams(window.location.search);

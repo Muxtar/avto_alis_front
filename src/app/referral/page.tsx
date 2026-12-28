@@ -9,6 +9,7 @@ import { API } from "@/lib/api";
 import { formatPrice } from "@/lib/format";
 import { referralUrl, copyText, shareLink, canNativeShare, fmtDate, storeHref, AUDIENCE_LABEL } from "@/lib/referral";
 
+import { loginUrl } from "@/lib/authNav";
 const btnPrimary = "px-3.5 py-2 bg-gradient-to-r from-orange-500 to-orange-600 text-white rounded-xl text-sm font-semibold disabled:opacity-50";
 const btnGhost = "px-3.5 py-2 bg-input-bg border border-input-border rounded-xl text-sm font-medium hover:border-orange-500/50 disabled:opacity-50";
 
@@ -69,7 +70,7 @@ export default function ReferralHubPage() {
 
   useEffect(() => {
     if (authLoading) return;
-    if (!isLoggedIn) { router.push("/giris"); return; }
+    if (!isLoggedIn) { router.replace(loginUrl()); return; }
     load();
     setNativeShare(canNativeShare());
   }, [isLoggedIn, authLoading, load, router]);

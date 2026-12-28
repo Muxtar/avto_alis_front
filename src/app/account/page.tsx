@@ -16,6 +16,7 @@ import QRShare from "@/components/QRShare";
 import HomeQrCard from "@/components/HomeQrCard";
 import { INSTALLMENT_MONTHS, INSTALLMENT_MIN_AMOUNT } from "@/lib/installment";
 
+import { loginUrl } from "@/lib/authNav";
 const MAX_IMAGES = 5;
 // Bu ölçüdən böyük şəkillər avtomatik sıxılır (rədd edilmir) — istifadəçi üçün ölçü fərq etməsin.
 const COMPRESS_ABOVE = 1.8 * 1024 * 1024;
@@ -128,7 +129,7 @@ function AccountPageInner() {
 
   useEffect(() => {
     if (authLoading) return;
-    if (!isLoggedIn) { router.push("/giris"); return; }
+    if (!isLoggedIn) { router.replace(loginUrl()); return; }
     fetchListings();
     loadBusinesses();
     fetch(`${API}/me/referral/programs`, { headers: { Authorization: `Bearer ${token}` } })

@@ -9,6 +9,7 @@ import { API } from "@/lib/api";
 import { formatPrice } from "@/lib/format";
 import { fmtDate } from "@/lib/referral";
 
+import { loginUrl } from "@/lib/authNav";
 // Komissiyanın vəziyyəti — ledger yoxdursa sifariş hələ yoldadır.
 function statusBadge(o: any): { label: string; cls: string } {
   if (o.referralVoided || o.status === "CANCELLED" || o.ledger?.status === "REVERSED") return { label: "Ləğv", cls: "bg-red-500/10 text-red-500" };
@@ -49,7 +50,7 @@ export default function ReferralEarningsPage() {
 
   useEffect(() => {
     if (authLoading) return;
-    if (!isLoggedIn) { router.push("/giris"); return; }
+    if (!isLoggedIn) { router.replace(loginUrl()); return; }
     load();
   }, [isLoggedIn, authLoading, load, router]);
 

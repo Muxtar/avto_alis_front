@@ -12,7 +12,7 @@ import { useToast } from "@/components/Toast";
 export const REPLY_MAX = 1000;
 
 export function chatLink(userId: number, name?: string | null) {
-  return `/messages?chat=${userId}&seg=BUSINESS&name=${encodeURIComponent(name || "")}`;
+  return `/?chat=${userId}&seg=BUSINESS&name=${encodeURIComponent(name || "")}`;
 }
 
 export function fmtReviewDate(d?: string | Date | null) {

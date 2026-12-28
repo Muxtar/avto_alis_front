@@ -7,6 +7,7 @@ import { useToast } from '@/components/Toast';
 import { API } from '@/lib/api';
 import Link from 'next/link';
 
+import { loginUrl } from "@/lib/authNav";
 interface Offer {
   id: number;
   price: number;
@@ -56,7 +57,7 @@ export default function InquiriesPage() {
   useEffect(() => {
     // Giriş vəziyyəti yüklənənə qədər gözlə — əks halda daxil olmuş istifadəçi də ana səhifəyə atılırdı.
     if (authLoading) return;
-    if (!token) { router.push('/giris'); return; }
+    if (!token) { router.replace(loginUrl()); return; }
     fetchData();
   }, [token, tab, authLoading]);
 

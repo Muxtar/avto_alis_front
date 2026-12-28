@@ -7,6 +7,7 @@ import { useLive } from "@/lib/live";
 import { useToast } from "@/components/Toast";
 import { API } from "@/lib/api";
 
+import { loginUrl } from "@/lib/authNav";
 const STATUS_LABEL: Record<string, string> = {
   REQUESTED: "Peşəkarın təsdiqi gözlənilir",
   ACCEPTED: "Qəbul edildi — ödəniş gözlənilir",
@@ -60,7 +61,7 @@ export default function ConsultationsPage() {
 
   useEffect(() => {
     if (authLoading) return;
-    if (!isLoggedIn) { router.push("/giris"); return; }
+    if (!isLoggedIn) { router.replace(loginUrl()); return; }
     load();
     // eslint-disable-next-line
   }, [isLoggedIn, authLoading]);

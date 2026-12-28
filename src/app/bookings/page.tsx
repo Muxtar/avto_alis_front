@@ -7,6 +7,7 @@ import { useLive } from "@/lib/live";
 import { useToast } from "@/components/Toast";
 import { API, imgUrl } from "@/lib/api";
 
+import { loginUrl } from "@/lib/authNav";
 const STATUS: Record<string, { label: string; cls: string }> = {
   PENDING: { label: "Gözləyir", cls: "bg-amber-500/10 text-amber-500" },
   CONFIRMED: { label: "Təsdiqlənib", cls: "bg-green-500/10 text-green-500" },
@@ -43,7 +44,7 @@ export default function BookingsPage() {
 
   useEffect(() => {
     if (authLoading) return;
-    if (!isLoggedIn) { router.push("/giris"); return; }
+    if (!isLoggedIn) { router.replace(loginUrl()); return; }
     load();
     // eslint-disable-next-line
   }, [isLoggedIn, authLoading]);

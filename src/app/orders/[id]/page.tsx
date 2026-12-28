@@ -10,6 +10,7 @@ import { API, imgUrl } from '@/lib/api';
 import OrderMap from '@/components/OrderMapWrapper';
 import { yangoLabel, YANGO_DEAD } from '@/lib/yangoStatus';
 
+import { loginUrl } from "@/lib/authNav";
 export default function OrderDetailPage() {
   const params = useParams();
   const router = useRouter();
@@ -40,7 +41,7 @@ export default function OrderDetailPage() {
 
   useEffect(() => {
     if (authLoading) return;
-    if (!isLoggedIn) { router.push('/'); return; }
+    if (!isLoggedIn) { router.replace(loginUrl()); return; }
     fetchOrder();
 
     // SHIPPED ise her 10 saniyede bir refresh et (canli konum)
@@ -180,7 +181,7 @@ export default function OrderDetailPage() {
             {order.buyer?.phone && <a href={`tel:${order.buyer.phone}`} className="block text-xs text-orange-500 hover:underline">📞 {order.buyer.phone}</a>}
             {/* Sifariş yazışması İŞ axınına gedir — şəxsi söhbətlə qarışmasın. */}
             {user?.id !== order.buyerId && order.buyerId && (
-              <Link href={`/messages?chat=${order.buyerId}&seg=BUSINESS&name=${encodeURIComponent(order.buyer?.name || '')}`} className="block text-xs text-orange-500 hover:underline mt-0.5">💬 Mesaj yaz</Link>
+              <Link href={`/?chat=${order.buyerId}&seg=BUSINESS&name=${encodeURIComponent(order.buyer?.name || '')}`} className="block text-xs text-orange-500 hover:underline mt-0.5">💬 Mesaj yaz</Link>
             )}
           </div>
           <div>
@@ -188,7 +189,7 @@ export default function OrderDetailPage() {
             <p>{order.seller?.name}</p>
             {order.seller?.phone && <a href={`tel:${order.seller.phone}`} className="block text-xs text-orange-500 hover:underline">📞 {order.seller.phone}</a>}
             {user?.id !== order.sellerId && order.sellerId && (
-              <Link href={`/messages?chat=${order.sellerId}&seg=BUSINESS&name=${encodeURIComponent(order.seller?.name || '')}`} className="block text-xs text-orange-500 hover:underline mt-0.5">💬 Mesaj yaz</Link>
+              <Link href={`/?chat=${order.sellerId}&seg=BUSINESS&name=${encodeURIComponent(order.seller?.name || '')}`} className="block text-xs text-orange-500 hover:underline mt-0.5">💬 Mesaj yaz</Link>
             )}
           </div>
           {/* Yango kuryeri — təyin olunanda ad + maşın. Kuryer alıcıya ÖZÜ zəng edir

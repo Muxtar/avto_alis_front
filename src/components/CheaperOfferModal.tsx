@@ -19,6 +19,7 @@ import { API } from "@/lib/api";
 import { AZ_CITIES } from "@/lib/cities";
 import PriceOfferForm, { type OfferListing } from "@/components/PriceOfferForm";
 
+import { loginUrl } from "@/lib/authNav";
 export interface CheaperListing extends OfferListing {
   city?: string | null;
   ownerId?: number | null;
@@ -95,7 +96,7 @@ export default function CheaperOfferModal({ listing, onClose, initialTab = "offe
           {!token ? (
             <div className="text-center py-6">
               <p className="text-sm text-muted mb-3">Təklif göndərmək üçün daxil olun.</p>
-              <button onClick={() => { onClose(); router.push("/giris"); }} className="px-5 py-2.5 rounded-xl text-white text-sm font-semibold bg-gradient-to-r from-[var(--brand-from)] to-[var(--brand-to)]">Daxil ol</button>
+              <button onClick={() => { onClose(); router.replace(loginUrl()); }} className="px-5 py-2.5 rounded-xl text-white text-sm font-semibold bg-gradient-to-r from-[var(--brand-from)] to-[var(--brand-to)]">Daxil ol</button>
             </div>
           ) : tab === "offer" ? (
             mine ? (

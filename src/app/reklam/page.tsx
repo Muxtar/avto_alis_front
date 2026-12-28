@@ -13,6 +13,7 @@ import { formatPrice } from "@/lib/format";
 import PageHero, { heroBtnPrimary } from "@/components/PageHero";
 import { adImg } from "@/components/HomeCarousel";
 
+import LoginRedirect from "@/components/LoginRedirect";
 type Placement = {
   key: "MAIN" | "SIDE"; label: string; perDay: number; max: number; used: number; free: number; nextFreeAt: string | null;
   packages: { days: number; discount: number; price: number }[];
@@ -82,7 +83,7 @@ function AdsPageInner() {
   };
 
   if (authLoading) return null;
-  if (!isLoggedIn) return <p className="text-center py-20 text-muted">Reklam vermək üçün hesabınıza daxil olun.</p>;
+  if (!isLoggedIn) return <LoginRedirect />;
 
   const active = (ads || []).filter((a) => a.status === "ACTIVE");
   const totalViews = (ads || []).reduce((s, a) => s + a.impressions, 0);

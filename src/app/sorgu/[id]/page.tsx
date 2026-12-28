@@ -15,6 +15,7 @@ import { getSocket } from "@/lib/callSocket";
 import Countdown from "@/components/tender/Countdown";
 import { tenderCats, CONDITION_AZ, STATUS_AZ, WARRANTY_AZ, bidTerms, money, trustText, type TenderBidView, type TenderCardData, type TenderQuestionView } from "@/lib/tender";
 
+import { loginUrl } from "@/lib/authNav";
 type Detail = TenderCardData & {
   winnerBidId: number | null; priceOfferId: number | null; extendedCount: number;
   owner?: { total: number; done: number; strikes: number }; canOffer?: boolean; dealSellerId?: number | null;
@@ -99,7 +100,7 @@ export default function TenderPage() {
   }, [mine]);
 
   const call = async (path: string, init: RequestInit, ok: string) => {
-    if (!token) { toast("Əvvəlcə daxil olun", "error"); router.push("/giris"); return null; }
+    if (!token) { toast("Əvvəlcə daxil olun", "error"); router.replace(loginUrl()); return null; }
     setBusy(true);
     try {
       const form = init.body instanceof FormData;
@@ -143,7 +144,7 @@ export default function TenderPage() {
     if (confirm(question)) call("/deal", { method: "POST", body: JSON.stringify({ result }) }, ok);
   };
   const join = async () => {
-    if (!token) { toast("Qoşulmaq üçün daxil olun", "error"); router.push("/giris"); return; }
+    if (!token) { toast("Qoşulmaq üçün daxil olun", "error"); router.replace(loginUrl()); return; }
     await call("/join", { method: "POST", body: JSON.stringify({ quantity: Number(joinQty) || 1 }) }, joined ? "Say dəyişdirildi" : "Sorğuya qoşuldunuz — haqq ödəmədən");
   };
   const leave = () => { if (confirm("Birgə alışdan çıxırsınız?")) call("/join", { method: "DELETE" }, "Sorğudan çıxdınız"); };
@@ -348,7 +349,7 @@ export default function TenderPage() {
               ) : (
                 <>
                   <p className="text-sm text-muted mt-1">Qarşı tərəflə sayt daxili söhbətdə görüş, çatdırılma və ödənişi razılaşın. Telefon nömrələri paylaşılmır.</p>
-                  <Link href="/messages" className={`mt-3 block text-center py-3 rounded-2xl ${BTN}`}>Söhbətə keç →</Link>
+                  <Link href="/" className={`mt-3 block text-center py-3 rounded-2xl ${BTN}`}>Söhbətə keç →</Link>
                   <div className="mt-4 pt-4 border-t border-emerald-500/30">
                     <p className="text-xs font-bold">Sövdələşmə necə bitdi?</p>
                     {t.isOwner ? (
@@ -392,7 +393,7 @@ export default function TenderPage() {
               {t.dealSellerId && winner ? (
                 <>
                   <p className="mt-1 text-sm text-muted">Qalib qiymət <b className="text-foreground">{money(winner.price)}</b> sizə də keçərlidir.</p>
-                  <Link href={`/messages?chat=${t.dealSellerId}&seg=BUSINESS`} className={`mt-3 block py-3 rounded-2xl text-center ${BTN}`}>Satıcı ilə söhbətə keç</Link>
+                  <Link href={`/?chat=${t.dealSellerId}&seg=BUSINESS`} className={`mt-3 block py-3 rounded-2xl text-center ${BTN}`}>Satıcı ilə söhbətə keç</Link>
                 </>
               ) : <p className="mt-1 text-sm text-muted">{selecting ? "Sorğu sahibi qalibi seçir — nəticə bildirişlə gələcək." : "Bu sorğu qalibsiz bağlandı."}</p>}
             </div>

@@ -9,6 +9,7 @@ import { API, imgUrl } from "@/lib/api";
 import { COMPLAINT_CAT_LABEL, complaintStatusLabel, isComplaintClosed } from "@/lib/complaints";
 import CameraCapture from "@/components/CameraCapture";
 
+import LoginRedirect from "@/components/LoginRedirect";
 const MAX_PHOTOS = 6;
 
 type Tab = "mine" | "against";
@@ -133,7 +134,7 @@ function ComplaintsInner() {
 
   // Giriş yoxlanışı bitənə qədər «daxil olun» göstərmə (səhifə açılanda qısa yanıb-sönürdü).
   if (authLoading) return <div className="min-h-[40vh] flex items-center justify-center"><div className="w-8 h-8 border-2 border-[var(--brand-from)] border-t-transparent rounded-full animate-spin" /></div>;
-  if (!isLoggedIn) return <div className="max-w-2xl mx-auto p-6 text-muted">Şikayətlərinizi görmək üçün daxil olun.</div>;
+  if (!isLoggedIn) return <LoginRedirect />;
 
   const items = tab === "mine" ? mine : against;
   const awaitingMe = against.filter((c) => ["AWAITING_SELLER", "OPEN", "EVIDENCE_REQUESTED"].includes(c.status) && !c.sellerResponse).length;

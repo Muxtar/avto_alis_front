@@ -25,6 +25,7 @@ import QRShare from "@/components/QRShare";
 import IdCard, { IdMini, IdField } from "@/components/IdCard";
 import CameraCapture from "@/components/CameraCapture";
 
+import { loginUrl } from "@/lib/authNav";
 export default function ProfilePage() {
   const { t } = useLanguage();
   const { toast } = useToast();
@@ -132,7 +133,7 @@ export default function ProfilePage() {
 
   useEffect(() => {
     if (authLoading) return;
-    if (!isLoggedIn) { router.push("/giris"); return; }
+    if (!isLoggedIn) { router.replace(loginUrl()); return; }
     Promise.all([
       fetch(`${API}/me`, { headers }).then((r) => r.json()),
       fetch(`${API}/me/listings`, { headers }).then((r) => r.json()),

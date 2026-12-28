@@ -4,6 +4,7 @@ import { usePathname } from "next/navigation";
 import { useAuth } from "@/lib/AuthContext";
 import { useLanguage } from "@/lib/LanguageContext";
 
+import { isBazarPath } from "@/lib/sections";
 /**
  * Bottom navigation bar shown only on mobile (< md):
  * Sorğu · Bazar · [Söhbətlər — mərkəzdə, böyük] · AI · Profil.
@@ -12,7 +13,6 @@ import { useLanguage } from "@/lib/LanguageContext";
  * Hidden on desktop (md+) so the existing top navbar remains primary.
  */
 // Bazar (alış-veriş) səhifələri — Navbar-dakı siyahı ilə eynidir.
-const BAZAR = ["/elanlar", "/marketplace", "/cart", "/favorites", "/locations", "/seller", "/object", "/p", "/orders", "/offers", "/iadeler", "/account", "/shared", "/g"];
 
 export default function MobileBottomNav() {
   const pathname = usePathname();
@@ -57,7 +57,7 @@ export default function MobileBottomNav() {
     <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
   );
   const chat = pathname === "/" || !!pathname?.startsWith("/messages");
-  const bazar = BAZAR.some((p) => pathname === p || pathname?.startsWith(`${p}/`));
+  const bazar = isBazarPath(pathname);
 
   return (
     <>

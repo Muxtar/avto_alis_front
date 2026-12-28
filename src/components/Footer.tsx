@@ -50,7 +50,7 @@ export default function Footer() {
               <Link href="/elanlar" className="text-muted text-sm hover:text-orange-500 transition-colors">{t('marketplace')}</Link>
               <Link href="/inquiries" className="text-muted text-sm hover:text-orange-500 transition-colors">{t('inquiries')}</Link>
               <Link href="/orders" className="text-muted text-sm hover:text-orange-500 transition-colors">{t('orders')}</Link>
-              <Link href="/messages" className="text-muted text-sm hover:text-orange-500 transition-colors">{t('messages')}</Link>
+              <Link href="/" className="text-muted text-sm hover:text-orange-500 transition-colors">{t('messages')}</Link>
             </div>
           </div>
 

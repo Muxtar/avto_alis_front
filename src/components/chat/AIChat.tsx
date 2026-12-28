@@ -7,6 +7,7 @@ import { useToast } from "@/components/Toast";
 import { useCart } from "@/lib/CartContext";
 import { API } from "@/lib/api";
 
+import { loginUrl } from "@/lib/authNav";
 interface Msg { role: "user" | "assistant"; content: string; at?: number }
 interface Pending { type: string; endpoint: string; method: string; body: any; summary: string }
 
@@ -233,7 +234,7 @@ export default function AIChat({ embedded = false }: { embedded?: boolean }) {
 
       {/* Giriş */}
       {!isLoggedIn ? (
-        <button onClick={() => router.push("/giris")} className="w-full py-3 surface rounded-xl text-sm text-muted">AI köməkçidən istifadə üçün daxil olun</button>
+        <button onClick={() => router.replace(loginUrl())} className="w-full py-3 surface rounded-xl text-sm text-muted">AI köməkçidən istifadə üçün daxil olun</button>
       ) : (
         <form onSubmit={(e) => { e.preventDefault(); send(input); }} className="flex gap-2 sticky bottom-3">
           <input

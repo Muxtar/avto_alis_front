@@ -5,6 +5,7 @@ import { useLive } from "@/lib/live";
 import { useToast } from "@/components/Toast";
 import { API } from "@/lib/api";
 
+import LoginRedirect from "@/components/LoginRedirect";
 const az = (n: number) => (n || 0).toLocaleString("az-AZ", { minimumFractionDigits: 0, maximumFractionDigits: 2 });
 const LEDGER: Record<string, { label: string; cls: string }> = {
   PENDING: { label: "Gözləyir (çatdırılma)", cls: "text-amber-600" },
@@ -14,7 +15,7 @@ const LEDGER: Record<string, { label: string; cls: string }> = {
 };
 
 export default function EarningsPage() {
-  const { token, isLoggedIn } = useAuth();
+  const { token, isLoggedIn, authLoading } = useAuth();
   const { toast } = useToast();
   const [data, setData] = useState<any>(null);
   const [loading, setLoading] = useState(true);
@@ -31,7 +32,8 @@ export default function EarningsPage() {
   // Admin ödəniş edəndə / sifariş statusu dəyişəndə balans dərhal yenilənsin.
   useLive(["payout", "order", "return"], () => load(true));
 
-  if (!isLoggedIn) return <div className="max-w-2xl mx-auto p-6 text-muted">Qazancınızı görmək üçün daxil olun.</div>;
+  if (authLoading) return null;
+  if (!isLoggedIn) return <LoginRedirect />;
   if (loading) return <div className="flex justify-center py-20"><div className="w-8 h-8 border-2 border-orange-500 border-t-transparent rounded-full animate-spin" /></div>;
 
   const b = data?.balance || { available: 0, pending: 0, paidOut: 0, commissionDueCash: 0 };

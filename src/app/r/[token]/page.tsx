@@ -9,6 +9,7 @@ import { API, imgUrl } from "@/lib/api";
 import { formatPrice } from "@/lib/format";
 import { fmtDate } from "@/lib/referral";
 
+import { loginUrl } from "@/lib/authNav";
 // Alıcı referal linki açır → məhsulları ADİ səbətə (referal bağlantısı ilə) atır
 // → ödəniş/çatdırılma adi checkout-da (/cart).
 export default function ReferralLinkPage() {
@@ -42,7 +43,7 @@ export default function ReferralLinkPage() {
   const goLogin = () => {
     // Daxil olduqdan sonra bu linkə qayıtmaq üçün (verify səhifəsi oxuyur).
     try { localStorage.setItem("afterLogin", `/r/${linkToken}`); } catch { /* storage bağlı */ }
-    router.push("/giris");
+    router.replace(loginUrl());
   };
 
   const addToCart = async () => {

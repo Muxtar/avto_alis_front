@@ -28,7 +28,7 @@ export default function PaymentReturnPage() {
       const consult = sessionStorage.getItem("consultPay");
       if (consult) {
         sessionStorage.removeItem("consultPay");
-        window.location.replace(`/messages?consult=${encodeURIComponent(consult)}&paid=${status}`);
+        window.location.replace(`/?consult=${encodeURIComponent(consult)}&paid=${status}`);
         return;
       }
       // Ana səhifə reklamı ödənişi — «Reklamlarım» səhifəsinə qayıt.

@@ -15,6 +15,7 @@ import ProfessionPicker from "@/components/ProfessionPicker";
 import CameraCapture from "@/components/CameraCapture";
 import StoreTypePicker from "@/components/StoreTypePicker";
 
+import { loginUrl } from "@/lib/authNav";
 // Obyektin mağaza kateqoriyaları (ən azı biri) — sorğular bu kateqoriyalar üzrə göndərilir.
 const NEED_AREA = "Ən azı bir mağaza tipi seçin";
 
@@ -133,7 +134,7 @@ export default function BusinessPage() {
 
   useEffect(() => {
     if (authLoading) return;
-    if (!isLoggedIn) { router.push("/giris"); return; }
+    if (!isLoggedIn) { router.replace(loginUrl()); return; }
     load();
   }, [authLoading, isLoggedIn, load, router]);
 

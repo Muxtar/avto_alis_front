@@ -70,7 +70,7 @@ export default function ExternalOffersSection() {
               <span className="truncate">Alıcı: <b className="text-foreground">{r.buyer?.name || "İstifadəçi"}</b></span>
             </span>
             {r.buyer && (
-              <Link href={`/messages?chat=${r.buyer.id}&name=${encodeURIComponent(r.buyer.name || "")}`}
+              <Link href={`/?chat=${r.buyer.id}&name=${encodeURIComponent(r.buyer.name || "")}`}
                 className="px-3 py-2 rounded-lg bg-orange-500 text-white text-xs font-bold hover:bg-orange-600">Cavab yaz</Link>
             )}
           </div>

@@ -8,6 +8,7 @@ import { formatPrice } from "@/lib/format";
 import PageHero, { heroBtnPrimary } from "@/components/PageHero";
 import ReceiptScanner from "@/components/ReceiptScanner";
 
+import LoginRedirect from "@/components/LoginRedirect";
 export default function ReceiptsPage() {
   const { token, isLoggedIn, authLoading } = useAuth();
   const [list, setList] = useState<any[] | null>(null);
@@ -17,7 +18,7 @@ export default function ReceiptsPage() {
     fetch(`${API}/me/receipts`, { headers: { Authorization: `Bearer ${token}` } }).then((r) => r.json()).then((d) => setList(d.receipts || [])).catch(() => setList([]));
   }, [token]);
   if (authLoading) return null;
-  if (!isLoggedIn) return <p className="text-center py-20 text-muted">Çeklərinizi görmək üçün daxil olun.</p>;
+  if (!isLoggedIn) return <LoginRedirect />;
   const total = (list || []).reduce((s, r) => s + (r.total || 0), 0);
   return (
     <div className="modern-page max-w-3xl mx-auto px-3 sm:px-6 py-6">

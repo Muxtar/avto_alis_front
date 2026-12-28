@@ -10,6 +10,7 @@ import { API, imgUrl } from "@/lib/api";
 import { formatPrice } from "@/lib/format";
 import IdCard, { IdField } from "@/components/IdCard";
 
+import LoginRedirect from "@/components/LoginRedirect";
 const ago = (iso: string) => {
   const d = Math.floor((Date.now() - new Date(iso).getTime()) / 864e5);
   return d <= 0 ? "bu gün" : d === 1 ? "dünən" : `${d} gün əvvəl`;
@@ -32,6 +33,7 @@ export default function ReceiptPage() {
     await fetch(`${API}/me/receipts/${id}`, { method: "DELETE", headers: { Authorization: `Bearer ${token}` } });
     toast("Çek silindi", "success"); router.push("/receipts");
   };
+  if (!authLoading && !token) return <LoginRedirect />;
   if (authLoading || (!r && !err)) return <div className="flex justify-center py-20"><div className="w-8 h-8 border-2 border-[var(--brand-to)] border-t-transparent rounded-full animate-spin" /></div>;
   if (err) return <p className="text-center py-20 text-muted">{err} · <Link href="/receipts" className="text-[var(--brand-to)] font-semibold">Çeklərim</Link></p>;
 

@@ -9,6 +9,7 @@ import { API } from "@/lib/api";
 import { CATEGORY_NAMES, getSubs, buildCat } from "@/lib/categories";
 import { EXCEL_COLUMNS, parseSheetRows, type ImportRow } from "@/lib/excelImport";
 
+import LoginRedirect from "@/components/LoginRedirect";
 // Hər məhsul üçün eyni kateqoriya seçilir (Excel-də kateqoriya sütunu yoxdur).
 const DEFAULT_IMPORT_CATEGORY = "Digər";
 
@@ -63,10 +64,7 @@ function ExcelImportInner() {
       .catch(() => undefined);
   }, [token, isVoen]);
 
-  if (!authLoading && !token) {
-    router.push("/giris");
-    return null;
-  }
+  if (!authLoading && !token) return <LoginRedirect />;
 
   // Nümunə .xlsx şablonu — sütunlar məhz idxalın oxuduğu sırada.
   const downloadTemplate = async () => {

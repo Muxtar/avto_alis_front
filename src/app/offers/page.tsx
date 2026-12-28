@@ -13,6 +13,7 @@ import { API, imgUrl } from "@/lib/api";
 import ExternalOffersSection from "@/components/ExternalOffersSection";
 import { formatPrice, formatPostedAt } from "@/lib/format";
 
+import { loginUrl } from "@/lib/authNav";
 type Role = "buying" | "selling";
 type OfferStatus = "PENDING" | "COUNTERED" | "ACCEPTED" | "REJECTED" | "CANCELLED" | "EXPIRED" | "USED";
 
@@ -111,7 +112,7 @@ export default function OffersPage() {
 
   useEffect(() => {
     if (authLoading) return;
-    if (!isLoggedIn) { router.push("/giris"); return; }
+    if (!isLoggedIn) { router.replace(loginUrl()); return; }
     fetchAll();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isLoggedIn, authLoading, token]);
@@ -370,7 +371,7 @@ export default function OffersPage() {
                           {o.status === "ACCEPTED" && (
                             <>
                               {o.online === false ? (
-                                <Link href={`/messages?chat=${o.sellerId}&seg=BUSINESS&name=${encodeURIComponent(o.counterparty?.name || "")}`}
+                                <Link href={`/?chat=${o.sellerId}&seg=BUSINESS&name=${encodeURIComponent(o.counterparty?.name || "")}`}
                                   className="flex-1 sm:flex-none px-5 py-2.5 rounded-xl text-sm font-bold text-white text-center bg-gradient-to-r from-[var(--brand-from)] to-[var(--brand-to)] hover:brightness-110">
                                   💬 Satıcıya yaz — {formatPrice(Math.round(effPrice * o.quantity * 100) / 100)} ₼
                                 </Link>
@@ -438,7 +439,7 @@ export default function OffersPage() {
                         </div>
                       )}
                       {tab === "selling" && o.status === "ACCEPTED" && o.online === false && (
-                        <Link href={`/messages?chat=${o.buyerId}&seg=BUSINESS&name=${encodeURIComponent(o.counterparty?.name || "")}`}
+                        <Link href={`/?chat=${o.buyerId}&seg=BUSINESS&name=${encodeURIComponent(o.counterparty?.name || "")}`}
                           className="inline-block px-4 py-2 rounded-xl text-sm font-semibold text-white bg-gradient-to-r from-[var(--brand-from)] to-[var(--brand-to)] hover:brightness-110">
                           💬 Alıcıya yaz — satışı tamamlayın
                         </Link>

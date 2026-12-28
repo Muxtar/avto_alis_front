@@ -7,6 +7,7 @@ import { useAuth } from "@/lib/AuthContext";
 import { useToast } from "@/components/Toast";
 import { API } from "@/lib/api";
 
+import { takeAfterLogin } from "@/lib/authNav";
 export default function LoginPage() {
   const { t } = useLanguage();
   const { toast } = useToast();
@@ -17,7 +18,7 @@ export default function LoginPage() {
 
   useEffect(() => {
     if (!authLoading && isLoggedIn) {
-      router.replace("/");
+      router.replace(takeAfterLogin());
     }
   }, [authLoading, isLoggedIn, router]);
 

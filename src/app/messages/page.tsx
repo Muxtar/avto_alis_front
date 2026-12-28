@@ -1,5 +1,5 @@
 "use client";
-// Köhnə ünvan (/messages?chat=…) — ana səhifə ilə eyni çat.
+// Köhnə ünvan (/?chat=…) — ana səhifə ilə eyni çat.
 import ChatRoute from "@/components/chat/ChatRoute";
 
 export default function Page() {

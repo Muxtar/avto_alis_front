@@ -6,6 +6,7 @@ import { useAuth } from "@/lib/AuthContext";
 import { useToast } from "@/components/Toast";
 import { API } from "@/lib/api";
 
+import { takeAfterLogin } from "@/lib/authNav";
 function VerifyContent() {
   const { t } = useLanguage();
   const { toast } = useToast();
@@ -43,11 +44,8 @@ function VerifyContent() {
       if (res.ok && data.success) {
         login(data.token, data.user);
         // Referal linkindən daxil olmağa gələn alıcı — həmin linkə qaytar.
-        let after: string | null = null;
-        try { after = localStorage.getItem("afterLogin"); } catch { /* storage bağlı */ }
         if (data.user?.profileComplete ?? data.profileComplete) {
-          try { localStorage.removeItem("afterLogin"); } catch { /* */ }
-          router.push(after && /^\/r\/[A-Za-z0-9]+$/.test(after) ? after : "/");
+          router.push(takeAfterLogin());
         } else {
           router.push("/complete-profile");
         }

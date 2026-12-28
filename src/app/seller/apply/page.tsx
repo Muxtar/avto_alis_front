@@ -8,6 +8,7 @@ import { useToast } from "@/components/Toast";
 import { useLive } from "@/lib/live";
 import { API } from "@/lib/api";
 
+import { loginUrl } from "@/lib/authNav";
 type ApplicationStatus = "NONE" | "PENDING" | "APPROVED" | "REJECTED";
 
 export default function SellerApplyPage() {
@@ -30,7 +31,7 @@ export default function SellerApplyPage() {
 
   useEffect(() => {
     if (authLoading) return;
-    if (!token) { router.push("/giris"); return; }
+    if (!token) { router.replace(loginUrl()); return; }
     if (!user?.profileComplete) { router.push("/complete-profile"); return; }
     if (user.type !== "MECHANIC" && user.type !== "PARTS_SELLER") {
       toast("Yalnız usta və hissə satıcıları KYC üçün müraciət edə bilər", "error");

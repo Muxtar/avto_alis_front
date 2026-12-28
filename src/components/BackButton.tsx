@@ -1,6 +1,7 @@
 "use client";
 import { usePathname, useRouter } from "next/navigation";
 
+import { isBazarPath } from "@/lib/sections";
 // Qlobal "Geri" düyməsi — dərin səhifələrdə (elan → obyekt → profil ...) bir
 // addım geri qayıtmağa imkan verir. Tarixçə yoxdursa ana bazara yönləndirir.
 // Yalnız üst səviyyə səhifələrdə gizlədilir.
@@ -22,9 +23,9 @@ export default function BackButton() {
   if (pathname.startsWith("/admin")) return null;
 
   const goBack = () => {
-    // Tarixçə varsa bir addım geri; birbaşa link ilə gəlinibsə ana bazara.
+    // Tarixçə varsa bir addım geri; birbaşa link ilə gəlinibsə bölmənin əvvəlinə (Bazar və ya çat).
     if (typeof window !== "undefined" && window.history.length > 1) router.back();
-    else router.push("/");
+    else router.push(isBazarPath(pathname) ? "/elanlar" : "/");
   };
 
   // Axını tutan zolaq — məzmunun üstündə, SAĞDA və kiçik (VÖEN ilə elan

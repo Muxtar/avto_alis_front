@@ -53,7 +53,7 @@ export default function MiniChat({ partnerId, name, topic, token, onClose }: {
     <div className="mt-1.5 rounded-xl border border-[var(--brand-from)]/40 bg-card">
       <div className="flex items-center gap-2 px-3 py-2 border-b border-card-border">
         <p className="min-w-0 flex-1 text-sm font-bold truncate">{name}</p>
-        <Link href={`/messages?chat=${partnerId}&seg=BUSINESS&name=${encodeURIComponent(name)}`} className="shrink-0 text-xs font-semibold text-[var(--brand-to)] hover:underline">Tam çat ↗</Link>
+        <Link href={`/?chat=${partnerId}&seg=BUSINESS&name=${encodeURIComponent(name)}`} className="shrink-0 text-xs font-semibold text-[var(--brand-to)] hover:underline">Tam çat ↗</Link>
         <button type="button" onClick={onClose} aria-label="Bağla" className="shrink-0 h-7 w-7 rounded-full text-muted hover:bg-input-bg">✕</button>
       </div>
       <div ref={box} className="max-h-56 overflow-y-auto px-3 py-2 flex flex-col gap-1.5">

@@ -20,6 +20,8 @@ import ReceiptScanner from "@/components/ReceiptScanner";
 import WebcamCapture from "@/components/WebcamCapture";
 import { GROUPS } from "@/components/shell/AppSidebar";
 
+import { loginUrl } from "@/lib/authNav";
+import { isBazarPath } from "@/lib/sections";
 const languages: { code: Locale; label: string; flag: string }[] = [
   { code: "az", label: "AZ", flag: "🇦🇿" },
   { code: "ru", label: "RU", flag: "🇷🇺" },
@@ -63,7 +65,6 @@ function addRecentSearch(q: string) {
 const BAZAR_MENU = GROUPS.find((g) => g.title === "Bazar")?.items ?? [];
 const PINK = "#4348f8";           // əsas vurğu (istifadəçi seçimi)
 
-const BAZAR_PATHS = ["/elanlar", "/marketplace", "/cart", "/favorites", "/locations", "/object", "/p", "/orders", "/offers", "/iadeler", "/account", "/shared", "/g"];
 
 export default function Navbar() {
   const { locale, setLocale, t } = useLanguage();
@@ -74,7 +75,7 @@ export default function Navbar() {
   const router = useRouter();
   // Bazar (alış-veriş) səhifələri — Kataloq, axtarış, seçilmişlər və səbət yalnız bunlarda görünür.
   const pathname = usePathname() || "";
-  const bazar = BAZAR_PATHS.some((p) => pathname === p || pathname.startsWith(`${p}/`));
+  const bazar = isBazarPath(pathname);
   const section = bazar ? "bazar" : pathname === "/" || pathname.startsWith("/messages") ? "messages" : pathname.startsWith("/sorgu") ? "sorgu" : "";
   // Geniş ekranda Bazar zolağı sağ pəncərənin başlığıdır — söhbət başlığı kimi açıq fonda.
   const inpane = useWideShell();
@@ -520,7 +521,7 @@ export default function Navbar() {
                           {([
                             { href: "/sorgu", l: "Sorğu", i: "🔎", n: 0 },
                             { href: "/sorgu?tab=incoming", l: "Gələnlər", i: "📥", n: 0 },
-                            { href: "/messages", l: "Mesajlar", i: "💬", n: unreadMessages },
+                            { href: "/", l: "Mesajlar", i: "💬", n: unreadMessages },
                             { href: "/elanlar", l: "Bazar", i: "🛍️", n: 0 },
                           ]).map((q) => (
                             <Link key={q.href} href={q.href} onClick={() => setUserOpen(false)}
@@ -787,7 +788,7 @@ export default function Navbar() {
                 )}
               </button>
               {/* QR — e-kassa çekini oxut: məhsullar saytda axtarılır. */}
-              <button type="button" onClick={() => { if (!isLoggedIn) { router.push("/giris"); return; } setReceiptOpen(true); }}
+              <button type="button" onClick={() => { if (!isLoggedIn) { router.replace(loginUrl()); return; } setReceiptOpen(true); }}
                 title="Çekin QR kodunu oxut" aria-label="Çekin QR kodunu oxut"
                 className="px-2.5 flex items-center justify-center rounded-xl bg-white text-[#64748b] hover:text-[var(--brand-to)] hover:bg-[#f1f3fb] transition-colors">
                 <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 14h2M14 18h2M18 18h2v2M18 16v2" /></svg>

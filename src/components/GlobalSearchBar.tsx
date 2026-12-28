@@ -7,6 +7,7 @@ import { useToast } from "@/components/Toast";
 import { AZ_CITIES } from "@/lib/cities";
 import { API } from "@/lib/api";
 
+import { loginUrl } from "@/lib/authNav";
 const CURRENT_YEAR = new Date().getFullYear();
 
 export default function GlobalSearchBar() {
@@ -66,7 +67,7 @@ export default function GlobalSearchBar() {
     if (!isLoggedIn || !token) {
       toast(t("loginRequired") || "Login required", "error");
       e.target.value = "";
-      router.push("/giris");
+      router.replace(loginUrl());
       return;
     }
     if (file.size > 5 * 1024 * 1024) {

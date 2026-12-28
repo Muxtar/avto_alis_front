@@ -6,6 +6,7 @@ import { useAuth } from '@/lib/AuthContext';
 import { useToast } from '@/components/Toast';
 import { API } from '@/lib/api';
 
+import { loginUrl } from "@/lib/authNav";
 interface SavedAddress {
   id: number;
   label: string;
@@ -27,7 +28,7 @@ export default function AddressesPage() {
 
   useEffect(() => {
     if (authLoading) return;
-    if (!isLoggedIn) { router.push('/'); return; }
+    if (!isLoggedIn) { router.replace(loginUrl()); return; }
     fetchData();
   }, [isLoggedIn, authLoading]);
 

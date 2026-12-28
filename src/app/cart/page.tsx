@@ -15,6 +15,7 @@ import LocationPicker from "@/components/LocationPickerWrapper";
 import ShareButton from "@/components/ShareButton";
 import QtyInput from "@/components/QtyInput";
 
+import { loginUrl } from "@/lib/authNav";
 /** Razılaşdırılmış qiymətin son tarixi: «28.09, 14:30». */
 function fmtUntil(d: string | Date): string {
   const x = new Date(d);
@@ -313,7 +314,7 @@ export default function CartPage() {
 
   useEffect(() => {
     if (authLoading) return;
-    if (!isLoggedIn) { router.push("/giris"); return; }
+    if (!isLoggedIn) { router.replace(loginUrl()); return; }
     fetchCart();
     setPhone(user?.phone || "");
     fetchAddresses();

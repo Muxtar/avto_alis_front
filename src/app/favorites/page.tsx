@@ -7,6 +7,7 @@ import { useToast } from '@/components/Toast';
 import { API, imgUrl } from '@/lib/api';
 import Link from 'next/link';
 
+import { loginUrl } from "@/lib/authNav";
 export default function FavoritesPage() {
   const { t } = useLanguage();
   const { toast } = useToast();
@@ -17,7 +18,7 @@ export default function FavoritesPage() {
 
   useEffect(() => {
     if (authLoading) return;
-    if (!isLoggedIn) { router.push('/'); return; }
+    if (!isLoggedIn) { router.replace(loginUrl()); return; }
     fetchData();
   }, [isLoggedIn, authLoading]);
 

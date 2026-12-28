@@ -9,6 +9,7 @@ import { API, imgUrl } from "@/lib/api";
 import { complaintStatusLabel } from "@/lib/complaints";
 import CameraCapture from "@/components/CameraCapture";
 
+import { loginUrl } from "@/lib/authNav";
 /* ── İADƏLƏR ──
    Alıcı və satıcı üçün iadənin bütün yolu: sorğu → təsdiq → göndərmə →
    qəbul → pulun qaytarılması, hər mərhələnin son müddəti və tarixçə.
@@ -575,7 +576,7 @@ function IadelerInner() {
 
   useEffect(() => {
     if (authLoading) return;
-    if (!isLoggedIn) router.push("/giris");
+    if (!isLoggedIn) router.replace(loginUrl());
   }, [authLoading, isLoggedIn, router]);
 
   const loadDetail = useCallback(async (id: number) => {

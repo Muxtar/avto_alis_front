@@ -17,6 +17,7 @@ import { SOCIAL_META } from "@/lib/social";
 import SocialIcon from "@/components/SocialIcon";
 import OfferModal, { type OfferTarget } from "@/components/OfferModal";
 
+import { loginUrl } from "@/lib/authNav";
 /** Şəxsin tam profili. Həm /seller/[id] səhifəsi, həm də çatın sağ paneli (`embedded`) bunu göstərir.
  *  Düzülüş ekranın yox, ÖZ qabının eninə görə dəyişir (@container) — dar paneldə telefon görünüşü alınır. */
 export default function SellerProfile({ id, embedded = false }: { id: string | number; embedded?: boolean }) {
@@ -49,7 +50,7 @@ export default function SellerProfile({ id, embedded = false }: { id: string | n
   // «Rəy al» — əvvəl ödəniş, sonra qəbul (OfferModal). Paket və ya öz təklifin.
   const [offerTarget, setOfferTarget] = useState<OfferTarget | null>(null);
   const requestConsultation = (offerId: number) => {
-    if (!isLoggedIn) { router.push("/giris"); return; }
+    if (!isLoggedIn) { router.replace(loginUrl()); return; }
     const o = data?.user?.consultationOffers?.find((x: any) => x.id === offerId);
     if (!o) return;
     setOfferTarget({ kind: "package", offerId, name: data.user.name, title: o.title, price: o.price, minutes: o.durationMinutes, quantity: getQty(offerId) });
@@ -154,7 +155,7 @@ export default function SellerProfile({ id, embedded = false }: { id: string | n
                 <button
                   onClick={() => {
                     if (!isLoggedIn || !token) { router.push(`/?next=/seller/${params.id}`); return; }
-                    router.push(`/messages?chat=${user.id}&name=${encodeURIComponent(user.name || "")}`);
+                    router.push(`/?chat=${user.id}&name=${encodeURIComponent(user.name || "")}`);
                   }}
                   className="ml-auto shrink-0 inline-flex items-center gap-1.5 px-3.5 h-9 rounded-xl text-white text-sm font-bold cta-gradient hover:opacity-90 transition-opacity">
                   <svg className="w-[18px] h-[18px]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M8.625 12a.375.375 0 11-.75 0 .375.375 0 01.75 0zm0 0H8.25m4.125 0a.375.375 0 11-.75 0 .375.375 0 01.75 0zm0 0H12m4.125 0a.375.375 0 11-.75 0 .375.375 0 01.75 0zm0 0h-.375M21 12c0 4.556-4.03 8.25-9 8.25a9.764 9.764 0 01-2.555-.337A5.972 5.972 0 015.41 20.97a5.969 5.969 0 01-.474-.065 4.48 4.48 0 00.978-2.025c.09-.457-.133-.901-.467-1.226C3.93 16.178 3 14.189 3 12c0-4.556 4.03-8.25 9-8.25s9 3.694 9 8.25z" /></svg>
@@ -252,7 +253,7 @@ export default function SellerProfile({ id, embedded = false }: { id: string | n
                     </div>
                   ))}
                 </div>
-                <button onClick={() => { if (!isLoggedIn) { router.push("/giris"); return; } setOfferTarget({ kind: "user", id: user.id, name: user.name, avatar: user.avatar }); }}
+                <button onClick={() => { if (!isLoggedIn) { router.replace(loginUrl()); return; } setOfferTarget({ kind: "user", id: user.id, name: user.name, avatar: user.avatar }); }}
                   className="mt-2.5 w-full py-2.5 rounded-xl border border-dashed border-orange-500/50 text-orange-600 text-sm font-semibold hover:bg-orange-500/5">
                   ✍️ Öz təklifini yaz (müddət + qiymət)
                 </button>

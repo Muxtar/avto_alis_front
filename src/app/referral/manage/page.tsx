@@ -9,6 +9,7 @@ import { API, imgUrl } from "@/lib/api";
 import { formatPrice } from "@/lib/format";
 import ProfessionPicker from "@/components/ProfessionPicker";
 
+import { loginUrl } from "@/lib/authNav";
 // REFERAL SATIŞ — satıcı tərəfi: "məhsullarımı kim komissiya ilə sata bilər".
 // Proqram şəxsi elanlar (objectId=null) və ya hər mağaza (obyekt) üçün ayrıca qurulur.
 
@@ -137,7 +138,7 @@ function ManageInner() {
 
   useEffect(() => {
     if (authLoading) return;
-    if (!isLoggedIn) { router.push("/giris"); return; }
+    if (!isLoggedIn) { router.replace(loginUrl()); return; }
     loadPrograms();
   }, [authLoading, isLoggedIn, router, loadPrograms]);
 
@@ -544,7 +545,7 @@ function ManageInner() {
                           <td className="px-3 py-2.5 text-right whitespace-nowrap font-semibold text-orange-500">{azn(st.commission)}</td>
                           <td className="px-3 py-2.5">
                             <div className="flex gap-1.5 justify-end">
-                              <Link href={`/messages?chat=${s.userId}&seg=BUSINESS&name=${encodeURIComponent(s.name || "")}`} className={btnGhost}>💬 Mesaj</Link>
+                              <Link href={`/?chat=${s.userId}&seg=BUSINESS&name=${encodeURIComponent(s.name || "")}`} className={btnGhost}>💬 Mesaj</Link>
                               {p && (p.status === "REVOKED" || p.status === "REJECTED") ? (
                                 <button disabled={!!busy} onClick={() => partnerAction(p.id, { action: "reactivate" }, "Yenidən aktivləşdirildi ✓")} className={btnGhost}>Aktivləşdir</button>
                               ) : p && p.status === "ACTIVE" ? (
