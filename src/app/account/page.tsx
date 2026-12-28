@@ -504,7 +504,7 @@ function AccountPageInner() {
   const showField = (f: string) => catFields.includes(f as any);
 
   return (
-    <div className="modern-page max-w-4xl mx-auto px-3 sm:px-6 py-4 sm:py-6">
+    <div className="modern-page page-frame">
       {/* Başlıq — satıcı kabineti (profil kimlik kartlarının dili) */}
       <PageHero
         icon="📋" kicker="tradixai · satıcı kabineti" title={t("myListings")}

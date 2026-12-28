@@ -38,8 +38,8 @@ export default function EarningsPage() {
 
   const b = data?.balance || { available: 0, pending: 0, paidOut: 0, commissionDueCash: 0 };
   return (
-    <div className="max-w-2xl mx-auto p-4 sm:p-6">
-      <h1 className="text-xl font-bold mb-1">Qazancım</h1>
+    <div className="page-frame">
+      <h1 className="page-title mb-1">Qazancım</h1>
       <p className="text-sm text-muted mb-4">Satışlarınızdan qazanc və ödənişlər. Platforma komissiyası çıxıldıqdan sonra net məbləğ.</p>
 
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-5">

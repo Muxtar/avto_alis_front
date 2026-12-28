@@ -88,9 +88,9 @@ export default function SupportPage() {
   if (!isLoggedIn) return <LoginRedirect />;
 
   return (
-    <div className="max-w-2xl mx-auto p-4 sm:p-6">
+    <div className="page-frame">
       <div className="flex items-center justify-between mb-1">
-        <h1 className="text-xl font-bold">Dəstək</h1>
+        <h1 className="page-title">Dəstək</h1>
         <button onClick={() => { setCreating(true); setSel(null); }} className="px-4 py-2 bg-orange-500 text-white rounded-lg text-sm font-semibold">+ Yeni müraciət</button>
       </div>
       <p className="text-sm text-muted mb-5">Sifariş, ödəniş, hesab və digər məsələlərlə bağlı bizə yazın.</p>

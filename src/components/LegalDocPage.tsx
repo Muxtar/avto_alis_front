@@ -27,9 +27,9 @@ export default function LegalDocPage({ slug }: { slug: string }) {
   }
 
   return (
-    <div className="page-wrap py-6 sm:py-10">
-      <div className="max-w-3xl mx-auto">
-        <h1 className="text-2xl sm:text-3xl font-bold mb-1">{doc.title}</h1>
+    <div className="page-frame is-text">
+      <div>
+        <h1 className="page-title mb-1">{doc.title}</h1>
         <p className="text-muted text-xs mb-6">
           Versiya {doc.version} · dərc: {new Date(doc.publishedAt).toLocaleDateString("az-AZ")}
         </p>

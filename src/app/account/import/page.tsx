@@ -178,9 +178,9 @@ function ExcelImportInner() {
   const inputCls = "w-full px-4 py-3 bg-input-bg border border-input-border rounded-xl text-foreground";
 
   return (
-    <div className="max-w-4xl mx-auto px-3 sm:px-6 py-6">
+    <div className="page-frame">
       <Link href="/account" className="text-sm text-orange-500 hover:text-orange-400">← {t("backToAccount") || "Hesaba qayıt"}</Link>
-      <h1 className="text-2xl font-bold mt-2 mb-1">{t("excelImportTitle")}</h1>
+      <h1 className="page-title mt-2 mb-1">{t("excelImportTitle")}</h1>
       <p className="text-muted text-sm mb-5">{t("excelImportDesc")}</p>
 
       {/* VÖEN-li toplu yükləmə üçün biznes obyekti seçimi (mütləq) */}

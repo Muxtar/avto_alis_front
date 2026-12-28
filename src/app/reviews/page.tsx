@@ -68,8 +68,8 @@ function ReviewsInner() {
   }
 
   return (
-    <div className="max-w-3xl mx-auto p-4 sm:p-6">
-      <h1 className="text-xl font-bold mb-1">Aldığım rəylər</h1>
+    <div className="page-frame">
+      <h1 className="page-title mb-1">Aldığım rəylər</h1>
       <p className="text-sm text-muted mb-4">Elanlarınıza, obyektlərinizə və profilinizə yazılmış rəylər. Mənfi rəylərə cavab verin və müştəri ilə əlaqə saxlayın.</p>
 
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-5">

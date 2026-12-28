@@ -41,7 +41,7 @@ export default function ReceiptPage() {
   const isPortal = !String(r.fiscalId).startsWith("photo-");
   const mismatches = r.items.filter((i: any) => i.check === "mismatch").length;
   return (
-    <div className="modern-page max-w-3xl mx-auto px-3 sm:px-6 py-6">
+    <div className="modern-page page-frame">
       <Link href="/receipts" className="text-xs text-muted hover:text-foreground">← Çeklərim</Link>
 
       <IdCard icon="🧾" title={r.store?.objectName || "Satış çeki"} tone="brand" className="mt-2"

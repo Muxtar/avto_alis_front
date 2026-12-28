@@ -84,9 +84,9 @@ export default function SharedLinksPage() {
   }
 
   return (
-    <div className="max-w-3xl mx-auto px-3 sm:px-6 py-6">
+    <div className="page-frame">
       <div className="flex items-center justify-between gap-2 mb-1">
-        <h1 className="text-xl sm:text-2xl font-bold">🔗 Paylaşdığım linklər / paketlər</h1>
+        <h1 className="page-title">Paylaşdığım linklər / paketlər</h1>
         <Link href="/cart" className="text-xs font-semibold text-orange-500 hover:underline shrink-0">Səbətə keç →</Link>
       </div>
       <p className="text-sm text-muted mb-5">Səbətdən paylaşdığınız linklər və göndərdiyiniz paketlər. Linklər 30 gün etibarlıdır.</p>

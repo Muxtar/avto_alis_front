@@ -62,15 +62,14 @@ export default function CityDetailPage() {
   }, [city]);
 
   return (
-    <div className="max-w-5xl mx-auto px-3 sm:px-6 py-5 sm:py-8">
+    <div className="page-frame is-wide">
       <Link href="/locations" className="inline-flex items-center gap-1 text-sm text-muted hover:text-orange-500 transition-colors mb-3">
         <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 19l-7-7m0 0l7-7m-7 7h18" /></svg>
         {t('backToAllCities')}
       </Link>
 
       <div className="mb-5">
-        <h1 className="text-2xl sm:text-3xl font-bold mb-1 flex items-center gap-2">
-          📍 {city}
+        <h1 className="page-title mb-1 flex items-center gap-2">{city}
         </h1>
         <p className="text-muted text-sm">
           {t('cityStats').replace('{sellers}', String(sellers.length)).replace('{listings}', String(listings.length))}

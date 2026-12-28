@@ -376,7 +376,7 @@ export default function BusinessPage() {
   };
 
   return (
-    <div className="modern-page max-w-3xl mx-auto px-3 sm:px-6 py-6">
+    <div className="modern-page page-frame">
       <PageHero
         icon="🏢" kicker="tradixai · biznes kabineti" title="Biznes Kabinetim"
         subtitle={t("bizDesc") || "Biznes təsdiqləndikdən sonra məhsullarınız kartla satıla bilər."}

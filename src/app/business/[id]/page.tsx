@@ -48,7 +48,7 @@ export default function PublicBusinessPage() {
   ].filter((s) => s.v);
 
   return (
-    <div className="max-w-5xl mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-6">
+    <div className="page-frame is-wide">
       {/* Biznes başlığı */}
       <div className="bg-card border border-card-border rounded-2xl p-5 sm:p-7 mb-6">
         <div className="flex items-start gap-4">
@@ -56,7 +56,7 @@ export default function PublicBusinessPage() {
           <div className="flex-1 min-w-0">
             <div className="flex items-start justify-between gap-2 mb-1">
               <div className="min-w-0">
-                <h1 className="text-xl sm:text-2xl font-bold truncate">{business.name}</h1>
+                <h1 className="page-title truncate">{business.name}</h1>
                 <p className="text-xs text-muted">Biznes №{business.id}</p>
               </div>
               <div className="flex items-center gap-2 shrink-0">

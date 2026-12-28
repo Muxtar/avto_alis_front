@@ -71,8 +71,8 @@ export default function ConsultationsPage() {
   }
 
   return (
-    <div className="max-w-3xl mx-auto px-3 sm:px-6 py-5 sm:py-8">
-      <h1 className="text-xl sm:text-2xl font-bold mb-1 flex items-center gap-2">🗣️ Rəy konsultasiyaları</h1>
+    <div className="page-frame">
+      <h1 className="page-title mb-1 flex items-center gap-2">Rəy konsultasiyaları</h1>
       <p className="text-sm text-muted mb-6">Peşəkarlarla ödənişli konsultasiya seanslarınız (alıcı və peşəkar).</p>
 
       {sessions.length === 0 ? (

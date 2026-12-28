@@ -90,7 +90,7 @@ function AdsPageInner() {
   const totalClicks = (ads || []).reduce((s, a) => s + a.clicks, 0);
 
   return (
-    <div className="modern-page max-w-4xl mx-auto px-3 sm:px-6 py-6">
+    <div className="modern-page page-frame">
       <PageHero icon="📣" kicker="tradixai · reklam" title="Reklamlarım"
         subtitle="Elanınızı və ya obyektinizi ana səhifənin karuselində və yan bannerində reklam edin — fərdi satıcı da, sahibkar da."
         stats={ads ? [

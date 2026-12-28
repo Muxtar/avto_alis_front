@@ -134,7 +134,7 @@ export default function OrderDetailPage() {
   };
 
   return (
-    <div className="max-w-4xl mx-auto px-4 py-6 space-y-4">
+    <div className="page-frame space-y-4">
       <Link href="/orders" className="text-muted text-sm hover:text-foreground inline-flex items-center gap-1">
         ← {t('orders')}
       </Link>
@@ -143,7 +143,7 @@ export default function OrderDetailPage() {
       <div className="bg-card border border-card-border rounded-2xl p-4 sm:p-6">
         <div className="flex items-start justify-between">
           <div>
-            <h1 className="text-xl font-bold">{t('orderNumber')}{order.id}</h1>
+            <h1 className="page-title">{t('orderNumber')}{order.id}</h1>
             <p className="text-xs text-muted mt-1">{new Date(order.createdAt).toLocaleString('az-AZ')}</p>
           </div>
           <span className={`px-3 py-1 rounded-full text-xs font-medium ${statusColors[order.status]}`}>

@@ -170,8 +170,8 @@ export default function InquiriesPage() {
   const inputCls = 'bg-input-bg border border-input-border rounded-lg px-3 py-2 text-sm text-foreground placeholder:text-muted focus:outline-none focus:border-orange-500';
 
   return (
-    <div className="max-w-4xl mx-auto p-4 sm:p-6">
-      <h1 className="text-2xl font-bold mb-6">{t('inquiries')}</h1>
+    <div className="page-frame">
+      <h1 className="page-title mb-6">{t('inquiries')}</h1>
 
       <div className="segmented mb-6">
         <button onClick={() => setTab('buying')} className={tab === 'buying' ? 'active' : ''}>

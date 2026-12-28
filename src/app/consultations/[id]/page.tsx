@@ -111,7 +111,7 @@ export default function ConsultationDetailPage() {
   }
 
   return (
-    <div className="max-w-2xl mx-auto px-3 sm:px-6 py-4 sm:py-6">
+    <div className="page-frame">
       {/* Geri qayıtma qlobal BackButton ilə edilir (layout) */}
 
       {/* Başlıq + sayğac */}

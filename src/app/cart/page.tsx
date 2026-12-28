@@ -679,8 +679,8 @@ export default function CartPage() {
   ) : null;
 
   return (
-    <div className="max-w-4xl mx-auto px-3 sm:px-6 py-4 sm:py-6">
-      <h1 className="text-xl sm:text-2xl font-bold mb-6">{t("cart")}</h1>
+    <div className="page-frame">
+      <h1 className="page-title mb-6">{t("cart")}</h1>
 
       {placed && (
         <div className="mb-4 px-4 py-3 bg-green-500/10 border border-green-500/20 rounded-xl text-green-500 text-center font-medium">

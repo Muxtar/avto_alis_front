@@ -995,7 +995,7 @@ export default function ProfilePage() {
   const extraPhones = phones.filter((p: any) => !p.isPrimary).length;
 
   return (
-    <div className="max-w-4xl mx-auto px-3 sm:px-6 py-4 sm:py-6">
+    <div className="page-frame">
       {/* Profile Card — şəxsiyyət vəsiqəsi üslubu */}
       <section className="id-card mb-5">
         <header className={`id-card-band bg-gradient-to-r ${idState === "ok" ? "from-emerald-500 to-teal-600" : "from-[var(--brand-from)] to-[var(--brand-to)]"}`}>
@@ -1087,7 +1087,7 @@ export default function ProfilePage() {
             ) : (
               <>
                 <div className="flex flex-wrap items-center justify-center sm:justify-start gap-3 mb-2">
-                  <h1 className="text-2xl sm:text-2xl font-bold flex items-center gap-1.5">
+                  <h1 className="page-title flex items-center gap-1.5">
                     {profile.name}
                     {/* Doğrulanmış profil nişanı — adın yanında (Facebook/Instagram üslubu).
                         Veriff təsdiqindən sonra həmişəlik qalır. */}

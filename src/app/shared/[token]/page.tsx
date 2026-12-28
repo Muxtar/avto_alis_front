@@ -142,7 +142,7 @@ export default function SharedCartPage() {
         <div className={`w-16 h-16 mx-auto mb-4 rounded-2xl flex items-center justify-center text-3xl ${ok ? "bg-green-500/10" : pending ? "bg-amber-500/10" : "bg-red-500/10"}`}>
           {ok ? "✅" : pending ? "⏳" : "❌"}
         </div>
-        <h1 className="text-xl font-bold mb-2">{ok ? "Ödəniş alındı" : pending ? "Ödəniş yoxlanılır" : "Ödəniş alınmadı"}</h1>
+        <h1 className="page-title mb-2">{ok ? "Ödəniş alındı" : pending ? "Ödəniş yoxlanılır" : "Ödəniş alınmadı"}</h1>
         <p className="text-sm text-muted mb-5">
           {ok
             ? <>Təşəkkürlər! Sifariş verildi və <b>{data.recipient?.name || data.by?.name}</b> adına göndəriləcək. Satıcı təsdiqlədikdən sonra çatdırılma başlayır.</>
@@ -178,14 +178,14 @@ export default function SharedCartPage() {
         : "🚕 Yango kuryeri";
 
   return (
-    <div className="max-w-2xl mx-auto px-3 sm:px-6 py-6">
+    <div className="page-frame">
       {isBundle ? (
         <h1 className="text-lg sm:text-xl font-bold mb-2">
           📋 {data.by?.name || "Bir istifadəçi"}{data.by?.profession ? ` (${data.by.profession})` : ""} sizin üçün məhsul paketi hazırlayıb
         </h1>
       ) : (
-        <h1 className="text-xl sm:text-2xl font-bold mb-1">
-          {isSender ? "💳 Ödəniş" : "🛒 Paylaşılan səbət"}
+        <h1 className="page-title mb-1">
+          {isSender ? "Ödəniş" : "Paylaşılan səbət"}
         </h1>
       )}
       <p className="text-sm text-muted mb-4">

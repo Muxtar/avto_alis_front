@@ -21,7 +21,7 @@ export default function ReceiptsPage() {
   if (!isLoggedIn) return <LoginRedirect />;
   const total = (list || []).reduce((s, r) => s + (r.total || 0), 0);
   return (
-    <div className="modern-page max-w-3xl mx-auto px-3 sm:px-6 py-6">
+    <div className="modern-page page-frame">
       <PageHero icon="🧾" kicker="tradixai · e-kassa" title="Çeklərim"
         subtitle="Mağazadan aldığınız çekin QR kodunu oxudun — məhsullar saytda axtarılır, daha ucuzu göstərilir."
         stats={list ? [{ label: "Çek", value: list.length }, { label: "Cəmi xərc", value: `${formatPrice(Math.round(total * 100) / 100)} ₼` }] : undefined}

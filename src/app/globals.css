@@ -912,6 +912,28 @@ a[class*="btn-"]:not([class*="rounded-full"]),
 }
 /* Kənar boşluq (16px) HƏMİŞƏ qalır: səhifə sol zolaq / çat siyahısının yanındakı dar sütunda açılanda
    məzmun kənara yapışmasın. Maks. enlər 32px artırılıb ki, məzmunun öz eni əvvəlki kimi qalsın. */
+/* ── VAHİD SƏHİFƏ ÇƏRÇİVƏSİ ─────────────────────────────────────────────────
+   Hesab, Bazar və məlumat səhifələrinin hamısı eyni çərçivədə açılır: eyni en,
+   eyni kənar və yuxarı boşluq, eyni başlıq. Əvvəl hər səhifənin öz max-w / px / py
+   dəsti vardı və səhifədən səhifəyə keçəndə məzmun «tullanırdı».
+     .page-frame          — adi səhifə (896px)
+     .page-frame.is-wide  — şəbəkəli/cədvəlli səhifə (1120px)
+     .page-frame.is-text  — oxu mətni (768px)
+   @layer components: səhifə lazım olanda Tailwind utiliti ilə (px-0 və s.) üstələyə bilsin. */
+@layer components {
+  .page-frame {
+    width: 100%; max-width: 896px; margin-inline: auto;
+    padding: 20px 16px 40px;
+  }
+  .page-frame.is-wide { max-width: 1120px; }
+  .page-frame.is-text { max-width: 768px; }
+  @media (min-width: 640px) { .page-frame { padding: 24px 24px 48px; } }
+  .page-title {
+    font-size: 20px; line-height: 1.25; font-weight: 800; letter-spacing: -0.01em;
+  }
+  @media (min-width: 640px) { .page-title { font-size: 24px; } }
+}
+
 @media (min-width: 768px)  { .page-wrap { max-width: 736px; } }
 @media (min-width: 1024px) { .page-wrap { max-width: 992px; } }
 @media (min-width: 1280px) { .page-wrap { max-width: 1232px; } }

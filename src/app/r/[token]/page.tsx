@@ -85,7 +85,7 @@ export default function ReferralLinkPage() {
   const ref = data.referrer;
 
   return (
-    <div className="max-w-2xl mx-auto px-3 sm:px-6 py-6">
+    <div className="page-frame">
       {/* Kim tövsiyə edir + hansı mağaza */}
       <div className="surface p-4 mb-4">
         <p className="text-xs text-muted mb-2">🤝 Referal tövsiyə</p>

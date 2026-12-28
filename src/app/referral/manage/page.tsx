@@ -274,8 +274,8 @@ function ManageInner() {
   const hasAnything = programs.some((p) => p.listingCount > 0 || p.objectId != null);
   if (!hasAnything) {
     return (
-      <div className="max-w-3xl mx-auto px-3 sm:px-6 py-6">
-        <h1 className="text-xl sm:text-2xl font-bold mb-1">🤝 Referal satış — proqramım</h1>
+      <div className="page-frame">
+        <h1 className="page-title mb-1">Referal satış — proqramım</h1>
         <div className="surface p-8 text-center mt-4">
           <p className="text-sm text-muted mb-3">{progError ? "Məlumat yüklənmədi." : "Referal proqramı qurmaq üçün əvvəlcə elan yerləşdirin və ya mağaza (obyekt) yaradın."}</p>
           {progError
@@ -294,8 +294,8 @@ function ManageInner() {
   const includedCount = listings.filter((l) => isIncluded(rowState(l).mode)).length;
 
   return (
-    <div className="max-w-5xl mx-auto px-3 sm:px-6 py-6">
-      <h1 className="text-xl sm:text-2xl font-bold mb-1">🤝 Referal satış — proqramım</h1>
+    <div className="page-frame is-wide">
+      <h1 className="page-title mb-1">Referal satış — proqramım</h1>
       <p className="text-sm text-muted mb-4">Məhsullarınızı başqaları öz linki ilə satsın, siz yalnız çatdırılmış satışdan komissiya ödəyin.</p>
 
       {/* Proqram seçimi */}

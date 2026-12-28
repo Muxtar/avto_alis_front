@@ -650,9 +650,9 @@ function IadelerInner() {
   }
 
   return (
-    <div className="max-w-3xl mx-auto px-4 py-5 sm:py-8">
+    <div className="page-frame">
       <div className="flex items-start justify-between gap-3 mb-1">
-        <h1 className="text-xl sm:text-2xl font-bold">İadələr</h1>
+        <h1 className="page-title">İadələr</h1>
         <Link href="/returns" className="text-xs text-muted hover:text-orange-500 mt-1.5 whitespace-nowrap">Qaytarma şərtləri →</Link>
       </div>
       <p className="text-sm text-muted mb-4">Qaytarma sorğularının vəziyyəti, son müddətlər və tarixçə.</p>

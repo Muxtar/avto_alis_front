@@ -34,9 +34,9 @@ export default function LocationsPage() {
   }, [cities, query]);
 
   return (
-    <div className="max-w-5xl mx-auto px-3 sm:px-6 py-5 sm:py-8">
+    <div className="page-frame is-wide">
       <div className="mb-6">
-        <h1 className="text-2xl sm:text-3xl font-bold mb-2 flex items-center gap-2">
+        <h1 className="page-title mb-2 flex items-center gap-2">
           <svg className="w-7 h-7 text-orange-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M15 10.5a3 3 0 11-6 0 3 3 0 016 0z" />
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1115 0z" />

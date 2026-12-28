@@ -49,7 +49,7 @@ export default function FavoritesPage() {
 
   return (
     <div className="page-wrap py-4 sm:py-6">
-      <h1 className="text-xl sm:text-2xl font-bold mb-4 sm:mb-6">{t('favorites')}</h1>
+      <h1 className="page-title mb-4 sm:mb-6">{t('favorites')}</h1>
 
       {loading ? (
         <div className="flex justify-center py-20"><div className="w-8 h-8 border-2 border-orange-500 border-t-transparent rounded-full animate-spin" /></div>

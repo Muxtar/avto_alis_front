@@ -89,9 +89,9 @@ export default function AddressesPage() {
   }
 
   return (
-    <div className="max-w-3xl mx-auto px-4 py-6">
+    <div className="page-frame">
       <div className="flex items-center justify-between mb-6">
-        <h1 className="text-2xl font-bold">{t('myAddresses')}</h1>
+        <h1 className="page-title">{t('myAddresses')}</h1>
         <button onClick={() => { setShowForm(!showForm); setEditId(null); setForm({ label: '', address: '', phone: '', isDefault: false }); }}
           className="px-4 py-2 bg-gradient-to-r from-orange-500 to-orange-600 text-white rounded-lg text-sm font-medium">
           {showForm ? t('cancel') : `+ ${t('addAddress')}`}

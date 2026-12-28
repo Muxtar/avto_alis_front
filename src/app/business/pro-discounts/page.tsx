@@ -73,9 +73,9 @@ function Inner() {
 
   const listings: any[] = data?.listings || [];
   return (
-    <div className="max-w-3xl mx-auto px-3 sm:px-6 py-4 sm:py-6">
+    <div className="page-frame">
       <Link href="/business" className="text-xs text-muted hover:text-foreground">← Biznes kabinetim</Link>
-      <h1 className="text-xl sm:text-2xl font-bold mt-1 mb-1">🎓 İxtisas endirimləri</h1>
+      <h1 className="page-title mt-1 mb-1">İxtisas endirimləri</h1>
       <p className="text-sm text-muted mb-4">
         Mağazanızın məhsullarını hansı peşə sahiblərinə neçə faiz endirimlə satacağınızı seçin. Endirim yalnız
         <b> ixtisasını sənədlə sübut etmiş</b> (diplom/lisenziya admin tərəfindən təsdiqlənmiş) alıcılara avtomatik tətbiq olunur —

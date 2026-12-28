@@ -49,8 +49,8 @@ export default function ReturnsPage() {
   const c = L[locale] || L.az;
 
   return (
-    <div className="max-w-3xl mx-auto px-4 sm:px-6 py-8 sm:py-12">
-      <h1 className="text-2xl sm:text-3xl font-bold mb-2">{c.title}</h1>
+    <div className="page-frame is-text">
+      <h1 className="page-title mb-2">{c.title}</h1>
       <p className="text-muted text-sm mb-8">{c.updated}</p>
       <div className="space-y-6 text-sm sm:text-base leading-relaxed text-foreground/90">
         {c.blocks.map(([h, body]: string[], i: number) => (

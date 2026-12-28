@@ -64,7 +64,7 @@ export default function BookingsPage() {
   if (loading) return <div className="min-h-[60vh] flex items-center justify-center"><div className="w-8 h-8 border-2 border-orange-500 border-t-transparent rounded-full animate-spin" /></div>;
 
   if (error) return (
-    <div className="max-w-3xl mx-auto px-3 sm:px-6 py-6">
+    <div className="page-frame">
       <div className="surface p-8 text-center">
         <p className="text-sm text-muted mb-3">Bronlar yüklənmədi. Yenidən cəhd edin.</p>
         <button onClick={() => load()} className="px-4 py-2.5 bg-gradient-to-r from-orange-500 to-orange-600 text-white rounded-xl text-sm font-semibold">Yenidən cəhd et</button>
@@ -75,8 +75,8 @@ export default function BookingsPage() {
   const list: any[] = tab === "host" ? (data?.asHost || []) : (data?.asGuest || []);
 
   return (
-    <div className="max-w-3xl mx-auto px-3 sm:px-6 py-6">
-      <h1 className="text-xl sm:text-2xl font-bold mb-1">📅 Bronlar</h1>
+    <div className="page-frame">
+      <h1 className="page-title mb-1">Bronlar</h1>
       <p className="text-sm text-muted mb-4">Restoran, otel və məkan bron sorğularınız.</p>
 
       <div className="flex gap-2 mb-5">

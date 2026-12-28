@@ -140,8 +140,8 @@ function ComplaintsInner() {
   const awaitingMe = against.filter((c) => ["AWAITING_SELLER", "OPEN", "EVIDENCE_REQUESTED"].includes(c.status) && !c.sellerResponse).length;
 
   return (
-    <div className="max-w-2xl mx-auto p-4 sm:p-6">
-      <h1 className="text-xl font-bold mb-3">Şikayətlər</h1>
+    <div className="page-frame">
+      <h1 className="page-title mb-3">Şikayətlər</h1>
 
       <div className="text-xs text-muted bg-input-bg border border-input-border rounded-xl p-3 mb-4 space-y-1">
         <p className="font-semibold text-foreground">Şikayət necə işləyir?</p>

@@ -55,8 +55,8 @@ export default function ContactPage() {
   );
 
   return (
-    <div className="max-w-3xl mx-auto px-4 sm:px-6 py-8 sm:py-12">
-      <h1 className="text-2xl sm:text-3xl font-bold mb-2">{c.title}</h1>
+    <div className="page-frame is-text">
+      <h1 className="page-title mb-2">{c.title}</h1>
       <p className="text-muted text-sm mb-8">{c.intro}</p>
 
       <div className="surface p-5 text-sm sm:text-base">

@@ -122,8 +122,8 @@ export default function BusinessSalesPage() {
   const statusColor = (s: string) => s === "DELIVERED" ? "text-green-500" : s === "CANCELLED" ? "text-red-500" : s === "SHIPPED" ? "text-purple-500" : s === "CONFIRMED" ? "text-blue-500" : "text-yellow-600";
 
   return (
-    <div className="max-w-4xl mx-auto px-3 sm:px-6 py-6">
-      <h1 className="text-xl sm:text-2xl font-bold mb-1">{t("bizSales") || "Satış pəncərəsi"}</h1>
+    <div className="page-frame">
+      <h1 className="page-title mb-1">{t("bizSales") || "Satış pəncərəsi"}</h1>
       <p className="text-muted text-sm mb-5">{t("bizSalesDesc") || "Biznes və obyektlərinizə gələn sifarişləri idarə edin."}</p>
 
       {loading ? (
