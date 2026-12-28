@@ -1376,7 +1376,14 @@ button.nav-glass { border-radius: 12px; }
 }
 .nav-modern.nav-inpane::after { display: none; }
 .nav-modern.nav-inpane .nav-sub { background: transparent; border-top: 0; color: var(--foreground); }
-.nav-modern.nav-inpane .page-wrap { max-width: none; padding-inline: 1rem; }
+.nav-modern.nav-inpane:not(.nav-guest) .page-wrap { max-width: none; padding-inline: 1rem; }
+/* Qonaq başlığı — eyni açıq üslub; məzmun səhifə ilə eyni endə qalır. Köhnə tünd başlıq üçün yazılmış
+   ağ mətn sinifləri (text-white…) burada tünd mətnə çevrilir. */
+.nav-modern.nav-guest { color: var(--foreground); }
+.nav-modern.nav-guest > div { color: var(--foreground); }
+.nav-modern.nav-guest .nav-wordmark { background: none; color: var(--foreground); -webkit-text-fill-color: currentColor; }
+.nav-modern.nav-guest .nav-pill[aria-current="page"] { background: var(--brand-soft); color: var(--brand-to); }
+.nav-modern.nav-guest .nav-sub { border-top: 1px solid var(--card-border); }
 .nav-modern.nav-inpane .nav-glass:not(.is-on) {
   color: var(--foreground); background: var(--input-bg);
   box-shadow: inset 0 0 0 1px var(--card-border);

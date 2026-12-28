@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import { useState, useEffect, useRef, useCallback } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { useAuth } from "@/lib/AuthContext";
@@ -106,8 +107,17 @@ export default function ConsultationDetailPage() {
     if (r?.success) { toast("Təşəkkürlər, qiymətləndirildi ✓", "success"); await loadSession(); }
   };
 
-  if (loading || !session) {
+  if (loading) {
     return <div className="min-h-[50vh] flex items-center justify-center"><div className="w-8 h-8 border-2 border-orange-500 border-t-transparent rounded-full animate-spin" /></div>;
+  }
+  // Silinmiş və ya başqasına aid konsultasiya — əvvəl burada sonsuz yüklənmə dairəsi qalırdı.
+  if (!session) {
+    return (
+      <div className="page-frame text-center" style={{ paddingTop: 72 }}>
+        <p className="font-semibold">Konsultasiya tapılmadı</p>
+        <Link href="/consultations" className="inline-block mt-3 text-sm font-semibold text-[var(--brand-to)]">← Rəy konsultasiyaları</Link>
+      </div>
+    );
   }
 
   return (

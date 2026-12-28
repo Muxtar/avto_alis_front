@@ -13,12 +13,12 @@ export default function CmsPage() {
     if (!slug) return;
     fetch(`${API}/pages/${encodeURIComponent(slug)}`)
       .then((r) => r.json())
-      .then((d) => { if (d.success) { setPage(d.page); setState("ok"); } else setState("notfound"); })
+      .then((d) => { if (d.success && d.page && typeof d.page === "object") { setPage(d.page); setState("ok"); } else setState("notfound"); })
       .catch(() => setState("notfound"));
   }, [slug]);
 
   if (state === "loading") return <div className="flex justify-center py-24"><div className="w-8 h-8 border-2 border-orange-500 border-t-transparent rounded-full animate-spin" /></div>;
-  if (state === "notfound") return <div className="max-w-3xl mx-auto p-8 text-center text-muted">Səhifə tapılmadı.</div>;
+  if (state === "notfound") return <div className="page-frame is-text text-center text-muted">Səhifə tapılmadı.</div>;
 
   return (
     <div className="page-frame is-text">

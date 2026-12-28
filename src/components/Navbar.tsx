@@ -356,9 +356,10 @@ export default function Navbar() {
        BURAYA QOYULMAMALIDIR — onlar `position: fixed` uşaqlar (kataloq flyout-u,
        overlay) üçün containing block yaradır və menyunu sındırır. */
     <header
+      // Başlıq hamı üçün açıq rənglidir (nav-inpane); qonaqda (nav-guest) loqo + bölmələr + giriş sətri də görünür.
       // Daxil olmuş istifadəçidə köhnə tünd başlıq YOXDUR (naviqasiya sol zolaqda / alt menyudadır):
       // yalnız Bazar səhifələrində açıq rəngli Bazar zolağı qalır, başqa səhifələrdə başlıq tam gizlidir.
-      className={`nav-modern sticky top-0 z-50 isolate shadow-lg ${isLoggedIn ? "nav-inpane" : ""} ${isLoggedIn && !bazar ? "hidden" : ""}`}
+      className={`nav-modern sticky top-0 z-50 isolate shadow-lg nav-inpane ${isLoggedIn ? "" : "nav-guest"} ${isLoggedIn && !bazar ? "hidden" : ""}`}
       style={{
         // QEYD: burada `will-change` / `transform` YOXDUR və olmamalıdır.
         // Məcburi qat promosyonu sticky-ni kompozitora verir; rasterı gecikəndə
