@@ -970,7 +970,7 @@ export default function ProfilePage() {
     type === "MECHANIC" ? "from-green-500 to-emerald-600" : type === "PARTS_SELLER" ? "from-purple-500 to-violet-600" : "from-blue-500 to-blue-600";
 
   if (authLoading || loading || !profile) {
-    return <div className="min-h-[calc(100vh-64px)] flex items-center justify-center"><div className="w-8 h-8 border-2 border-orange-500 border-t-transparent rounded-full animate-spin" /></div>;
+    return <div className="min-h-[50vh] flex items-center justify-center"><div className="w-8 h-8 border-2 border-orange-500 border-t-transparent rounded-full animate-spin" /></div>;
   }
 
   // Brauzerlərin çoxunda az-AZ ay adları yoxdur («M04») — adları özümüz veririk.

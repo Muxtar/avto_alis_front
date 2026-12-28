@@ -348,7 +348,8 @@ export default function ListingDetailPage() {
     fetch(`${API}/listings/${params.id}`, token ? { headers: { Authorization: `Bearer ${token}` } } : undefined)
       .then((r) => r.json())
       .then((d) => {
-        setListing(d);
+        // Silinmiş/olmayan elanda backend {success:false} qaytarır — onu elan kimi qəbul etmə («Elan tapılmadı» göstər).
+        setListing(d?.id ? d : null);
         // Əvvəl baxılanlara yaz (ana səhifədə "Əvvəl baxdıqlarınız" üçün).
         if (d?.id) recordView({ id: d.id, title: d.title, price: d.price, image: d.images?.[0] || null, type: d.type });
         // Satıcının/obyektin DİGƏR elanları — VÖEN-də obyekt üzrə, fərdidə satıcı üzrə.
@@ -385,7 +386,7 @@ export default function ListingDetailPage() {
 
   if (loading) {
     return (
-      <div className="min-h-[calc(100vh-64px)] flex items-center justify-center">
+      <div className="min-h-[50vh] flex items-center justify-center">
         <div className="w-8 h-8 border-2 border-[var(--brand-to)] border-t-transparent rounded-full animate-spin" />
       </div>
     );
@@ -393,7 +394,7 @@ export default function ListingDetailPage() {
 
   if (!listing) {
     return (
-      <div className="min-h-[calc(100vh-64px)] flex items-center justify-center">
+      <div className="min-h-[50vh] flex items-center justify-center">
         <p className="text-muted">Elan tapılmadı</p>
       </div>
     );
@@ -417,7 +418,7 @@ export default function ListingDetailPage() {
         if (!main) return null;
         return (
           <nav className="flex items-center gap-1.5 text-xs text-muted mb-3 flex-wrap">
-            <Link href="/elanlar" className="hover:text-[var(--brand-to)] transition-colors">Ana səhifə</Link>
+            <Link href="/elanlar" className="hover:text-[var(--brand-to)] transition-colors">Bazar</Link>
             <span className="text-muted-foreground/50">›</span>
             <Link href={`/elanlar/${slugs[0]}`} className="hover:text-[var(--brand-to)] transition-colors">{main}</Link>
             {sub && (<><span className="text-muted-foreground/50">›</span><Link href={`/elanlar/${slugs[0]}/${slugs[1]}`} className="hover:text-[var(--brand-to)] transition-colors">{sub}</Link></>)}
@@ -733,7 +734,7 @@ export default function ListingDetailPage() {
           <div id="reviews" className="bg-card border border-card-border rounded-2xl p-4 sm:p-6 mt-4 scroll-mt-20">
             <h3 className="font-semibold mb-4 flex items-center gap-2 flex-wrap">
               <svg className="w-5 h-5 text-[var(--brand-to)]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" /></svg>
-              {t("comments")} ({listing.comments?.length || 0})
+              <span className="capitalize">{t("comments")}</span> ({listing.comments?.length || 0})
               {(() => {
                 const rs = (listing.comments || []).map((c: any) => c.rating).filter((r: number) => r >= 1 && r <= 5);
                 if (!rs.length) return null;
@@ -1393,7 +1394,7 @@ export default function ListingDetailPage() {
           sonra. Başlıq "əvvəl baxdıqlarınız" stilində: kiçik, solğun, adsız. */}
       {sellerListings.length > 0 && (
         <section className="mt-8">
-          <h2 className="mb-3 px-1 text-base sm:text-lg font-bold text-foreground">digər elanları</h2>
+          <h2 className="mb-3 px-1 text-base sm:text-lg font-bold text-foreground">Satıcının digər elanları</h2>
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4">
             {sellerListings.map((l) => <ListingCard key={l.id} listing={l} />)}
           </div>

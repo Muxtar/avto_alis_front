@@ -31,7 +31,7 @@ export function useMyProDiscounts() {
   useEffect(() => {
     if (!token) return;
     let alive = true;
-    fetchRules(token).then((r) => { if (alive) setRules(r); });
+    fetchRules(token).then((r) => { if (alive) setRules(Array.isArray(r) ? r : []); });
     return () => { alive = false; };
   }, [token]);
   const forListing = (l: { id: number; price: number; businessObjectId?: number | null; businessObject?: { id: number } | null; user?: { id?: number } | null }): ProPrice | null => {

@@ -51,7 +51,7 @@ const KASSA_RELEASE = "https://github.com/Muxtar/kassa_sql/releases/download/kas
 
 export default function AccountPage() {
   return (
-    <Suspense fallback={<div className="min-h-[calc(100vh-64px)] flex items-center justify-center"><div className="w-8 h-8 border-2 border-orange-500 border-t-transparent rounded-full animate-spin" /></div>}>
+    <Suspense fallback={<div className="min-h-[50vh] flex items-center justify-center"><div className="w-8 h-8 border-2 border-orange-500 border-t-transparent rounded-full animate-spin" /></div>}>
       <AccountPageInner />
     </Suspense>
   );
@@ -492,7 +492,7 @@ function AccountPageInner() {
   };
 
   if (authLoading || !isLoggedIn) return (
-    <div className="min-h-[calc(100vh-64px)] flex items-center justify-center">
+    <div className="min-h-[50vh] flex items-center justify-center">
       <div className="w-8 h-8 border-2 border-orange-500 border-t-transparent rounded-full animate-spin" />
     </div>
   );

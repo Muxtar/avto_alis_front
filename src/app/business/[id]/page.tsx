@@ -24,7 +24,7 @@ export default function PublicBusinessPage() {
 
   if (loading) {
     return (
-      <div className="min-h-[calc(100vh-64px)] flex items-center justify-center">
+      <div className="min-h-[50vh] flex items-center justify-center">
         <div className="w-8 h-8 border-2 border-orange-500 border-t-transparent rounded-full animate-spin" />
       </div>
     );
@@ -32,7 +32,7 @@ export default function PublicBusinessPage() {
 
   if (!business) {
     return (
-      <div className="min-h-[calc(100vh-64px)] flex items-center justify-center">
+      <div className="min-h-[50vh] flex items-center justify-center">
         <p className="text-muted">Biznes tapılmadı</p>
       </div>
     );

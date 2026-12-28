@@ -254,6 +254,8 @@ body::before {
   background: var(--card);
   border: 1px solid var(--card-border);
 }
+/* Kart küncü — yeni dizaynla eyni (.ui-card kimi). @layer components: rounded-none / rounded-* üstələyə bilsin. */
+@layer components { .surface { border-radius: 1rem; } }
 .dark .surface {
   box-shadow: 0 1px 0 0 rgba(255, 255, 255, 0.03) inset, 0 8px 24px -16px rgba(0, 0, 0, 0.6);
 }
@@ -319,7 +321,7 @@ body::before {
 .input-base {
   background: var(--input-bg);
   border: 1px solid var(--input-border);
-  border-radius: 0;
+  border-radius: 0.75rem;
   color: var(--foreground);
   transition: border-color 0.2s, box-shadow 0.2s;
 }
@@ -873,23 +875,19 @@ a, button {
 
 
 /* ============================================================
-   Inputlar düz künclü — sayt üzrə vahid (header, ana səhifə,
-   məhsullar, formlar, admin). Layer-siz olduğu üçün Tailwind-in
-   `rounded-*` utilitlərini üstələyir. Checkbox/radio/range istisna.
+   KÜNCLƏR — yeni dizayn yumru künclüdür.
+   Əvvəl burada qlobal «düz künc» qaydası vardı (button/input/select/textarea
+   → border-radius: 0, layer-siz) və elementin öz `rounded-*` sinfini üstələyirdi:
+   çat, başlıq və yeni səhifələr yumru, qalan hər şey düz qalırdı. Qayda götürüldü —
+   hər element öz `rounded-*` sinfi ilə görünür. Sinfi olmayan xana üçün vahid baza
+   aşağıdadır (@layer base: utilitlər üstələyə bilir).
    ============================================================ */
-input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]),
-select,
-textarea {
-  border-radius: 0;
-}
-
-/* Düymələr də düz künclü. `rounded-full` ilə qəsdən dairəvi edilənlər
-   (ikon düymələri, karusel oxları, nöqtələr, avatarlar) toxunulmaz qalır. */
-button:not([class*="rounded-full"]),
-a[class*="btn-"]:not([class*="rounded-full"]),
-.btn-primary,
-.btn-outline {
-  border-radius: 0;
+@layer base {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]),
+  select,
+  textarea {
+    border-radius: 12px;
+  }
 }
 
 /* ── SƏHİFƏ ENİ (birmarket.az ilə eyni) ───────────────────────────────────

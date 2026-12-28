@@ -529,7 +529,7 @@ export default function OrdersPage() {
   const inputCls = "w-full px-3 py-2 bg-input-bg border border-input-border rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-500/50 text-sm";
 
   if (authLoading || loading) {
-    return <div className="min-h-[calc(100vh-64px)] flex items-center justify-center"><div className="w-8 h-8 border-2 border-orange-500 border-t-transparent rounded-full animate-spin" /></div>;
+    return <div className="min-h-[50vh] flex items-center justify-center"><div className="w-8 h-8 border-2 border-orange-500 border-t-transparent rounded-full animate-spin" /></div>;
   }
 
   const allOrders = activeTab === "buying" ? buyingOrders : sellingOrders;
