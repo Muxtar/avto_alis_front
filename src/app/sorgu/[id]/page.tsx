@@ -159,7 +159,7 @@ export default function TenderPage() {
       <Link href="/sorgu" className="inline-block mt-4 text-[var(--brand-to)] font-semibold">← Sorğulara qayıt</Link>
     </div>
   );
-  if (!t) return <div className="max-w-4xl mx-auto px-4 py-10"><div className="h-64 rounded-3xl bg-card border border-card-border animate-pulse" /></div>;
+  if (!t) return <div className="page-frame"><div className="h-64 rounded-3xl bg-card border border-card-border animate-pulse" /></div>;
 
   const st = STATUS_AZ[t.status];
   const best = bids[0];

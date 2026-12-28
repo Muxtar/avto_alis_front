@@ -79,11 +79,11 @@ export default function BookingsPage() {
       <h1 className="page-title mb-1">Bronlar</h1>
       <p className="text-sm text-muted mb-4">Restoran, otel və məkan bron sorğularınız.</p>
 
-      <div className="flex gap-2 mb-5">
-        <button onClick={() => setTab("host")} className={`px-4 py-2 rounded-xl text-sm font-semibold transition-all ${tab === "host" ? "bg-orange-500 text-white" : "bg-input-bg text-foreground border border-input-border"}`}>
+      <div className="seg-tabs mb-5" role="tablist" aria-label="Bron bölmələri">
+        <button onClick={() => setTab("host")} role="tab" aria-selected={tab === "host"} className={`seg-tab ${tab === "host" ? "is-active" : ""}`}>
           Mənə gələn bronlar{data?.asHost?.length ? ` (${data.asHost.length})` : ""}
         </button>
-        <button onClick={() => setTab("guest")} className={`px-4 py-2 rounded-xl text-sm font-semibold transition-all ${tab === "guest" ? "bg-orange-500 text-white" : "bg-input-bg text-foreground border border-input-border"}`}>
+        <button onClick={() => setTab("guest")} role="tab" aria-selected={tab === "guest"} className={`seg-tab ${tab === "guest" ? "is-active" : ""}`}>
           Bronlarım{data?.asGuest?.length ? ` (${data.asGuest.length})` : ""}
         </button>
       </div>

@@ -171,14 +171,16 @@ export default function InquiriesPage() {
 
   return (
     <div className="page-frame">
-      <h1 className="page-title mb-6">{t('inquiries')}</h1>
+      {/* Elanların üstündəki «Daha ucuz təklif et» düyməsi ilə göndərilən qiymət sorğuları (Bazar). «Sorğu» bölməsindən ayrıdır. */}
+      <h1 className="page-title mb-1">Daha ucuz sorğuları</h1>
+      <p className="text-sm text-muted mb-4">Elandakı «Daha ucuz təklif et» düyməsi ilə göndərdiyiniz və sizə gələn qiymət sorğuları.</p>
 
-      <div className="segmented mb-6">
-        <button onClick={() => setTab('buying')} className={tab === 'buying' ? 'active' : ''}>
-          {t('myInquiries')}
+      <div className="seg-tabs mb-5" role="tablist" aria-label="Sorğu bölmələri">
+        <button onClick={() => setTab('buying')} role="tab" aria-selected={tab === 'buying'} className={`seg-tab ${tab === 'buying' ? 'is-active' : ''}`}>
+          Göndərdiklərim
         </button>
-        <button onClick={() => setTab('selling')} className={tab === 'selling' ? 'active' : ''}>
-          {t('receivedInquiries')}
+        <button onClick={() => setTab('selling')} role="tab" aria-selected={tab === 'selling'} className={`seg-tab ${tab === 'selling' ? 'is-active' : ''}`}>
+          Mənə gələnlər
         </button>
       </div>
 

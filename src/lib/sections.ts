@@ -2,7 +2,7 @@
 const BAZAR_PATHS = [
   "/elanlar", "/marketplace", "/cart", "/favorites", "/locations", "/seller", "/object",
   "/orders", "/offers", "/iadeler", "/account", "/shared", "/g",
-  "/earnings", "/receipts", "/reklam",
+  "/earnings", "/receipts", "/reklam", "/inquiries", "/shared-links",
 ];
 
 export function isBazarPath(pathname: string | null | undefined): boolean {

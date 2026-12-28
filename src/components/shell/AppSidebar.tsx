@@ -28,6 +28,7 @@ export const GROUPS: { title: string; items: { href: string; label: string }[] }
     { href: "/favorites", label: "Seçilmişlər" },
     { href: "/iadeler", label: "İadələr" },
     { href: "/offers", label: "Qiymət təklifləri" },
+    { href: "/inquiries", label: "Daha ucuz sorğuları" },
     { href: "/earnings", label: "Qazancım" },
     { href: "/receipts", label: "Çeklərim (QR)" },
     { href: "/shared-links", label: "Paylaşdığım linklər" },
